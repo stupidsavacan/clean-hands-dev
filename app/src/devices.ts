@@ -39,7 +39,14 @@ export class DeviceSystem{
  constructor(director:Director,devices:DeviceDef[],plate:(floor:number)=>number,cleaners:readonly string[]=[]){this.director=director;this.devices=devices.map(d=>({...d,approach:{...d.approach}}));this.plate=plate;this.cleaners=cleaners;}
  /** Running because someone is working with it (chores.ts): nobody comes to switch it off. */
  readonly operated=new Set<string>();
- operate(id:string,on:boolean){if(on){this.operated.add(id);this.on.add(id);this.assignments.delete(id);
+ private readonly taken=new Set<string>();
+ take(id:string){
+  this.taken.add(id);
+  const device=this.devices.find(d=>d.id===id);
+  if(device&&this.on.has(id))this.off(device,'cleaning','cancelled');
+ }
+ release(id:string){this.taken.delete(id);}
+ operate(id:string,on:boolean){if(on){this.operated.add(id);this.on.add(id);this.releaseResponder(id);
   const device=this.devices.find(d=>d.id===id);
   if(device)this.director.incidents.end(device,'cancelled',this.spot(device));
  }else{this.operated.delete(id);this.on.delete(id);}}
@@ -49,10 +56,19 @@ export class DeviceSystem{
   (d.kind==='sink'?flat(d.approach,p)<.8&&segmentClear(this.director.boxes,{...p,y:p.y+.4},{...this.spot(d),y:this.spot(d).y+.4}):flat(d,p)<USE_RADIUS));}
  verb(d:DeviceDef){return d.kind==='sink'?(this.on.has(d.id)?'閉める':'開ける'):(this.on.has(d.id)?'消す':'点ける');}
  prompt(p:Position){const d=this.near(p);return d?`E ${d.label}を${this.verb(d)}`:'';}
- toggle(p:Position){const d=this.near(p);if(!d||this.operated.has(d.id))return null;if(this.on.has(d.id))this.off(d,'player');else{this.on.add(d.id);this.calledAt.set(d.id,-Infinity);}return d;}
- private off(d:DeviceDef,actor:string){
+ toggle(p:Position){const d=this.near(p);if(!d||this.taken.has(d.id)||this.operated.has(d.id))return null;if(this.on.has(d.id))this.off(d,'player');else{this.on.add(d.id);this.calledAt.set(d.id,-Infinity);}return d;}
+ private releaseResponder(id:string){
+  const job=this.assignments.get(id);
+  this.assignments.delete(id);
+  if(!job||job.npc.state!=='distracted'||job.npc.goal!==job.goal)return;
+  job.npc.state='patrol';
+  job.npc.goal=null;
+  job.npc.arrived=false;
+ }
+ private off(d:DeviceDef,actor:string,outcome:'completed'|'cancelled'='completed'){
+  if(this.assignments.get(d.id)?.npc.id!==actor)this.releaseResponder(d.id);
   this.on.delete(d.id);this.assignments.delete(d.id);this.waterTime.delete(d.id);this.overflowing.delete(d.id);
-  this.director.incidents.end(d,'completed',this.spot(d),actor);
+  this.director.incidents.end(d,outcome,this.spot(d),actor);
  }
  step(dt:number){this.clock+=dt;this.notices=[];
   for(const d of this.devices){
@@ -86,12 +102,20 @@ export class DeviceSystem{
    if(this.clock-(this.calledAt.get(d.id)??-Infinity)<CALL_EVERY)continue;
    this.calledAt.set(d.id,this.clock);
    const replacement=this.director.noise(at,undefined,DEVICE_KINDS[d.kind].radius,
-    candidate=>!candidate.scriptedGoal&&candidate.state!=='distracted'&&(d.responders===undefined||d.responders.includes(candidate.id))&&(d.kind!=='sink'||this.cleaners.includes(candidate.id)),incident);
+    candidate=>!candidate.scriptedGoal&&(candidate.state==='patrol'||candidate.state==='curious')&&
+     (d.responders===undefined||d.responders.includes(candidate.id))&&(d.kind!=='sink'||this.cleaners.includes(candidate.id))&&
+     this.canReach(candidate,at),incident);
    if(replacement?.goal){
     this.assignments.set(d.id,{npc:replacement,goal:replacement.goal,standing:0});
     incidents.write(incident,'assigned',at,replacement.id);
    }
   }
+ }
+ private canReach(n:Npc,at:Position){
+  const {nav}=this.director;
+  if(nav.clear(n.pos,at))return true;
+  const end=nav.find(n.pos,at)?.at(-1);
+  return !!end&&nav.clear(end,at);
  }
  snapshot(){return {on:[...this.on],overflowing:[...this.overflowing],responders:Object.fromEntries([...this.responders].map(([k,n])=>[k,n.id]))};}
 }

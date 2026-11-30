@@ -96,3 +96,21 @@ test('an equipment responder allowlist overrides the nearer eligible NPC',()=>{
  assert.equal(s.responders.get('r'),other);
  assert.equal(n.state,'patrol');
 });
+
+test('claiming a running vacuum for work releases its responder and permits fresh use after return',()=>{
+ const {d,n}=setup(),vacuum={...radio,kind:'vacuum' as const},s=new DeviceSystem(d,[vacuum],()=>0);
+ const point=s.spot(vacuum);
+ s.toggle(point);s.step(.1);
+ assert.equal(s.responders.get(vacuum.id),n);
+ s.take(vacuum.id);
+ assert.equal(n.goal,null);
+ assert.equal(n.state,'patrol');
+ assert.equal(s.on.has(vacuum.id),false);
+ assert.equal(s.toggle(point),null);
+ s.operate(vacuum.id,true);s.step(CALL_EVERY);
+ assert.equal(s.responders.size,0);
+ assert.equal(s.on.has(vacuum.id),true);
+ s.operate(vacuum.id,false);s.release(vacuum.id);
+ s.toggle(point);s.step(.1);
+ assert.equal(s.responders.get(vacuum.id),n);
+});

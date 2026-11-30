@@ -1,5 +1,5 @@
 import type {Director,Npc} from './ai.ts';
-import type {DeviceSystem} from './devices.ts';
+import type {DeviceDef,DeviceSystem} from './devices.ts';
 import {segmentClear} from './sight.ts';
 import {floorOf,type Position} from './world.ts';
 // ROADMAP H06/H14/H17 (2026-11-06): messes that stay until someone cleans them, and the cleaner's job.
@@ -23,7 +23,7 @@ export class ChoreSystem{
  private readonly jobs=new Map<Mess,Job>();
  get job(){return this.jobs.values().next().value??null;}
  private nextId=1;private bled=new Set<string>();private home=new Map<string,{x:number;z:number;y:number;heading:number;approach:{x:number;z:number}}>();
- private pendingReturn:{mess:Mess;vacuum:string}|null=null;
+ private readonly pendingReturns=new Map<Mess,string>();
  private clock=0;
  private readonly retryAfter=new Map<Mess,number>();
  readonly director:Director;readonly devices:DeviceSystem|null;readonly cleaners:string[];
@@ -38,7 +38,22 @@ export class ChoreSystem{
   j.lastStep={...n.pos};j.idle=0;this.onErrand?.(n);
  }
  private incident(m:Mess){return this.director.incidents.identify(m,'cleaning',m.kind+':'+m.id);}
- private vacuum(){return this.devices?.devices.find(d=>d.kind==='vacuum');}
+ private vacuumFor(m:Mess,c:Npc){
+  const devices=this.devices;
+  const pending=this.pendingReturns.get(m);
+  if(!devices||!pending&&m.kind!=='blood')return undefined;
+  const vacuums=devices.devices.filter(d=>d.kind==='vacuum');
+  if(!vacuums.length)return undefined;
+  for(const v of vacuums){
+   if(pending?v.id!==pending:[...this.pendingReturns.values()].includes(v.id))continue;
+   if(v.floor!==floorOf(c.pos.y)||[...this.jobs.values()].some(j=>j.vacuum===v.id))continue;
+   const spot=devices.spot(v),nav=this.director.nav;
+   if(nav.clear(c.pos,spot))return v;
+   const end=nav.find(c.pos,spot)?.at(-1);
+   if(end&&nav.clear(end,spot))return v;
+  }
+  return null;
+ }
  step(dt:number){this.clock+=dt;this.notices=[];const d=this.director;
   for(const sink of this.devices?.devices??[]){
    if(!this.devices!.overflowing.has(sink.id))continue;
@@ -55,18 +70,24 @@ export class ChoreSystem{
   for(const job of this.jobs.values())this.stepJob(job,dt);
  }
  private assign(){
-  const pending=this.pendingReturn,available=this.director.npcs.filter(n=>this.cleaners.includes(n.id)&&n.active&&!n.busy&&
+  const available=this.director.npcs.filter(n=>this.cleaners.includes(n.id)&&n.active&&!n.busy&&
    !n.scriptedGoal&&n.state==='patrol');
   if(!available.length)return;
-  const waiting=pending?[pending.mess,...this.messes]:this.messes;
+  const waiting=[...this.pendingReturns.keys(),...this.messes];
   for(const m of waiting){
    if(this.jobs.has(m)||!m.seen||m.source&&this.devices?.on.has(m.source)||(this.retryAfter.get(m)??0)>this.clock)continue;
-   const returning=pending?.mess===m;
-   const v=returning?this.devices!.devices.find(d=>d.id===pending.vacuum):m.kind==='blood'?this.vacuum():undefined;
-   if(v&&(!returning&&pending?.vacuum===v.id||[...this.jobs.values()].some(j=>j.vacuum===v.id)))continue;
-   const target=returning&&v?this.devices!.spot(v):m.pos;
-   const c=available.filter(n=>floorOf(n.pos.y)===floorOf(target.y)).sort((a,b)=>flat(a.pos,target)-flat(b.pos,target))[0];
-   if(!c)continue;
+   const pending=this.pendingReturns.get(m);
+   const returning=!!pending;
+   const device=pending&&this.devices?.devices.find(v=>v.id===pending);
+   const target=device?this.devices!.spot(device):m.pos;
+   const candidates=available.filter(n=>floorOf(n.pos.y)===floorOf(target.y)).sort((a,b)=>flat(a.pos,target)-flat(b.pos,target));
+   let assignment:{cleaner:Npc;vacuum:DeviceDef|undefined}|undefined;
+   for(const c of candidates){
+    const v=this.vacuumFor(m,c);
+    if(v!==null){assignment={cleaner:c,vacuum:v};break;}
+   }
+   if(!assignment)continue;
+   const {cleaner:c,vacuum:v}=assignment;
    const job:Job={mess:m,cleaner:c,phase:v?'fetch':'carry',t:m.cleaned*CLEAN_SECONDS,vacuum:v?.id,goal:null,lastStep:{...c.pos},idle:0};
    if(!this.go(job)){this.defer(job);continue;}
    this.jobs.set(m,job);
@@ -86,13 +107,13 @@ export class ChoreSystem{
    else if((j.idle+=dt)>=STUCK_SECONDS){this.defer(j);return;}
   }
   if(v&&(j.phase==='carry'||j.phase==='clean'||j.phase==='return')){const side=c.heading+Math.PI/2;v.x=c.pos.x+Math.sin(side)*.35+Math.sin(c.heading)*.25;v.z=c.pos.z+Math.cos(side)*.35+Math.cos(c.heading)*.25;v.y=0;v.heading=c.heading;v.approach={x:c.pos.x,z:c.pos.z};}
-  if(j.phase==='fetch'&&there){j.phase=this.pendingReturn?.mess===j.mess?'return':'carry';if(!this.go(j))this.defer(j);}
+  if(j.phase==='fetch'&&there){this.devices!.take(v!.id);j.phase=this.pendingReturns.has(j.mess)?'return':'carry';if(!this.go(j))this.defer(j);}
   else if(j.phase==='carry'&&there){j.phase='clean';this.go(j);if(v)this.devices!.operate(v.id,true);}
   else if(j.phase==='clean'){j.t+=dt;j.mess.cleaned=Math.min(1,j.t/CLEAN_SECONDS);if(j.t>=CLEAN_SECONDS){this.messes.splice(this.messes.indexOf(j.mess),1);this.retryAfter.delete(j.mess);if(v)this.devices!.operate(v.id,false);this.notices.push(`${c.label}が${j.mess.kind==='water'?'水たまり':'血だまり'}を掃除した。`);
-   if(v){this.pendingReturn={mess:j.mess,vacuum:v.id};j.phase='return';if(!this.go(j))this.defer(j);}else this.complete(j);}}
+   if(v){this.pendingReturns.set(j.mess,v.id);j.phase='return';if(!this.go(j))this.defer(j);}else this.complete(j);}}
   else if(j.phase==='return'&&there){
    const h=this.home.get(v!.id)!;Object.assign(v!,{x:h.x,z:h.z,y:h.y,heading:h.heading,approach:{...h.approach}});
-   this.pendingReturn=null;this.retryAfter.delete(j.mess);this.complete(j);
+   this.pendingReturns.delete(j.mess);this.retryAfter.delete(j.mess);this.complete(j);
   }
  }
  private go(j:Job){const c=j.cleaner,v=j.vacuum?this.devices!.devices.find(x=>x.id===j.vacuum):undefined,y=c.pos.y;
@@ -114,7 +135,7 @@ export class ChoreSystem{
   return true;
  }
  private defer(j:Job){this.retryAfter.set(j.mess,this.clock+RETRY_SECONDS);this.stop(j);}
- private finish(j:Job){if(j.cleaner.scriptedGoal===j.goal)this.errand(j,null);this.jobs.delete(j.mess);}
+ private finish(j:Job){if(j.vacuum&&j.phase!=='fetch')this.devices!.release(j.vacuum);if(j.cleaner.scriptedGoal===j.goal)this.errand(j,null);this.jobs.delete(j.mess);}
  private complete(j:Job){this.director.incidents.end(j.mess,'completed',j.mess.pos,j.cleaner.id);this.finish(j);}
  private stop(j:Job){if(j.goal)this.director.incidents.write(this.incident(j.mess),'released',j.mess.pos,j.cleaner.id);if(j.phase==='clean'&&j.vacuum)this.devices!.operate(j.vacuum,false);this.finish(j);}
  /** In the view cone and the line of sight, within SEE_RANGE, on the same floor. */
