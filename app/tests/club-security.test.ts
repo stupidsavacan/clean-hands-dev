@@ -15,6 +15,7 @@ import { itemMaster } from '../src/items.ts';
 import { NavGrid } from '../src/nav.ts';
 import { sightBoxes } from '../src/sight.ts';
 import { CollisionWorld } from '../src/world.ts';
+import { DoorSystem } from '../src/doors.ts';
 
 function club() {
  const mission = map as unknown as Mission;
@@ -141,6 +142,28 @@ test('B06 a failed recovery route does not reserve the same gun again immediatel
  assert.equal(combat.dropped.length,1);
  weapons.step(config.weaponRecoveryScanSeconds+director.rules.timers.noiseLook+.02);
  assert.equal(guard.state,'distracted','a later attempt remains possible');
+});
+
+test('a door closing between a guard and a gun before grasp leaves the gun on the floor',()=>{
+ const {director,combat,weapons,outside}=entranceWeapons();
+ const guard=director.npcs.find(n=>n.id==='gate_frisk')!;
+ combat.equip('pistol_silenced');combat.drop(outside);
+ let time=0;
+ for(;time<4&&!guard.coinPickup;time+=1/60){
+  director.step(1/60,outside);
+  weapons.step(time);
+ }
+ const drop=combat.dropped[0];
+ assert.ok(guard.coinPickup&&drop&&!drop.beingLiftedBy);
+ const {x,y,z}=drop.pos;
+ new DoorSystem(director.world,director.boxes,[{
+  id:'interrupted-grasp',label:'扉',startsClosed:true,
+  x:(x+guard.pos.x)/2,y,z:(z+guard.pos.z)/2,w:.08,d:.08,h:2,
+ }]);
+ weapons.step(time+.6);
+ assert.equal(guard.coinPickup,null);
+ assert.equal(drop.beingLiftedBy,undefined);
+ assert.equal(combat.nearestDrop(outside),drop);
 });
 
 test('a club guard who sees a same-side gun pickup becomes suspicious',()=>{
