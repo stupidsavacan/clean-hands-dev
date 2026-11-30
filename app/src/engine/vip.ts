@@ -16,6 +16,8 @@ import type {MissionClock} from '../schedule.ts';
 import type {MissionEvents} from '../events.ts';
 import type {Position} from '../world.ts';
 import type {Errands} from './errands.ts';
+import type {ActorState} from '../schedule.ts';
+import {EscortRules,type EscortWait,type Formation} from './escort.ts';
 
 export type SafeRoom={id:string;label:string;at:Position;posts:Position[]};
 export type VipConfig={
@@ -29,6 +31,9 @@ export type VipConfig={
  escortCheck:{enabled:boolean;seconds:number;widenSeconds:number;widenGuards:number;widenRadius:number};
  escape:{enabled:boolean;afterLockdowns:number;exit:Position};
  searchEnforcers:{enabled:boolean;seconds:number};
+ /** 2026-12-01 (engine/escort.ts): where the escort waits while the target is at a place, more guards walking round
+  *  the target, and the escort going to look for a target out of sight for `seconds`. */
+ waits?:EscortWait[];formation?:Formation;missing?:{seconds:number;radius:number};
 };
 export type AlarmReason='gunshot'|'scream'|'body'|'witness';
 const SOURCE='vip';
@@ -42,16 +47,20 @@ export class VipProtection{
  private fleeing=false;
  private searchUntil=-Infinity;
  private readonly searchFaces=new Map<Npc,string[]>();
+ /** The calm-time rules (escort waits, formation, the escort missing the target), if the data has any. */
+ readonly escortRules:EscortRules|null;
  /** Called before the target runs (the map ends its own scenes then), and for the lines shown on screen. */
  onLockdown?:()=>void;
  private readonly director:Director;private readonly m3:M3System;private readonly clock:MissionClock;private readonly errands:Errands;
  readonly config:VipConfig;private readonly flag:(id:string,reason?:string)=>void;private readonly say:(text:string)=>void;
  constructor(director:Director,m3:M3System,clock:MissionClock,events:MissionEvents,errands:Errands,config:VipConfig,
-  flag:(id:string,reason?:string)=>void,say:(text:string)=>void){
+  flag:(id:string,reason?:string)=>void,say:(text:string)=>void,state:(id:string)=>ActorState|undefined=()=>undefined){
   this.director=director;this.m3=m3;this.clock=clock;this.errands=errands;this.config=config;this.flag=flag;this.say=say;
   const find=(id:string)=>director.npcs.find(n=>n.id===id);
   const target=find(config.target);if(!target)throw new Error('要人のNPCがありません: '+config.target);
   this.target=target;this.escort=config.escort?find(config.escort):undefined;
+  const v=config,minders=v.missing&&v.escort?[{who:v.escort,of:v.target,...v.missing}]:[];
+  this.escortRules=v.waits?.length||v.formation||minders.length?new EscortRules(director,errands,{target:v.target,escort:v.escort,waits:v.waits,formation:v.formation,minders},state,flag,say):null;
   events.on(e=>{if(e.type==='body.found'&&e.judgement!=='accident'&&config.searchEnforcers.enabled)this.startSearch();});
  }
  get lockedDown(){return !!this.lockdown;}
@@ -150,6 +159,7 @@ export class VipProtection{
    // Nothing else moves them while running or holding (a flee that ended early is put back on course).
    else if(n.state!=='flee'){n.state='flee';n.goal={...l.room.at};n.arrived=l.holdUntil!==null;n.timer=1e9;}
   }
+  this.escortRules?.step(time,!!this.lockdown||this.fleeing||n.life!=='active');
   // The target noticed a crime themselves (the AI put them in 'report').
   if(!this.lockdown&&n.active&&(n.state==='report'||n.witness))this.alarm(n.pos,'witness');
   if(this.fleeing&&n.active&&!this.escaped&&Math.hypot(n.pos.x-v.escape.exit.x,n.pos.z-v.escape.exit.z)<1.2){this.escaped=true;this.flag('target_escaped');}

@@ -15,6 +15,8 @@
 //   scenes     scenes that take people off their schedule (below).
 //   display    how each chance's line on the HUD follows the scenes.
 //   vip, watch the target's protection (engine/vip.ts) and who the target watch follows (engine/target-watch.ts).
+//              vip.waits / vip.formation / vip.missing: the calm-time escort rules (engine/escort.ts).
+//   minders    who keeps an eye on whom: [{"who": npc, "of": npc, "seconds": 20, "radius": 12}] (engine/escort.ts).
 //   darkWhile  zones that stay dark while a condition holds (the timed kind is the "dark" effect).
 //
 // A scene: {"starts": [...], "stages": [...]}. One scene runs at a time.
@@ -49,6 +51,7 @@ import {Errands} from './errands.ts';
 import {VipProtection,type AlarmReason,type VipConfig} from './vip.ts';
 import {HoldActions,type HoldSpot} from './hold-actions.ts';
 import {KillEvents,TargetWatch} from './target-watch.ts';
+import {EscortRules,type Minder} from './escort.ts';
 
 export type Point=string|Position;
 export type Cond={
@@ -79,6 +82,8 @@ export type ScriptData={
  /** Ends any running scene (the scene's target is down). */
  stopScenesIf?:Cond;
  vip?:VipConfig;watch?:string[];
+ /** Who keeps an eye on whom (engine/escort.ts): out of sight for `seconds`, they go and look. */
+ minders?:Minder[];
  darkWhile?:{if:Cond;zone:string;scale:number}[];
  /** Named timed darkness for the "dark" effect ({"dark": "drop"}); the map's decoration may read its own keys too. */
  darkness?:Record<string,Darkness>;
@@ -101,6 +106,7 @@ export class DataScript{
  readonly flags=new Set<string>();readonly kills:KillRecord[]=[];
  readonly errands:Errands;readonly holds:HoldActions;readonly watch:TargetWatch;readonly vip:VipProtection|null;
  private readonly killEvents:KillEvents;
+ private readonly minders:EscortRules|null;
  private readonly places:Record<string,Position>;
  scene:Running|null=null;
  /** Where the running scene last sent each NPC (for "arrived"). */
@@ -117,7 +123,9 @@ export class DataScript{
   this.director=d;this.m3=m3;this.m4=m4;this.clock=c;this.events=e;this.data=data;this.places=schedule.places;
   this.chances=new Chances(chances,e);
   this.errands=new Errands(schedule);
-  this.vip=data.vip?new VipProtection(d,m3,c,e,this.errands,data.vip,(id,reason)=>this.flag(id,reason),text=>this.say(text)):null;
+  const state=(id:string)=>schedule.states.get(id);
+  this.vip=data.vip?new VipProtection(d,m3,c,e,this.errands,data.vip,(id,reason)=>this.flag(id,reason),text=>this.say(text),state):null;
+  this.minders=data.minders?.length?new EscortRules(d,this.errands,{minders:data.minders},state,(id,reason)=>this.flag(id,reason),text=>this.say(text)):null;
   if(this.vip)this.vip.onLockdown=()=>this.endScene();
   this.holds=new HoldActions(data.acts??[],data.radius??1.3,()=>d.boxes,c,e);
   this.holds.heldItem=()=>m3.heldItem?.();
@@ -201,6 +209,7 @@ export class DataScript{
   this.player=p;
   const time=this.clock.elapsed;
   this.vip?.step(time);
+  this.minders?.step(time);
   this.watch.step(time);
   const s=this.scene,stage=s&&this.stageOf(s);
   if(s&&stage?.next&&s.stage<this.stages(s).length-1){

@@ -54,6 +54,33 @@
   "searchEnforcers": {
    "enabled": false,
    "seconds": 0
+  },
+  "_waits": "2026-12-01：主催者が奥の部屋にいる間、護衛は入口の外で待つ（A13）。見回りは主催者の左後ろを歩く（A15）。護衛は主催者が20秒見えないと探しに行く（A14）。",
+  "waits": [
+   {
+    "place": "host_back",
+    "at": {
+     "x": 6,
+     "y": 0,
+     "z": 10.6
+    },
+    "heading": 0
+   }
+  ],
+  "formation": {
+   "guards": [
+    "warden"
+   ],
+   "offsets": [
+    [
+     -1.3,
+     -1.1
+    ]
+   ]
+  },
+  "missing": {
+   "seconds": 20,
+   "radius": 14
   }
  },
  "acts": [

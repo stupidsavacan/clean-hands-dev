@@ -99,6 +99,10 @@ export function checkScenario(input:ScenarioInput):ScenarioIssue[]{
  }
  for(const d of script.darkWhile??[])walkConds(d.if,cond('暗さ'));
  npc(script.vip?.target,'要人');npc(script.vip?.escort,'要人');for(const id of script.watch??[])npc(id,'見張り');
+ for(const id of script.vip?.formation?.guards??[])npc(id,'要人の隊形');
+ if(script.vip?.formation&&!script.vip.formation.offsets.length)add('error','台本','要人の隊形：offsets が空です');
+ for(const w of script.vip?.waits??[])if(!places[w.place])add('error','台本',`要人の待ち場所：予定の場所がありません: ${w.place}`);
+ for(const m of script.minders??[]){npc(m.who,'見守り');npc(m.of,'見守り');}
  for(const [flag,where] of flagsRead)if(!flagsSet.has(flag))add('warning','台本',`${where}：フラグ ${flag} を立てるものがありません`);
 
  // --- Chances ---
