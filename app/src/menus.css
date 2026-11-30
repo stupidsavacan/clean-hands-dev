@@ -63,3 +63,14 @@
 @media(max-width:1100px){.hm-body{grid-template-columns:minmax(220px,.9fr) 2fr;gap:22px}.hm-slots{grid-template-columns:repeat(3,minmax(0,1fr))}.hm-slots .slot{min-height:104px}}
 @media(max-height:760px){.hm-head h2{font-size:26px}.hm-slots .slot{min-height:96px}.hm-slots .slot i{min-height:0}.hm-sheet{padding:14px 8px}}
 @media(max-width:760px){.hm-body,.hm-menu,.hm-res{grid-template-columns:1fr;gap:18px}.hm-side{padding-top:0}.hm-stats{grid-column:1}.hm-slots{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Action prompts (prompt-panel.ts, 2026-12-01): bottom centre, one row per key, blocked rows dashed with their reason. */
+.hm-prompt{position:absolute;left:50%;bottom:max(96px,13vh);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;width:min(560px,calc(100vw - 32px));pointer-events:none;font:13px var(--jp);color:var(--paper)}
+.hm-p-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;max-width:100%;padding:6px 12px;background:rgba(11,15,18,.78);border-left:3px solid var(--paper)}
+.hm-p-row kbd{min-width:26px;padding:2px 7px;font:700 12px var(--latin);text-align:center;color:var(--ink);background:var(--paper);border-radius:2px}
+.hm-p-row b{font:600 14px var(--jp);overflow-wrap:anywhere}.hm-p-row em{flex-basis:100%;text-align:center;font-style:normal;font-size:12px;color:var(--amber)}
+.hm-p-row.warn{border-left-color:var(--amber)}
+.hm-p-bar{width:90px;height:4px;background:rgba(243,239,230,.2)}.hm-p-bar i{display:block;height:100%;background:var(--paper)}
+.hm-p-blocked{display:flex;flex-direction:column;align-items:center;gap:4px;max-width:100%}
+.hm-p-row.no{background:rgba(11,15,18,.6);border:1px dashed var(--faint);border-left:3px solid var(--amber)}.hm-p-row.no kbd{background:transparent;color:var(--dim);border:1px solid var(--faint)}.hm-p-row.no b{color:var(--dim)}
+.hm-p-others{margin:2px 0 0;padding:3px 10px;font-size:11.5px;color:rgba(243,239,230,.78);background:rgba(11,15,18,.55);text-align:center;max-width:100%}

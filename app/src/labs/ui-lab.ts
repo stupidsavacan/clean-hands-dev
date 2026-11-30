@@ -10,10 +10,13 @@ import {cleanLoadout,loadoutGuns,GUN_LIMIT,type Loadout} from '../loadout';
 import club from '../data/club-mission.json';
 import clubMap from '../data/club-map.json';
 import {HitmanHud,type HudState} from '../hud-hitman';
+import {resolvePrompts,lockedDoorReason,type ActionCandidate} from '../action-prompts';
+import {PromptPanel,keyCap} from '../prompt-panel';
+import stage3 from '../data/club-stage3.json';
 
 const mission={...club,toolPickupEnabled:true} as unknown as PlanMission;
 const SIZES:{id:string;label:string;w:number;h:number}[]=[{id:'pc',label:'PC 1280×720',w:1280,h:720},{id:'ipad',label:'iPad 横 1080×810',w:1080,h:810},{id:'fullhd',label:'PC 1920×1080',w:1920,h:1080}];
-const SCREENS:{id:string;label:string}[]=[{id:'plan',label:'作戦準備'},{id:'pause',label:'一時停止'},{id:'result',label:'結果'},{id:'hud',label:'ゲーム中の HUD'},{id:'flash',label:'閃光の表現（未反映）'}];
+const SCREENS:{id:string;label:string}[]=[{id:'plan',label:'作戦準備'},{id:'pause',label:'一時停止'},{id:'result',label:'結果'},{id:'hud',label:'ゲーム中の HUD'},{id:'prompt',label:'操作の案内'},{id:'flash',label:'閃光の表現（未反映）'}];
 type Check={name:string;ok:boolean;detail:string};
 const params=new URLSearchParams(location.search),embed=params.get('embed');
 const app=document.querySelector<HTMLDivElement>('#app')!;
@@ -29,6 +32,7 @@ function runEmbed(screen:string){
  if(params.get('touch'))document.body.classList.add('touch-enabled');
  if(screen==='flash'){checks=runFlashPreview(app,params);}
  else if(screen==='hud'){checks=runHud();}
+ else if(screen==='prompt'){checks=runPrompt();}
  else if(screen==='plan'){
   const plan=new PlanScreen(app,mission,{eyebrow:'クラブ · 準備',agent:()=>'47'});
   plan.onLook=()=>toast('ゲームでは姿を変える画面が開く');plan.onStart=l=>{toast('作戦開始：'+describe(l));post({started:l});};
@@ -138,6 +142,53 @@ function runHud():()=>Check[]{
   frame();out.push({name:'表示中の絵で例外が出ていない',ok:!error,detail:error||'なし'});
   return out;};}
 
+// Action prompts (03-08 03-11 11-09): several actions in reach at once, sorted by action-prompts.ts (?scene=...).
+// The words come from the game's data where it has them (the club's holds, the VIP door).
+const meetBlocked=(stage3.holds.meet_call.blocked as {text:string}[])[0].text;
+const PROMPT_SCENES:Record<string,{label:string;cands:ActionCandidate[]}>={
+ conflict:{label:'重なる操作',cands:[
+  {id:'drag',key:'KeyE',label:'気絶した警備を引きずる',kind:'body',distance:.8,hold:.6},
+  {id:'gun',key:'KeyE',label:'拾う：警備の拳銃（違法）',kind:'pickup_weapon',distance:1.1,illegal:true,watchers:[]},
+  {id:'locker',key:'KeyE',label:'ロッカーに隠れる',kind:'hide',distance:1.4},
+  {id:'disguise',key:'KeyT',label:'警備の服に着替える',kind:85,distance:.8,hold:2.5}]},
+ locked:{label:'施錠の扉',cands:[
+  {id:'door',key:'KeyE',label:'VIP通路の扉を開ける',kind:'door',distance:.9,blocked:lockedDoorReason({label:'VIP通路の扉',key:'vip_key'},'VIPの鍵')},
+  {id:'locker',key:'KeyE',label:'ロッカーに隠れる',kind:'hide',distance:1.6}]},
+ outfit:{label:'服が違う',cands:[
+  {id:'meet_call',key:'KeyE',label:'内線で「投資家が呼んでいる」と伝える',kind:'chance',distance:.5,hold:2,blocked:meetBlocked},
+  {id:'blend',key:'KeyE',label:'バーカウンターで溶け込む',kind:'blend',distance:1.2}]},
+ seen:{label:'見られる',cands:[
+  {id:'poison',key:'KeyE',label:'拾う：致死毒（違法）',kind:'pickup_item',distance:.7,illegal:true,watchers:['警備','警備','客']},
+  {id:'wire',key:'KeyX',label:'ワイヤーで排除する',kind:'body',distance:.9,hold:1.2,illegal:true,watchers:['警備','警備','客']},
+  {id:'subdue',key:'KeyF',label:'気絶させる',kind:'body',distance:.9,illegal:true,watchers:['警備','警備','客']}]},
+ hold:{label:'長押しの途中',cands:[
+  {id:'meet_call',key:'KeyE',label:'内線で「投資家が呼んでいる」と伝える',kind:'chance',distance:.5,hold:2,progress:.45},
+  {id:'blend',key:'KeyE',label:'バーカウンターで溶け込む',kind:'blend',distance:1.2},
+  {id:'subdue',key:'KeyF',label:'気絶させる',kind:'body',distance:.9}]},
+};
+function runPrompt():()=>Check[]{
+ const id=params.get('scene')??'conflict',touch=!!params.get('touch');
+ app.innerHTML=`<div id="scene"></div><nav id="hud-states">${Object.entries(PROMPT_SCENES).map(([k,v])=>`<a href="?embed=prompt&scene=${k}${touch?'&touch=1':''}" class="${k===id?'on':''}">${v.label}</a>`).join('')}</nav>`;
+ const st=document.createElement('style');st.textContent=`#scene{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,#3a4048,#14181c 70%)}
+#hud-states{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:flex;gap:6px;flex-wrap:wrap;justify-content:center;width:calc(100% - 32px)}#hud-states a{font-size:12px;color:var(--paper);background:rgba(11,15,18,.7);padding:6px 10px;text-decoration:none;border:1px solid var(--faint)}#hud-states a.on{border-color:var(--red)}`;document.head.append(st);
+ const panel=new PromptPanel(app);panel.show(resolvePrompts((PROMPT_SCENES[id]??PROMPT_SCENES.conflict).cands),touch);
+ return ()=>{const out:Check[]=[];
+  for(const s of Object.values(PROMPT_SCENES)){const v=resolvePrompts(s.cands),keys=v.lines.map(l=>l.key);
+   out.push({name:`「${s.label}」キー1つに操作1つ`,ok:new Set(keys).size===keys.length,detail:v.lines.map(l=>`${keyCap(l.key,touch)} ${l.label}`).join(' / ')||'なし'});
+   const shown=new Set([...v.lines.map(l=>l.id)]);const lost=s.cands.filter(c=>!shown.has(c.id)&&!c.blocked&&!v.locked&&!v.others.some(o=>o.label===c.label));
+   out.push({name:`「${s.label}」選ばれなかった操作も案内に出る`,ok:!lost.length,detail:lost.length?lost.map(c=>c.label).join('、'):`ほかに ${v.others.length} 件 · 使えない ${v.blocked.length} 件`});
+   const illegal=s.cands.filter(c=>c.illegal&&shown.has(c.id));
+   out.push({name:`「${s.label}」使えない・見られる理由が出る`,ok:v.blocked.every(b=>b.reason)&&illegal.every(c=>v.lines.find(l=>l.id===c.id)?.warning),detail:[...v.blocked.map(b=>b.reason),...v.lines.filter(l=>l.warning).map(l=>l.warning)].join(' / ')||'対象なし'});}
+  // Layout of the busiest scene at this size.
+  panel.show(resolvePrompts(PROMPT_SCENES.conflict.cands.concat(PROMPT_SCENES.locked.cands.map(c=>({...c,id:c.id+'2'})),PROMPT_SCENES.seen.cands)),touch);
+  const r=panel.root.getBoundingClientRect();
+  out.push({name:'案内が画面の下半分に収まる',ok:r.left>=0&&r.right<=innerWidth+.5&&r.bottom<=innerHeight+.5&&r.top>=innerHeight*.45,detail:`上 ${Math.round(r.top)} · 下 ${Math.round(r.bottom)} / 画面 ${innerHeight} · 幅 ${Math.round(r.width)}`});
+  const clipped=[...panel.root.querySelectorAll<HTMLElement>('b,em,kbd,p')].filter(e=>e.scrollWidth>e.clientWidth+1);
+  out.push({name:'案内の文字が枠からはみ出さない',ok:!clipped.length,detail:clipped.length?clipped.map(e=>e.textContent?.slice(0,12)).join('、'):'なし'});
+  if(touch)out.push({name:'iPad ではタッチのボタン名で出る',ok:!panel.root.textContent!.match(/(^|\s)E(\s|$)/)&&panel.root.textContent!.includes('使う・拾う'),detail:[...panel.root.querySelectorAll('kbd')].map(k=>k.textContent).join(' / ')});
+  panel.show(resolvePrompts((PROMPT_SCENES[id]??PROMPT_SCENES.conflict).cands),touch);
+  return out;};}
+
 // ---- The lab shell: a live view and the checks at every size ----
 function runShell(){
  document.title='UI ラボ';
@@ -148,7 +199,7 @@ function runShell(){
 <section><h2>決まり</h2><ul><li>銃は1丁まで。身につけて持ち込むか、持ち込みの場所に先に置くか。</li><li>持ち込み場所には、選んだ銃か道具枠の道具を1つ置ける。</li><li>道具 1・2 に同じ物は入らない。ワイヤーはいつも持つ。</li><li>PC と iPad 横で、はみ出さず、スクロールなしで「作戦開始」が見え、ボタンは 44px 以上。</li></ul></section>
 <section><h2>残っている課題</h2><ul><li>済み（11/8）：GHOST の表示を地図の上の外に出した。iPad では「持ち物ボタンで選ぶ」と出す。</li><li>ゲームに入れる時：操作の表（controls.ts）に持ち物の列のキーとタッチの「持ち物」ボタンを戻す。</li><li>HUD：ゲームに入れる時、状況・体力・GHOST・持ち物の作り方を game.ts に戻す（docs/DEVELOPMENT.md）。</li><li>iPad の実機（タッチ）ではまだ見ていない。</li></ul></section>
 <section><h2>今の装備</h2><pre id="loadout">—</pre></section>
-<section><h2>自動判定</h2><button id="run">すべて判定（5画面 × 3サイズ）</button><div id="summary"></div><div id="results"></div></section></aside></div>`;
+<section><h2>自動判定</h2><button id="run">すべて判定（全画面 × 3サイズ）</button><div id="summary"></div><div id="results"></div></section></aside></div>`;
  const style=document.createElement('style');style.textContent=`html,body,#app{overflow:hidden}#lab{display:grid;grid-template-columns:1fr 380px;height:100vh}
 main{display:flex;flex-direction:column;min-width:0}#bar{display:flex;gap:10px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--faint);flex-wrap:wrap}#bar .sub{color:var(--dim);font-size:12px;flex:1}
 #bar select,#panel button{font:13px var(--jp);background:#161b20;color:var(--paper);border:1px solid var(--faint);padding:6px 10px}
