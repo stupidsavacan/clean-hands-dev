@@ -6,6 +6,7 @@ import type {CoinPickup} from './coin-pickup.ts';
 import type {TraversalFrame} from './party/traversal.ts';
 import {visibleCarry,type CarrySight} from './carry-sight.ts';
 import {IncidentLog,type IncidentRef} from './incidents.ts';
+import {IncidentBoard} from './incident-board.ts';
 import type {CoverSpot} from './cover-spots.ts';
 export type Role='guard'|'guest'|'waiter';
 // Guard AI stage 1: 'cover' kneels behind low cover, 'peek' has risen over it to shoot. Standing behind a wall end is 'stand'.
@@ -302,6 +303,8 @@ export class Npc{
 
 export class Director{
  readonly incidents=new IncidentLog();
+ // 2026-12-01: roles, the job each person holds and the history per incident, from the same events (incident-board.ts).
+ readonly board=new IncidentBoard(this.incidents,()=>this.time);
  doors?:DoorSystem;
  soundClear?:(at:Position,listener:Position)=>boolean;
  readonly npcs:Npc[];frame=0;time=0;caught=false;alerts=0;reports=0;
