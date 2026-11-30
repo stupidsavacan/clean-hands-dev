@@ -74,3 +74,20 @@
 .hm-p-blocked{display:flex;flex-direction:column;align-items:center;gap:4px;max-width:100%}
 .hm-p-row.no{background:rgba(11,15,18,.6);border:1px dashed var(--faint);border-left:3px solid var(--amber)}.hm-p-row.no kbd{background:transparent;color:var(--dim);border:1px solid var(--faint)}.hm-p-row.no b{color:var(--dim)}
 .hm-p-others{margin:2px 0 0;padding:3px 10px;font-size:11.5px;color:rgba(243,239,230,.78);background:rgba(11,15,18,.55);text-align:center;max-width:100%}
+
+/* Result pages (2026-12-01, result-report.ts): notes under score lines, ghost conditions, the run, the cause of a failure. */
+.hm-tabs{grid-column:1/-1;display:flex;gap:4px;margin:2px 0 10px;border-bottom:1px solid var(--faint)}
+.hm-tabs button{padding:8px 16px;font:600 13px var(--jp);background:transparent;color:var(--dim);border:0;border-bottom:3px solid transparent;cursor:pointer}
+.hm-tabs button[aria-pressed="true"]{color:var(--paper);border-bottom-color:var(--red)}
+.hm-lines th small{display:block;font-size:11px;line-height:1.45;color:var(--dim);margin-top:1px}
+.hm-res-page{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:28px;margin:4px 0 6px}
+.hm-res [hidden]{display:none!important}.hm-res-page b{font:700 18px var(--jp)}.hm-res-page p{font-size:13px;line-height:1.8;color:rgba(243,239,230,.82);margin:6px 0 14px}
+.hm-ghost,.hm-next{list-style:none;margin:0;padding:0}.hm-ghost li,.hm-next li{position:relative;padding:4px 0 4px 20px;font-size:13px}
+.hm-ghost li small{margin-left:8px;font-size:11px;color:var(--dim)}.hm-ghost li::before{content:'';position:absolute;left:2px;top:9px;width:8px;height:8px;border:1.5px solid var(--teal);transform:rotate(45deg)}
+.hm-ghost li.ok::before{background:var(--teal)}.hm-ghost li.no{color:var(--red)}.hm-ghost li.no::before{border-color:var(--red)}
+.hm-next li::before{content:'→';position:absolute;left:0;color:var(--teal)}
+.hm-timeline{list-style:none;margin:0;padding:0 0 0 10px;border-left:1px solid var(--faint)}
+.hm-timeline li{position:relative;padding:3px 0 3px 12px;font-size:12.5px;line-height:1.5}.hm-timeline li::before{content:'';position:absolute;left:-14px;top:9px;width:7px;height:7px;border-radius:50%;background:var(--dim)}
+.hm-timeline li.bad::before{background:var(--red)}.hm-timeline li.good::before{background:var(--teal)}.hm-timeline time{font:600 11.5px var(--latin);color:var(--dim);margin-right:8px}
+@media(max-width:760px){.hm-res-page{grid-template-columns:1fr}}
+@media(max-height:760px){.hm-res{padding:22px 32px 18px}.hm-res-head h2{font-size:26px;margin:4px 0 6px}.hm-rank{font-size:56px}.hm-res>p{margin:6px 0;line-height:1.7}.hm-res footer{margin-top:10px}}

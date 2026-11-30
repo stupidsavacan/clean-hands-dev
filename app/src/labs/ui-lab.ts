@@ -13,6 +13,12 @@ import {HitmanHud,type HudState} from '../hud-hitman';
 import {resolvePrompts,lockedDoorReason,type ActionCandidate} from '../action-prompts';
 import {PromptPanel,keyCap} from '../prompt-panel';
 import stage3 from '../data/club-stage3.json';
+import scoring from '../data/scoring.json';
+import clubChances from '../data/club-chances.json';
+import {MissionEvents,type MissionEvent} from '../events';
+import {ScoreLedger,type Scoring} from '../score';
+import {FAIL_TEXT,type FailReason} from '../mission';
+import {buildReport,clockText} from '../result-report';
 
 const mission={...club,toolPickupEnabled:true} as unknown as PlanMission;
 const SIZES:{id:string;label:string;w:number;h:number}[]=[{id:'pc',label:'PC 1280×720',w:1280,h:720},{id:'ipad',label:'iPad 横 1080×810',w:1080,h:810},{id:'fullhd',label:'PC 1920×1080',w:1920,h:1080}];
@@ -49,10 +55,17 @@ function runEmbed(screen:string){
   checks=()=>common(menu.root.querySelector('section')!);
  }else{
   const res=new ResultScreen(app,[{id:'prep',label:'準備画面へ',run:()=>toast('準備画面へ')},{id:'retry',label:'同じ準備でもう一度 · R',run:()=>toast('もう一度')}]);
-  res.open({eyebrow:'MISSION COMPLETE',title:'貸し切りの夜',rank:'A',text:'投資家は事故に見える形で倒れた。誰にも見られずに表通りから出た。',
-   lines:[{label:'基本点',count:'',points:10000,cls:'base'},{label:'気づかれずに倒した',count:'1',points:5000},{label:'時間ボーナス（15分未満）',count:'',points:3000},{label:'合計',count:'',points:17500,cls:'total'}],
-   stats:[['ターゲット','投資家：事故死'],['チャンス','屋上のガラス 達成'],['監視カメラ','記録なし'],['撃ち合い','なし'],['持ち込み','コイン、毒、消音ピストル（喫煙所の植え込み）']]});
-  checks=()=>common(res.root.querySelector('section')!);
+  const id=params.get('state')??'success';res.open(resultInfo(id));
+  if(params.get('page'))res.showPage(params.get('page')!);
+  const nav=document.createElement('nav');nav.id='res-states';nav.innerHTML=Object.entries(RESULT_RUNS).map(([k,v])=>`<a href="?embed=result&state=${k}${params.get('touch')?'&touch=1':''}" class="${k===id?'on':''}">${v.label}</a>`).join('');app.append(nav);
+  const st=document.createElement('style');st.textContent=`#res-states{position:absolute;top:8px;left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:60}#res-states a{font-size:12px;color:var(--paper);background:rgba(11,15,18,.7);padding:5px 10px;text-decoration:none;border:1px solid var(--faint)}#res-states a.on{border-color:var(--red)}`;document.head.append(st);
+  // Every run's every page must fit at this size.
+  checks=()=>{const out:Check[]=[];for(const k of Object.keys(RESULT_RUNS)){res.open(resultInfo(k));const pages=[...res.root.querySelectorAll<HTMLButtonElement>('[data-tab]')].map(b=>b.dataset.tab!);
+    for(const page of pages.length?pages:['score']){res.showPage(page);out.push(...common(res.root.querySelector('section')!).map(c=>({...c,name:`${RESULT_RUNS[k].label}・${page}：${c.name}`})));}
+    const info=resultInfo(k);
+    out.push({name:`${RESULT_RUNS[k].label}：減点の行には理由と次の手がある`,ok:info.lines.filter(l=>typeof l.points==='number'&&l.points<0).every(l=>/次は/.test(l.note??'')),detail:info.lines.map(l=>`${l.label} ${l.points}`).join(' / ')});
+    if(k!=='success'&&k!=='ghost')out.push({name:`${RESULT_RUNS[k].label}：失敗の原因・直前の出来事・次の手が出る`,ok:!!info.cause&&info.cause.lead.length>0&&info.cause.next.length>0,detail:info.cause?.lead.join(' / ')??'なし'});}
+   res.open(resultInfo(id));return out;};
  }
  addEventListener('message',e=>{if(e.data?.source==='ui-lab-shell'&&e.data.run)post({checks:checks()});});
  post({ready:true});
@@ -63,6 +76,26 @@ function describe(l:Loadout){const g=loadoutGuns(l)[0],gun=g?mission.pistols.fin
   const at=l.toolPickup?.tool===id?mission.pickups?.find(p=>p.id===l.toolPickup?.at):undefined;
   return at?label+'（'+at.label+'）':label;
  }),...(gun?[`${gun}（${at||'身につける'}）`]:[])].join('、')||'道具なし';}
+
+// Result runs (10-05 10-13 11-13): mission events in the club's ids, counted by the game's own ScoreLedger and
+// computeResult (score.ts), then explained by result-report.ts.
+const npcLabel=(id:string)=>(clubMap.npcs as {id:string;label:string}[]).find(n=>n.id===id)?.label??(clubChances as Record<string,{title:string}>)[id]?.title;
+const RESULT_RUNS:Record<string,{label:string;seconds:number;reason?:FailReason;events:Omit<MissionEvent,'time'>[];times:number[]}>={
+ success:{label:'成功',seconds:1490,times:[260,262,610,742,742,1100,1490],events:[{type:'player.spotted',id:'gate_watch'},{type:'player.spotted',id:'patrol'},{type:'camera.recorded'},{type:'npc.killed',id:'investor',judgement:'accident'},{type:'chance.updated',id:'drop',reason:'complete'},{type:'mission.escape'},{type:'mission.exit',id:'E1'}]},
+ ghost:{label:'ゴースト',seconds:1980,times:[742,742,742,1980],events:[{type:'npc.killed',id:'investor',judgement:'accident'},{type:'chance.updated',id:'drop',reason:'complete'},{type:'mission.escape'},{type:'mission.exit',id:'E2'}]},
+ caught:{label:'失敗（捕まった）',seconds:534,reason:'caught',times:[480,483,501,505,534],events:[{type:'player.spotted',id:'back_patrol'},{type:'body.found',id:'chef',life:'unconscious'},{type:'player.spotted',id:'escort'},{type:'shot.fired',method:'loud'},{type:'mission.failed',reason:'caught'}]},
+ escaped:{label:'失敗（逃げられた）',seconds:830,reason:'target_escaped',times:[790,795,800,830,830],events:[{type:'npc.killed',id:'bartender_1',judgement:'murder'},{type:'body.found',id:'bartender_1',life:'dead',judgement:'murder'},{type:'combat.started'},{type:'target.escaped',id:'investor'},{type:'mission.failed',reason:'target_escaped'}]},
+};
+function resultInfo(id:string){
+ const run=RESULT_RUNS[id]??RESULT_RUNS.success,bus=new MissionEvents();
+ const ledger=new ScoreLedger(bus,who=>{const n=(clubMap.npcs as {id:string;role:string;target?:boolean}[]).find(x=>x.id===who);return n&&{role:n.role,target:!!n.target};});
+ run.events.forEach((e,i)=>bus.emit({...e,time:run.times[i]} as MissionEvent));
+ const rep=buildReport({scoring:scoring as Scoring,counts:ledger.counts,seconds:run.seconds,success:!run.reason,reason:run.reason,events:bus.recent,name:npcLabel,failText:run.reason?FAIL_TEXT[run.reason]:undefined});
+ const r=rep.result,ok=!run.reason;
+ return {eyebrow:ok?'MISSION COMPLETE':'MISSION FAILED',title:ok?(r.ghost?'ゴースト。誰にも気づかれなかった。':r.rank==='A'?'静かに終わらせた。':r.rank==='B'?'痕跡は残った。':'騒ぎの中を抜けた。'):rep.cause!.title,rank:r.rank,
+  text:ok?`脱出した。ミッション時間 ${clockText(run.seconds)}。${r.ghost?'ゴーストの条件をすべて満たした。':`ゴースト不成立：${r.ghostBrokenBy.map(k=>r.lines.find(l=>l.key===k)?.label??k).join('、')}。`}`:`${rep.cause!.text.replaceAll('{場所}','クラブ')}（${clockText(run.seconds)}）`,
+  lines:rep.lines,stats:[['ターゲット',`投資家：${run.events.some(e=>e.type==='npc.killed'&&e.id==='investor')?'事故死':'生存'}`],['チャンス',ok?'ドロップのボタン 達成':'発見なし'],['監視カメラ',ledger.count('recording_left')?'記録が残った':'記録なし'],['撃ち合い',ledger.count('combat')?'1回':'なし'],['持ち込み','コイン、毒、消音ピストル（喫煙所の植え込み）']] as [string,string][],
+  ghost:rep.ghost,timeline:rep.timeline.map(t=>({...t,time:clockText(t.time)})),cause:rep.cause&&{...rep.cause,text:rep.cause.text.replaceAll('{場所}','クラブ')}};}
 
 // The checks every screen must pass.
 function common(sheet:HTMLElement):Check[]{const out:Check[]=[],vw=innerWidth,vh=innerHeight,r=sheet.getBoundingClientRect();

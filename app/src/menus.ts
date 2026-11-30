@@ -85,18 +85,33 @@ export class PauseMenu{
  close(){this.root.classList.remove('open');}
 }
 
-export type ResultInfo={eyebrow:string;title:string;rank:string;text:string;lines:{label:string;count:string;points:number|string;cls?:string}[];stats:[string,string][]};
+// 2026-12-01 (10-05 10-13 11-13, UI lab): optional pages from result-report.ts — a note under each score line, the ghost
+// conditions and the run's timeline, and on a failure the cause, what led to it and what to try next.
+export type ResultInfo={eyebrow:string;title:string;rank:string;text:string;lines:{label:string;count:string;points:number|string;cls?:string;note?:string}[];stats:[string,string][];
+ ghost?:{label:string;ok:boolean;note:string}[];timeline?:{time:string;text:string;tone:string}[];cause?:{title:string;text:string;lead:string[];next:string[]}};
 export class ResultScreen{
- readonly root:HTMLElement;
+ readonly root:HTMLElement;page='score';
+ /** Shows one page of the result (score, run, cause) when it has more than one. */
+ showPage(id:string){this.root.querySelector<HTMLButtonElement>(`[data-tab="${id}"]`)?.click();}
  constructor(host:HTMLElement,actions:{id:string;label:string;run:()=>void}[]){
   this.root=document.createElement('div');this.root.className='hm modal hm-result';this.root.setAttribute('role','dialog');this.root.setAttribute('aria-modal','true');this.root.setAttribute('aria-label','結果');
   this.root.innerHTML=`<section class="hm-res"><div class="eyebrow" data-id="eyebrow"></div><div class="hm-res-head"><h2 data-id="title"></h2><div class="hm-rank" data-id="rank" aria-label="ランク"></div></div><p data-id="text"></p>
-<table data-id="lines" class="hm-lines"></table><dl data-id="stats" class="hm-stats"></dl><footer>${actions.map(a=>`<button data-act="${a.id}">${esc(a.label)}</button>`).join('')}</footer></section>`;
+<nav data-id="tabs" class="hm-tabs" hidden></nav><table data-id="lines" class="hm-lines" data-page="score"></table><dl data-id="stats" class="hm-stats" data-page="score"></dl>
+<div data-id="ghost" class="hm-res-page" data-page="run" hidden></div><div data-id="cause" class="hm-res-page" data-page="cause" hidden></div><footer>${actions.map(a=>`<button data-act="${a.id}">${esc(a.label)}</button>`).join('')}</footer></section>`;
   host.append(this.root);for(const a of actions)this.root.querySelector<HTMLButtonElement>(`[data-act="${a.id}"]`)!.onclick=a.run;}
  open(r:ResultInfo){const q=(id:string)=>this.root.querySelector<HTMLElement>(`[data-id="${id}"]`)!;
   q('eyebrow').textContent=r.eyebrow;q('title').textContent=r.title;q('rank').textContent=r.rank;q('rank').dataset.rank=r.rank;q('text').textContent=r.text;
-  q('lines').innerHTML=r.lines.map(l=>`<tr class="${l.cls??''}"><th>${esc(l.label)}</th><td>${esc(l.count)}</td><td>${typeof l.points==='number'?(l.points>0&&l.cls!=='total'?'+':'')+l.points.toLocaleString():esc(l.points)}</td></tr>`).join('');
+  q('lines').innerHTML=r.lines.map(l=>`<tr class="${l.cls??''}"><th>${esc(l.label)}${l.note?`<small>${esc(l.note)}</small>`:''}</th><td>${esc(l.count)}</td><td>${typeof l.points==='number'?(l.points>0&&l.cls!=='total'?'+':'')+l.points.toLocaleString():esc(l.points)}</td></tr>`).join('');
   q('stats').innerHTML=r.stats.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
+  q('ghost').innerHTML=r.ghost||r.timeline?`<div><h3>GHOST</h3><ul class="hm-ghost">${(r.ghost??[]).map(g=>`<li class="${g.ok?'ok':'no'}">${esc(g.label)}<small>${esc(g.note)}</small></li>`).join('')}</ul></div>
+<div><h3>TIMELINE</h3><ol class="hm-timeline">${(r.timeline??[]).map(t=>`<li class="${esc(t.tone)}"><time>${esc(t.time)}</time>${esc(t.text)}</li>`).join('')||'<li class="note">記録なし</li>'}</ol></div>`:'';
+  q('cause').innerHTML=r.cause?`<div><h3>LEAD-UP · 直前の出来事</h3><ol class="hm-timeline">${r.cause.lead.map(x=>`<li class="bad">${esc(x)}</li>`).join('')}</ol></div>
+<div><h3>NEXT TIME</h3><ul class="hm-next">${r.cause.next.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'';
+  const pages:[string,string][]=[...(r.cause?[['cause','原因'] as [string,string]]:[]),['score','スコア'],...(r.ghost||r.timeline?[['run','ゴースト・経過'] as [string,string]]:[])];
+  const tabs=q('tabs');tabs.hidden=pages.length<2;
+  tabs.innerHTML=pages.map(([id,label])=>`<button data-tab="${id}">${label}</button>`).join('');
+  const show=(id:string)=>{this.page=id;for(const el of this.root.querySelectorAll<HTMLElement>('[data-page]'))el.hidden=el.dataset.page!==id;for(const b of tabs.querySelectorAll<HTMLButtonElement>('button'))b.setAttribute('aria-pressed',String(b.dataset.tab===id));};
+  tabs.querySelectorAll<HTMLButtonElement>('button').forEach(b=>b.onclick=()=>show(b.dataset.tab!));show(pages[0][0]);
   this.root.classList.add('open');this.root.querySelector<HTMLButtonElement>('footer button:last-child')?.focus();}
  close(){this.root.classList.remove('open');}
 }
