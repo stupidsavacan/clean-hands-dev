@@ -18,8 +18,9 @@ import {GestureProps,type Gesture} from '../gestures';
 import {itemModel} from '../item-models';
 import type {MotionRole} from '../motion';
 import type {CoinPickup} from '../coin-pickup';
-import {CLIPS,type Clip} from './motion-clips';
-import {poseMotionPreview,SPACING,type PreviewActor} from './motion-preview';
+import {DEVICE_LAB,CLIPS,type Clip} from './motion-clips';
+import {DEVICE_KINDS} from '../devices.ts';
+import {placeDevicePreview,poseMotionPreview,SPACING,type PreviewActor} from './motion-preview';
 import {AGENT_PISTOL_VARIANTS,type PistolVariant} from '../combat-motion';
 import {DEFAULT_PISTOL_TUNING,PISTOL_ADJUSTMENTS,loadPistolTuning,savePistolTuning} from '../pistol-tuning.ts';
 import {prepareWeapon,type Weapon} from '../combat-runtime';
@@ -220,13 +221,22 @@ function hold(a:Actor,item?:string){
 }
 // What the gesture is done at, in front of the person (the game has its own furniture there): a standing desk with a PC
 // (assets/props desk_pc), a counter, a massage table, the club's button panel.
-function scenery(a:Actor,gesture?:string){
- const want=gesture&&['work','cook','clean','massage_work','club_press','coin-pickup'].includes(gesture)?gesture:'';
- if(a.scenery?.id===want)return;a.scenery?.object.removeFromParent();a.scenery=undefined;if(!want)return;
+function scenery(a:Actor,gesture?:string):T.Object3D|undefined{
+ const kind=(gesture?.startsWith('device-')?gesture.slice(7):'') as keyof typeof DEVICE_LAB;
+ const device=DEVICE_LAB[kind];
+ const want=gesture&&['work','cook','clean','massage_work','club_press','coin-pickup','seat'].includes(gesture)?gesture:device?gesture:'';
+ if(a.scenery&&a.scenery.id===want)return a.scenery.object;a.scenery?.object.removeFromParent();a.scenery=undefined;if(!want)return;
  const m=new T.MeshStandardMaterial({color:'#6d5a48',roughness:.9}),boxAt=(w:number,h:number,d:number,z:number,y=0)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(0,y+h/2,z+d/2);return o;};
- const o=want==='coin-pickup'?coinMesh():want==='work'?(()=>{const g=new T.Group(),pc=itemModel('desk_pc');if(pc){pc.position.z=.2;g.add(pc);}return g;})()
+ if(device){
+  const o=itemModel(DEVICE_KINDS[kind].model);if(!o)return;
+  const fixture=new T.Group();placeDevicePreview(fixture,kind);
+  fixture.add(o);
+  if(device.y>0){const stand=boxAt(.95,device.y,.42,-.21,-device.y);stand.castShadow=true;fixture.add(stand);}
+  a.group.add(fixture);a.scenery={id:want,object:fixture};return fixture;
+ }
+ const o=want==='seat'?boxAt(.52,.45,.48,-.58):want==='coin-pickup'?coinMesh():want==='work'?(()=>{const g=new T.Group(),pc=itemModel('desk_pc');if(pc){pc.position.z=.2;g.add(pc);}return g;})()
   :want==='massage_work'?boxAt(.8,.78,1.9,.25):want==='club_press'?boxAt(.3,.3,.08,.54,1.05):boxAt(1.0,.94,.6,.22);
- a.group.add(o);a.scenery={id:want,object:o};
+ a.group.add(o);a.scenery={id:want,object:o};return o;
 }
 // --- guns
 {const sel=$<HTMLSelectElement>('#gun');for(const g of GUNS){const o=document.createElement('option');o.value=g.id;o.textContent=`${g.label} · ${g.cls==='pistol'?'片手':'両手'}`;sel.append(o);}}

@@ -10,7 +10,18 @@ import {MELEE} from '../melee.ts';
 import {COIN_PICKUP_SECONDS} from '../coin-pickup.ts';
 import {RESCUE_SECONDS} from '../body-rescue.ts';
 
+import {DEVICE_KINDS,type DeviceKind} from '../devices.ts';
+import {DEVICE_RELEASE_SECONDS} from '../device-contact.ts';
+
+export const DEVICE_LAB:Record<DeviceKind,{label:string;x:number;y:number;z:number}> = {
+ radio:{label:'ラジカセを止める',x:-.12,y:1.2,z:.66},
+ tv:{label:'テレビを止める',x:.24,y:.8,z:.73},
+ vacuum:{label:'掃除機を止める',x:0,y:0,z:.45},
+ sink:{label:'蛇口を閉める',x:-.10,y:0,z:.61},
+};
+
 export type Clip={id:string;group:string;label:string;seconds:number;loop:boolean;
+ device?:DeviceKind;seat?:true;
  loco?:{speed:number;crouch:number};gesture?:string;m3?:MotionKind;combat?:CombatKind;
  // A tool in the right hand (hold-pose.ts), with the walk in `loco`.
  item?:string;
@@ -50,6 +61,9 @@ export const CLIPS:Clip[]=[
  {id:'pair-brawl',group:'格闘（2人）',label:'警備との格闘（右・左・右）',seconds:2.8,loop:true,pair:'brawl'},
  {id:'pair-punch',group:'格闘（2人）',label:'素手で殴る（一般人）',seconds:1.4,loop:true,pair:'punch'},
  {id:'pair-rescue',group:'救助（2人）',label:'気絶者を起こす',seconds:RESCUE_SECONDS,loop:false,pair:'rescue'},
+ ...(Object.keys(DEVICE_LAB) as DeviceKind[]).map(device=>({id:'device-'+device,group:'設備・家具',
+  label:DEVICE_LAB[device].label,device,seconds:DEVICE_KINDS[device].stay+DEVICE_RELEASE_SECONDS,loop:false})),
+ {id:'seat',group:'設備・家具',label:'腰掛ける・立ち上がる',seconds:2.8,loop:false,seat:true},
  ...GESTURES.map(([id,label])=>({id:'gesture-'+id,group:'予定の仕草',label,seconds:8,loop:true,gesture:id})),
  ...M3.map(([id,label,seconds])=>({id:'m3-'+id,group:'背後アクション',label,seconds,loop:id==='drag',m3:id})),
  ...COMBAT.map(([id,label])=>({id:'combat-'+id,group:'戦闘',label,seconds:COMBAT_SECONDS[id],loop:COMBAT_LOOPS.includes(id),combat:id})),

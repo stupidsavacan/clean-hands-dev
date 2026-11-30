@@ -1,5 +1,6 @@
 import type {Director,Npc} from './ai.ts';
 import {segmentClear} from './sight.ts';
+import {deviceContactSpot,DEVICE_RELEASE_SECONDS,type DeviceContact} from './device-contact.ts';
 import {floorOf,type Position} from './world.ts';
 // ROADMAP H15 (2026-11-06): things the agent can switch on to move people (HITMAN's radio). A radio switched on is
 // heard nearby; the nearest person who can leave what they are doing walks over (Director.noise, the same as a coin)
@@ -12,7 +13,9 @@ export type DeviceDef={id:string;kind:DeviceKind;label:string;x:number;z:number;
  /** Where someone stands to switch it off (on the floor in front of it). */
  approach:{x:number;z:number};
  /** Optional allowlist of NPCs who can respond. Sinks still require a cleaner. */
- responders?:string[]};
+ responders?:string[];
+ /** Foot position for the last step, in device coordinates (+Z in front). */
+ contactOffset?:{x:number;z:number}};
 export const SINK_OVERFLOW_SECONDS=1.5;
 export const OFF_SECONDS=2.5,CALL_EVERY=2,USE_RADIUS=1.4;
 // 2026-11-06 (H16, H17): what each kind is drawn with, how long the one who comes stays at it before switching it off
@@ -28,7 +31,12 @@ export class DeviceSystem{
  readonly on=new Set<string>();
  readonly overflowing=new Set<string>();
  private readonly waterTime=new Map<string,number>();
- private readonly assignments=new Map<string,{npc:Npc;goal:Position;standing:number}>();
+ private readonly assignments=new Map<string,{npc:Npc;goal:Position;standing:number;heading?:number}>();
+ private readonly contacts=new Map<Npc,DeviceContact>();
+ contact(n:Npc){
+  const c=this.contacts.get(n);
+  return c&&n.active&&!n.busy&&!n.scriptedGoal&&n.state==='distracted'&&n.goal===c.goal?c:undefined;
+ }
  private calledAt=new Map<string,number>();private clock=0;
  get responders(){return new Map([...this.assignments].map(([id,job])=>[id,job.npc]));}
  /** What happened, for the HUD (cleared every step). */
@@ -51,10 +59,15 @@ export class DeviceSystem{
  prompt(p:Position){const d=this.near(p);return d?`E ${d.label}を${this.verb(d)}`:'';}
  toggle(p:Position){const d=this.near(p);if(!d||this.operated.has(d.id))return null;if(this.on.has(d.id))this.off(d,'player');else{this.on.add(d.id);this.calledAt.set(d.id,-Infinity);}return d;}
  private off(d:DeviceDef,actor:string){
+  if(actor==='player'){const n=this.assignments.get(d.id)?.npc;if(n)this.contacts.delete(n);}
   this.on.delete(d.id);this.assignments.delete(d.id);this.waterTime.delete(d.id);this.overflowing.delete(d.id);
   this.director.incidents.end(d,'completed',this.spot(d),actor);
  }
  step(dt:number){this.clock+=dt;this.notices=[];
+  for(const [n,c] of this.contacts){
+   if(c.seconds<0||!this.contact(n)||c.seconds+dt>=DEVICE_RELEASE_SECONDS)this.contacts.delete(n);
+   else c.seconds+=dt;
+  }
   for(const d of this.devices){
    if(!this.on.has(d.id)||this.operated.has(d.id))continue;
    if(d.kind==='sink'&&!this.overflowing.has(d.id)){
@@ -70,8 +83,24 @@ export class DeviceSystem{
     // Keep the investigation alive while the responder walks, then apply the device's usual wait.
     n.timer=Math.max(n.timer,1);
     if(!near){job.standing=0;continue;}
-    n.heading=Math.atan2(d.x-n.pos.x,d.z-n.pos.z);
+    const stand=deviceContactSpot(d,at.y);
+    const left=stand?flat(n.pos,stand):0;
+    const canStep=stand&&left>.015&&this.director.nav.clear(n.pos,stand);
+    const face=canStep?stand!:d;
+    const want=Math.atan2(face.x-n.pos.x,face.z-n.pos.z);
+    if(stand){
+     const from=job.heading??n.heading,delta=Math.atan2(Math.sin(want-from),Math.cos(want-from));
+     n.heading=job.heading=from+Math.sign(delta)*Math.min(Math.abs(delta),5*dt);
+    }else n.heading=want;
+    if(canStep&&stand){
+     const step=Math.min(left,.85*dt);
+     const moved=this.director.world.move(n.pos,(stand.x-n.pos.x)*step/left,(stand.z-n.pos.z)*step/left);
+     const distance=flat(n.pos,moved);
+     if(distance>1e-5){n.pos=moved;n.speed=distance/dt;job.standing=0;continue;}
+    }
     job.standing+=dt;
+    if(stand&&left<=.015)
+     this.contacts.set(n,{device:d,goal:job.goal,seconds:Math.min(0,job.standing-DEVICE_KINDS[d.kind].stay)});
     if(job.standing>=DEVICE_KINDS[d.kind].stay){
      this.off(d,n.id);
      n.timer=Math.min(n.timer,1);

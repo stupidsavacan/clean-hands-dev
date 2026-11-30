@@ -1,6 +1,9 @@
 import {flashMesh,placeHeldFlash,poseFlashThrow} from '../flash-motion.ts';
 import {sampleTraversal} from '../party/traversal.ts';
-import {clipTraversalProgress} from './motion-clips.ts';
+import {deviceControl,poseDeviceContact} from '../device-contact-pose.ts';
+import {DEVICE_KINDS,type DeviceKind} from '../devices.ts';
+import {poseSeat} from '../seat-pose.ts';
+import {DEVICE_LAB,clipTraversalProgress} from './motion-clips.ts';
 import {applyTraversalPose} from '../traversal-pose.ts';
 import * as T from 'three';
 import type {Rig} from '../rig.ts';
@@ -27,20 +30,23 @@ export type PreviewActor={
 type PreviewVisuals<A>={
  clearPickup:(actor:A,clip:Clip)=>void;
  hold:(actor:A,item?:string)=>void;
- scenery:(actor:A,gesture?:string)=>void;
+ scenery:(actor:A,gesture?:string)=>T.Object3D|undefined;
  gesture:(actor:A,gesture:Gesture|null)=>void;
  pickup:(actor:A,pickup:CoinPickup,clip:Clip,gunId:string)=>void;
 };
 type PreviewOptions<A>={
  role:MotionRole;gun:{id:string;cls:WeaponClass};variant:string|PistolVariant;
- tuning?:Parameters<typeof sampleCombat>[4];visuals?:PreviewVisuals<A>;
+ tuning?:Parameters<typeof sampleCombat>[4];visuals?:PreviewVisuals<A>;deviceFixture?:T.Object3D;
 };
 
 // Shared by the visible preview and the headless scan. Visual props do not drive the rig.
 export const SPACING=1.15;
+export function placeDevicePreview(fixture:T.Object3D,kind:DeviceKind){
+ const {x,y,z}=DEVICE_LAB[kind];fixture.position.set(x,y,z);fixture.rotation.y=Math.PI;
+}
 const DT=1/60;const flashProps=new WeakMap<PreviewActor,T.Group>();
 export function poseMotionPreview<A extends PreviewActor>(
- a:A,actors:readonly A[],clip:Clip,t:number,{role,gun,tuning,variant,visuals}:PreviewOptions<A>,
+ a:A,actors:readonly A[],clip:Clip,t:number,{role,gun,tuning,variant,visuals,deviceFixture}:PreviewOptions<A>,
 ){
  const {rig,model,group}=a,cls=gun.cls;const oldFlash=flashProps.get(a);if(oldFlash)oldFlash.visible=false;
  neutral(rig);model.position.set(0,0,0);model.rotation.set(0,0,0);
@@ -73,7 +79,15 @@ export function poseMotionPreview<A extends PreviewActor>(
  const gait=(speed:number,crouch:number):Pose=>{const step=()=>{a.pose=a.loco.update(DT,{speed,crouch,slope:0,turn:0,distance:speed*DT});a.sim+=DT;};if(t<a.sim||a.sim<0){a.loco.reset();a.loco.time=0;a.sim=0;step();}while(a.sim+DT<=t)step();return structuredClone(a.pose!);};
  visuals?.hold(a,clip.item);
  if(!clip.gesture)visuals?.gesture(a,null);
- visuals?.scenery(a,clip.coinPickup?'coin-pickup':clip.gesture);
+ const scenery=visuals?.scenery(a,clip.device?'device-'+clip.device:clip.seat?'seat':clip.coinPickup?'coin-pickup':clip.gesture);
+ if(clip.device){
+  const p=gait(0,0),kind=clip.device,seconds=t-DEVICE_KINDS[kind].stay;
+  const fixture=scenery??deviceFixture;
+  const contact=fixture&&deviceControl(fixture,kind,seconds,()=>0);
+  if(contact)poseDeviceContact(rig,group,p,contact);else rig.apply(p);
+  return;
+ }
+ if(clip.seat){poseSeat(rig,group,model,gait(0,0),t,.45,.29);return;}
  if(clip.coinPickup||clip.weaponPickup){
   const at=group.localToWorld(new T.Vector3(0,clip.weaponPickup?.03:.01,.55)),pickup={at,progress};
   poseCoinPickup(a,pickup,()=>0);
