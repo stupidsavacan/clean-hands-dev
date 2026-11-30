@@ -161,7 +161,26 @@
    "h": 0.9
   }
  ],
- "doors": [],
+ "doors": [
+  {
+   "id": "workshop-door",
+   "label": "作業場の扉",
+   "x": 12,
+   "z": 16,
+   "w": 0.16,
+   "d": 2,
+   "h": 2.2,
+   "y": 0,
+   "floor": 0,
+   "key": "keycard",
+   "pryable": true,
+   "guardAccess": true
+  }
+ ],
+ "worldItems": [
+  {"id": "test-crowbar", "item": "crowbar", "x": 5.5, "z": 10, "floor": 0},
+  {"id": "test-keycard", "item": "keycard", "x": 3.5, "z": 10, "floor": 0}
+ ],
  "openings": [],
  "stairs": [
   {
