@@ -656,7 +656,7 @@
   "escort": "escort",
   "_note": "HITMANの要人警備（2016年版の講演 Bodyguards and VIPs と三部作の Target Lockdown）。enabled を false にすると、その仕組みだけ止まる。",
   "lockdown": {
-   "_note": "要人の避難。投資家が近くの銃声・群衆の悲鳴・倒れた人に気づくと、近くの警備（最大guards人）が囲み、安全な部屋へ連れて行く。holdSeconds守ったあと元の予定へ戻る。",
+   "_note": "要人の避難。投資家が近くの銃声・群衆の悲鳴・倒れた人に気づくと、近くの警備（最大guards人）が囲み、安全な部屋へ連れて行く。holdSeconds守ったあと元の予定へ戻る。2026-12-01：避難中に部屋の relocateRadius m 以内で騒ぎがあると、もう一方の部屋へ移る（maxMoves 回まで）。ほかの騒ぎは extendSeconds 秒だけ避難を延ばす。",
    "enabled": true,
    "guards": 4,
    "guardRadius": 30,
@@ -664,6 +664,9 @@
    "gunshotLoud": 30,
    "screamRadius": 14,
    "holdSeconds": 90,
+   "relocateRadius": 8,
+   "maxMoves": 1,
+   "extendSeconds": 45,
    "rooms": [
     {
      "id": "office",

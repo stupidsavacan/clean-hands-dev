@@ -10,6 +10,7 @@
    "gunshotLoud": 30,
    "screamRadius": 14,
    "holdSeconds": 60,
+   "extendSeconds": 30,
    "rooms": [
     {
      "id": "back",
