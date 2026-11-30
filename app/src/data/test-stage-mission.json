@@ -66,5 +66,29 @@
    },
    "seconds": 3
   }
- ]
+ ],
+ "_note": "2026-12-01：engine/data-script.ts が読む。ブレーカーを落とすと作業場が暗いまま（darkWhile）。",
+ "tampering": [
+  "breaker"
+ ],
+ "holds": {
+  "breaker": {
+   "done": [
+    {
+     "notice": "作業場の明かりが消えた。"
+    }
+   ]
+  }
+ },
+ "darkWhile": [
+  {
+   "if": {
+    "flag": "breaker"
+   },
+   "zone": "works",
+   "scale": 0.45
+  }
+ ],
+ "saySeconds": 6,
+ "gatherText": "{label}が倒れた。周りの人が駆け寄る。"
 }

@@ -6,6 +6,7 @@ import type {Director,Npc,PlayerView,Rules} from '../ai';
 import type {M3System,M3Rules} from '../m3';
 import type {M4System,M4Rules} from '../m4';
 import type {MissionClock,ScheduleSystem,ScheduleData,ScheduleRules,SchedulePlace} from '../schedule';
+import type {ScheduleSource} from './routines';
 import type {MissionEvents} from '../events';
 import type {Chances,ChancesData} from '../chances';
 import type {NpcView} from '../npc-view';
@@ -76,7 +77,7 @@ export type RulesData=Omit<Rules,'m4'>&{
 };
 export type CombatData=Omit<CombatRules,'placed'>&{placed:unknown[];weaponRecoveryScanSeconds:number};
 export type EngineSchedule=ScheduleSystem&{step?:(dt:number)=>void};
-type ScheduleContext={data:ScheduleData;places:Record<string,SchedulePlace>;director:Director;clock:MissionClock;events:MissionEvents;traversals:Traversal[]};
+type ScheduleContext={data:ScheduleData|ScheduleSource;places:Record<string,SchedulePlace>;director:Director;clock:MissionClock;events:MissionEvents;traversals:Traversal[]};
 
 export type TrainingDef={
  player:{x:number;z:number;heading:number};
@@ -90,7 +91,7 @@ export type TrainingDef={
 };
 export type GameDef={
  // Built by scripts/build-club.ts from the map's sources (same format for every map).
- map:unknown;schedule:ScheduleData;mission:unknown;detection:unknown;
+ map:unknown;schedule:ScheduleData|ScheduleSource;mission:unknown;detection:unknown;
  look:LookData;rules:RulesData;combat:CombatData;dialogue:DialogueData;
  chances:ChancesData;actions:unknown;crowd:CrowdData;
  createSchedule?:(ctx:ScheduleContext)=>EngineSchedule;

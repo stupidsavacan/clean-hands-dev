@@ -4,11 +4,12 @@ import rules from '../data/club-rules.json' with {type:'json'};
 import definitions from '../data/club-chances.json' with {type:'json'};
 import {Chances,type ChancesData,type Done} from '../chances.ts';
 import {MissionEvents,type MissionEvent} from '../events.ts';
-import type {ScheduleData} from '../schedule.ts';
+import {expandSchedule,type ScheduleSource} from '../engine/routines.ts';
 
 type Row=Record<string,unknown>;
 type RecordRun={meta?:Row;events?:Row[];telemetry?:Row[];samples?:Row[];end?:Row};
-const actors=(plans as ScheduleData).actors;
+// Routine actors get the same plan the game makes for them (engine/routines.ts).
+const actors=expandSchedule(plans as ScheduleSource,club.schedulePlaces,rules.schedule.loop).actors;
 const places=club.schedulePlaces as Record<string,{label:string}>;
 const mmss=(time:number)=>Math.floor(time/60)+':'+String(Math.floor(time%60)).padStart(2,'0');
 const clock=(row:Row)=>Number(row.t??row.time??row.play??0);

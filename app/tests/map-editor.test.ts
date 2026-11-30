@@ -50,10 +50,12 @@ test('map lab: drag, resize, duplicate, rename and remove keep the data the game
  assert.equal(get(m.doc,npc)!.route[0][0],Math.round((start[0][0]+.5)*100)/100);
  m.undo();assert.deepEqual(get(m.doc,npc)!.route,start);
  // A schedule place renamed: every plan that used it follows.
- const place=items(m.doc,'schedulePlaces')[0].ref,users=()=>Object.values(m.doc.actors as Record<string,{plan:{place:string}[]}>).flatMap(a=>a.plan).filter(e=>e.place===place.key).length;
- const used=users();assert.ok(used>0);
+ // (A place a written plan uses: routine guests name theirs by pattern, engine/routines.ts.)
+ const users=(key:string|number)=>Object.values(m.doc.actors as Record<string,{plan?:{place:string}[]}>).flatMap(a=>a.plan??[]).filter(e=>e.place===key).length;
+ const place=items(m.doc,'schedulePlaces').find(i=>users(i.ref.key)>0)!.ref;
+ const used=users(place.key);assert.ok(used>0);
  const renamed=m.rename(place,'renamed_place')!;
- assert.equal(Object.values(m.doc.actors as Record<string,{plan:{place:string}[]}>).flatMap(a=>a.plan).filter(e=>e.place==='renamed_place').length,used);
+ assert.equal(users('renamed_place'),used);
  assert.deepEqual(checkMap(m.doc).filter(i=>i.level==='error'),[]);
  // Removing it leaves the plans pointing at nothing: an error that names the plan.
  m.remove(renamed);

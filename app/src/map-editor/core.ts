@@ -147,6 +147,11 @@ export class MapModel{
    const c=collection(doc,ref.kind);if(c[key])return;
    c[key]=c[ref.key];delete c[ref.key];
    for(const actor of Object.values((doc.actors??{}) as Record<string,{plan?:{place:string}[]}>))for(const e of actor.plan??[])if(e.place===ref.key)e.place=key;
+   // Routines that name it outright follow too ("{id}_0" patterns name no single place and stay as they are).
+   for(const r of Object.values((doc.routines??{}) as Record<string,{steps:{place?:string;places?:string[]}[]}>))for(const s of r.steps){
+    if(s.place===ref.key)s.place=key;
+    if(s.places)s.places=s.places.map(p=>p===ref.key?key:p);
+   }
   });
   return {kind:ref.kind,key};
  }

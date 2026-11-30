@@ -1,0 +1,318 @@
+// 2026-12-01: a map's mission script written as data.
+//
+// Before this, every chance needed its own state machine in TypeScript (the club's drop and meeting: club/chances.ts,
+// 12 KB for two chances). The engine parts were already shared (errands, VIP protection, hold-E spots, the target
+// watch); what each map still wrote by hand was the glue: when a scene starts, where people walk, what has to be true
+// to go on, what happens at the end. That glue is now data, read by DataScript below. A new map gives it a JSON file
+// and gets a full MissionScript; the scenario check (scripts/scenario-check.ts) reads the same file.
+//
+// The data (all parts optional):
+//   points     named positions: {"kitchen": {"x":5.35,"y":0,"z":33.1}}. Anywhere a point is wanted, a name from here
+//              or from the map's schedule places, or an {x,y,z} written in place.
+//   conds      named conditions, used as {"is": "unsafe"}.
+//   heard      what a heard line does: {"drop_tech": [{"flag":"drop_tech"}, {"discover":"drop_clue"}]}.
+//   acts       hold-E spots (engine/hold-actions.ts), and holds: per spot, why it is blocked now and what it does.
+//   scenes     scenes that take people off their schedule (below).
+//   display    how each chance's line on the HUD follows the scenes.
+//   vip, watch the target's protection (engine/vip.ts) and who the target watch follows (engine/target-watch.ts).
+//   darkWhile  zones that stay dark while a condition holds (the timed kind is the "dark" effect).
+//
+// A scene: {"starts": [...], "stages": [...]}. One scene runs at a time.
+//   starts  {"every": [720, 1440], "lead": 100, "grace": 10}: each loop, `lead` seconds before each time (the scene's
+//           "due"), if no scene is running. {"once": 1080, ...}: the same, only in the first loop, and it replaces a
+//           running scene. "if": only when this holds. "blockedIf" + "onBlocked": the start is used up and the
+//           effects run instead (the meeting is called off when the investor is wary).
+//   stages  in order. "enter": effects on arriving at the stage. "next": go on when all of {"arrived": npc} (at the
+//           place the scene last sent them), {"due": seconds} (the clock is at due + seconds) and {"seconds": n} (n
+//           seconds in the stage) hold. "stop": [{"if": cond, "then": effects}]: the first that holds ends the scene.
+//   The scene's own orders end with it and everyone goes back to their schedule (engine/errands.ts).
+//
+// Conditions (several keys in one object must all hold): flag, noFlag, is (a named condition), alertAtLeast,
+// active / calm / busy (an NPC id; calm = on their rounds and not busy), state {npc, is}, disguise [ids],
+// elapsedAtLeast, late (seconds past the scene's due), sinceStage (seconds in the current stage), scene (that scene
+// is running) with stageAtLeast / stageBelow, all, any, not.
+//
+// Effects (run in this order when one object has several): order {npc, to, do?, heading?} (or a list),
+// release (npc), act {npc, do} (start an animation now), flag (+ reason), kill {npc, method} (an accident: nobody is
+// blamed), dark {zone, scale, seconds} or the name of one in "darkness", discover (a clue line counts as heard), start {scene, dueIn?, dueAt?} (due =
+// the earlier of the two; a running scene of that id only moves its due), say, notice. {"if": cond, "then": [...],
+// "else": [...]} chooses.
+import {zoneAt,type Director,type Npc,type PlayerView} from '../ai.ts';
+import type {M3System} from '../m3.ts';
+import type {M4System} from '../m4.ts';
+import type {MissionClock,ScheduleSystem} from '../schedule.ts';
+import type {MissionEvents} from '../events.ts';
+import {Chances,type ChancesData} from '../chances.ts';
+import {judgeKill,markDead,type KillRecord} from '../kills.ts';
+import {floorOf,type Position} from '../world.ts';
+import {Errands} from './errands.ts';
+import {VipProtection,type AlarmReason,type VipConfig} from './vip.ts';
+import {HoldActions,type HoldSpot} from './hold-actions.ts';
+import {KillEvents,TargetWatch} from './target-watch.ts';
+
+export type Point=string|Position;
+export type Cond={
+ flag?:string;noFlag?:string;is?:string;alertAtLeast?:number;
+ active?:string;calm?:string;busy?:string;state?:{npc:string;is:string};disguise?:string[];
+ elapsedAtLeast?:number;late?:number;sinceStage?:number;
+ scene?:string;stageAtLeast?:number;stageBelow?:number;
+ all?:Cond[];any?:Cond[];not?:Cond;
+};
+export type Order={npc:string;to:Point;do?:string;heading?:number};
+export type Effect={
+ if?:Cond;then?:Effect[];else?:Effect[];
+ order?:Order|Order[];release?:string;act?:{npc:string;do:string};
+ flag?:string;reason?:string;kill?:{npc:string;method:string};dark?:string|Darkness;
+ discover?:string;start?:{scene:string;dueIn?:number;dueAt?:number};say?:string;notice?:string;
+};
+export type Darkness={zone:string;scale:number;seconds:number};
+export type SceneStart={every?:number[];once?:number;lead:number;grace:number;if?:Cond;blockedIf?:Cond;onBlocked?:Effect[]};
+export type SceneStage={enter?:Effect[];next?:{arrived?:string;due?:number;seconds?:number};stop?:{if:Cond;then?:Effect[]}[]};
+export type SceneDef={starts?:SceneStart[];stages:SceneStage[]};
+export type HoldRules={blocked?:{if:Cond;text:string}[];done?:Effect[]};
+export type ChanceDisplay={nextOf?:string;steps?:{if:Cond;text:string}[];noWaitIf?:Cond};
+export type ScriptData={
+ points?:Record<string,Position>;conds?:Record<string,Cond>;
+ heard?:Record<string,Effect[]>;
+ acts?:HoldSpot[];radius?:number;holds?:Record<string,HoldRules>;tampering?:string[];
+ scenes?:Record<string,SceneDef>;display?:Record<string,ChanceDisplay>;
+ /** Ends any running scene (the scene's target is down). */
+ stopScenesIf?:Cond;
+ vip?:VipConfig;watch?:string[];
+ darkWhile?:{if:Cond;zone:string;scale:number}[];
+ /** Named timed darkness for the "dark" effect ({"dark": "drop"}); the map's decoration may read its own keys too. */
+ darkness?:Record<string,Darkness>;
+ placeNames?:{id:string;zone:string;minZ?:number;maxZ?:number;minX?:number;maxX?:number}[];
+ poison?:{item:string;doses:number};
+ /** How long a reaction line stays on screen. */
+ saySeconds?:number;
+ /** The line when people gather round the fallen target ({label} is the target's name). */
+ gatherText?:string;
+};
+export type ScriptParts={director:Director;m3:M3System;m4:M4System;clock:MissionClock;events:MissionEvents;schedule:ScheduleSystem};
+type Running={id:string;stage:number;due:number;stageAt:number};
+
+const SCENE='scene';
+const formatTime=(time:number)=>`${Math.floor(time/60)}:${String(Math.floor(time%60)).padStart(2,'0')}`;
+
+export class DataScript{
+ readonly director:Director;readonly m3:M3System;readonly m4:M4System;readonly clock:MissionClock;readonly events:MissionEvents;
+ readonly data:ScriptData;readonly chances:Chances;
+ readonly flags=new Set<string>();readonly kills:KillRecord[]=[];
+ readonly errands:Errands;readonly holds:HoldActions;readonly watch:TargetWatch;readonly vip:VipProtection|null;
+ private readonly killEvents:KillEvents;
+ private readonly places:Record<string,Position>;
+ scene:Running|null=null;
+ /** Where the running scene last sent each NPC (for "arrived"). */
+ private readonly sent=new Map<string,Position>();
+ private readonly usedStarts=new Set<string>();
+ private darkness:{zone:string;scale:number;until:number}[]=[];
+ private lastDisguise='';
+ private player:PlayerView|null=null;
+ onTargetDown?:(at:Position,time:number)=>void;
+ poison:number;notices:string[]=[];reactionText='';reactionUntil=0;
+
+ constructor(parts:ScriptParts,chances:ChancesData,data:ScriptData,extra:{clothes?:unknown[]}={}){
+  const {director:d,m3,m4,clock:c,events:e,schedule}=parts;
+  this.director=d;this.m3=m3;this.m4=m4;this.clock=c;this.events=e;this.data=data;this.places=schedule.places;
+  this.chances=new Chances(chances,e);
+  this.errands=new Errands(schedule);
+  this.vip=data.vip?new VipProtection(d,m3,c,e,this.errands,data.vip,(id,reason)=>this.flag(id,reason),text=>this.say(text)):null;
+  if(this.vip)this.vip.onLockdown=()=>this.endScene();
+  this.holds=new HoldActions(data.acts??[],data.radius??1.3,()=>d.boxes,c,e);
+  this.holds.heldItem=()=>m3.heldItem?.();
+  this.holds.blocked=(spot,p)=>this.blockedText(spot,p);
+  this.holds.onComplete=spot=>{this.flag(spot.id);this.run(data.holds?.[spot.id]?.done);};
+  const watched=(data.watch??(this.vip?[this.vip.target.id]:[])).map(id=>this.npc(id));
+  this.watch=new TargetWatch(d,this.errands,watched);
+  this.watch.onGathered=(target,at,time)=>{this.say((data.gatherText??'{label}が倒れた。周りの人が驚いて駆け寄る。').replace('{label}',target.label));this.onTargetDown?.(at,time);};
+  this.killEvents=new KillEvents(d,e);
+  if(data.placeNames?.length)this.killEvents.placeOf=v=>{
+   const zone=zoneAt(d.mission.zones,v.pos.x,v.pos.z,floorOf(v.pos.y));
+   return data.placeNames!.find(p=>zone?.id===p.zone&&(p.minZ===undefined||v.pos.z>=p.minZ)&&(p.maxZ===undefined||v.pos.z<=p.maxZ)
+    &&(p.minX===undefined||v.pos.x>=p.minX)&&(p.maxX===undefined||v.pos.x<=p.maxX))?.id;
+  };
+  for(const cl of extra.clothes??[])m4.clothes.push(structuredClone(cl) as typeof m4.clothes[number]);
+  this.poison=data.poison?.doses??0;
+  if(data.poison)m4.extraInventory=()=>this.poison?[data.poison!.item]:[];
+  e.on(event=>{if(event.type==='dialogue.heard'&&event.id&&data.heard?.[event.id])this.run(data.heard[event.id]);});
+ }
+
+ // --- What the engine reads ----------------------------------------------------------------------------------------
+ get action(){return this.holds.action;}
+ get locked(){return !!this.holds.action;}
+ get tampering(){return !!this.holds.action&&(this.data.tampering??[]).includes(this.holds.action.id);}
+ get progress(){return this.holds.progress;}
+ get escaped(){return this.vip?.escaped??false;}
+ /** A timed blackout is on (the engine dims the map's lights for it). */
+ get blackout(){return this.darkness.some(d=>this.clock.elapsed<d.until);}
+ darkZones(){
+  const zones:Record<string,number>={};
+  for(const d of this.darkness)if(this.clock.elapsed<d.until)zones[d.zone]=Math.min(zones[d.zone]??1,d.scale);
+  for(const d of this.data.darkWhile??[])if(this.test(d.if))zones[d.zone]=Math.min(zones[d.zone]??1,d.scale);
+  return zones;
+ }
+ prompt(p:PlayerView){this.player=p;return this.holds.prompt(p);}
+ step(dt:number,p:PlayerView,keys:Set<string>,suppressed=false){
+  this.player=p;this.notices=[];
+  if(this.lastDisguise!==this.m4.disguise){
+   this.lastDisguise=this.m4.disguise;
+   this.events.emit({type:'disguise.changed',time:this.clock.elapsed,id:this.m4.disguise});
+  }
+  return this.holds.step(dt,p,keys,suppressed);
+ }
+ bodyFound(body:Npc,witness:Npc){this.vip?.bodyFound(body,witness);}
+ alarm(at:Position,reason:AlarmReason,kind:'small'|'loud'='small'){this.vip?.alarm(at,reason,kind);}
+ seek(){this.endScene();this.darkness=[];this.reactionUntil=0;}
+
+ beforeAi(){
+  if(this.data.stopScenesIf&&this.test(this.data.stopScenesIf)){if(this.scene)this.endScene();return;}
+  const elapsed=this.clock.elapsed;
+  // "once" starts first: they can replace a running scene.
+  for(const [id,def] of Object.entries(this.data.scenes??{}))(def.starts??[]).forEach((s,i)=>{
+   if(s.once===undefined)return;
+   const key=`${id}:${i}`;
+   if(this.usedStarts.has(key)||elapsed<s.once-s.lead||elapsed>s.once+s.grace)return;
+   this.usedStarts.add(key);
+   if(s.if&&!this.test(s.if))return;
+   if(s.blockedIf&&this.test(s.blockedIf)){this.run(s.onBlocked);return;}
+   this.startScene(id,s.once);
+  });
+  if(this.scene){
+   const stage=this.stageOf(this.scene);
+   const stop=stage?.stop?.find(s=>this.test(s.if));
+   if(stop){this.run(stop.then);this.endScene();}
+   return;
+  }
+  const time=this.clock.time;
+  for(const [id,def] of Object.entries(this.data.scenes??{}))for(const s of def.starts??[]){
+   if(!s.every||this.scene)continue;
+   const at=s.every.find(t=>time>=t-s.lead&&time<=t+s.grace);
+   if(at===undefined)continue;
+   const due=this.clock.cycle*this.clock.rules.loop+at,key=`${id}@${due}`;
+   if(this.usedStarts.has(key))continue;
+   this.usedStarts.add(key);
+   if(s.if&&!this.test(s.if))continue;
+   if(s.blockedIf&&this.test(s.blockedIf)){this.run(s.onBlocked);continue;}
+   this.startScene(id,due);
+  }
+ }
+ afterAi(p:PlayerView){
+  this.player=p;
+  const time=this.clock.elapsed;
+  this.vip?.step(time);
+  this.watch.step(time);
+  const s=this.scene,stage=s&&this.stageOf(s);
+  if(s&&stage?.next&&s.stage<this.stages(s).length-1){
+   const n=stage.next;
+   const ok=(n.arrived===undefined||this.arrived(n.arrived))&&(n.due===undefined||time>=s.due+n.due)&&(n.seconds===undefined||time>=s.stageAt+n.seconds);
+   if(ok)this.enterStage(s,s.stage+1);
+  }
+  this.killEvents.step(time);
+ }
+ chanceSnapshot(){
+  const loop=this.clock.rules.loop,time=this.clock.time;
+  return this.chances.snapshot(time,loop).map(c=>{
+   const show=this.data.display?.[c.id];if(!show)return c;
+   let out={...c};
+   const repeat=show.nextOf?this.data.scenes?.[show.nextOf]?.starts?.find(s=>s.every):undefined;
+   let due=0;
+   if(repeat){
+    const next=repeat.every!.find(t=>time<t+repeat.grace);
+    due=next??repeat.every![0]+loop;
+    out={...out,window:[due,due+repeat.grace],waitSeconds:Math.max(0,due-time)};
+   }
+   if(c.status==='active'){const line=show.steps?.find(st=>this.test(st.if));if(line)out.step=line.text.replace('{next}',formatTime(due%loop));}
+   if(show.noWaitIf&&this.test(show.noWaitIf))out.waitSeconds=0;
+   return out;
+  });
+ }
+ snapshot(){return {flags:[...this.flags],kills:this.kills,poison:this.poison,action:this.action,blackout:this.blackout,scene:this.scene&&{...this.scene}};}
+
+ // --- Scenes ------------------------------------------------------------------------------------------------------
+ private stages(s:Running){return this.data.scenes![s.id].stages;}
+ private stageOf(s:Running){return this.stages(s)[s.stage];}
+ private startScene(id:string,due:number){
+  this.endScene();
+  this.scene={id,stage:-1,due,stageAt:this.clock.elapsed};
+  this.enterStage(this.scene,0);
+ }
+ private enterStage(s:Running,stage:number){s.stage=stage;s.stageAt=this.clock.elapsed;this.run(this.stageOf(s)?.enter);}
+ private endScene(){this.scene=null;this.sent.clear();this.errands.releaseAll(SCENE);}
+ private arrived(id:string){
+  const n=this.npc(id),at=this.sent.get(id);
+  return !!at&&n.active&&!n.busy&&n.state==='patrol'&&Math.hypot(n.pos.x-at.x,n.pos.z-at.z,n.pos.y-at.y)<=this.clock.rules.arrival;
+ }
+
+ // --- Conditions and effects --------------------------------------------------------------------------------------
+ npc(id:string){const n=this.director.npcs.find(x=>x.id===id);if(!n)throw new Error(`人物がありません: ${id}`);return n;}
+ point(p:Point):Position{
+  if(typeof p!=='string')return p;
+  const at=this.data.points?.[p]??this.places[p];
+  if(!at)throw new Error(`場所がありません: ${p}`);
+  return {x:at.x,y:at.y,z:at.z};
+ }
+ test(c:Cond):boolean{
+  const s=this.scene,n=(id:string)=>this.npc(id);
+  if(c.flag!==undefined&&!this.flags.has(c.flag))return false;
+  if(c.noFlag!==undefined&&this.flags.has(c.noFlag))return false;
+  if(c.is!==undefined){const named=this.data.conds?.[c.is];if(!named)throw new Error(`条件がありません: ${c.is}`);if(!this.test(named))return false;}
+  if(c.alertAtLeast!==undefined&&this.m3.hotel.level<c.alertAtLeast)return false;
+  if(c.active!==undefined&&!n(c.active).active)return false;
+  if(c.calm!==undefined){const x=n(c.calm);if(x.state!=='patrol'||x.busy)return false;}
+  if(c.busy!==undefined&&!n(c.busy).busy)return false;
+  if(c.state!==undefined&&n(c.state.npc).state!==c.state.is)return false;
+  if(c.disguise!==undefined&&!c.disguise.includes(this.player?.disguise??this.m4.disguise))return false;
+  if(c.elapsedAtLeast!==undefined&&this.clock.elapsed<c.elapsedAtLeast)return false;
+  if(c.late!==undefined&&!(s&&this.clock.elapsed>s.due+c.late))return false;
+  if(c.sinceStage!==undefined&&!(s&&this.clock.elapsed>=s.stageAt+c.sinceStage))return false;
+  if(c.scene!==undefined&&s?.id!==c.scene)return false;
+  if(c.stageAtLeast!==undefined&&!(s&&s.stage>=c.stageAtLeast))return false;
+  if(c.stageBelow!==undefined&&!(s&&s.stage<c.stageBelow))return false;
+  if(c.all&&!c.all.every(x=>this.test(x)))return false;
+  if(c.any&&!c.any.some(x=>this.test(x)))return false;
+  if(c.not&&this.test(c.not))return false;
+  return true;
+ }
+ run(effects:Effect[]|undefined){for(const e of effects??[])this.apply(e);}
+ private apply(e:Effect){
+  if(e.if){this.run(this.test(e.if)?e.then:e.else);return;}
+  for(const o of e.order?[e.order].flat():[]){
+   const n=this.npc(o.npc),at=this.point(o.to);
+   this.sent.set(o.npc,at);this.errands.send(n,SCENE,at,o.do??'',o.heading??null);
+  }
+  if(e.release){this.sent.delete(e.release);this.errands.release(this.npc(e.release),SCENE);}
+  if(e.act){const n=this.npc(e.act.npc);n.scheduleAction=e.act.do;n.actionTime=0;}
+  if(e.flag)this.flag(e.flag,e.reason);
+  if(e.kill){
+   const n=this.npc(e.kill.npc);
+   if(n.active&&this.player){
+    const judgement=judgeKill(this.director,this.player,[],false,[n.id],false);
+    markDead(n,e.kill.method,judgement);
+    this.kills.push({victim:n.id,method:e.kill.method,time:this.clock.elapsed,position:{...n.pos},judgement});
+   }
+  }
+  if(e.dark){
+   const d=typeof e.dark==='string'?this.data.darkness?.[e.dark]:e.dark;
+   if(!d)throw new Error(`暗さの設定がありません: ${e.dark}`);
+   this.darkness.push({zone:d.zone,scale:d.scale,until:this.clock.elapsed+d.seconds});
+  }
+  if(e.discover&&!this.chances.facts.some(f=>f.type==='dialogue.heard'&&f.id===e.discover))this.events.emit({type:'dialogue.heard',time:this.clock.elapsed,id:e.discover});
+  if(e.start){
+   const now=this.clock.elapsed,due=Math.min(e.start.dueAt??Infinity,e.start.dueIn===undefined?Infinity:now+e.start.dueIn);
+   const at=Number.isFinite(due)?due:now;
+   if(this.scene?.id===e.start.scene)this.scene.due=at;else this.startScene(e.start.scene,at);
+  }
+  if(e.say)this.say(e.say);
+  if(e.notice)this.notices.push(e.notice);
+ }
+ private blockedText(spot:HoldSpot,p:PlayerView){
+  this.player=p;
+  return this.data.holds?.[spot.id]?.blocked?.find(b=>this.test(b.if))?.text??'';
+ }
+ private flag(id:string,reason?:string){
+  this.flags.add(id);
+  this.events.emit({type:'flag.set',time:this.clock.elapsed,id,reason});
+ }
+ private say(text:string){this.reactionText=text;this.reactionUntil=this.clock.elapsed+(this.data.saySeconds??12);}
+}

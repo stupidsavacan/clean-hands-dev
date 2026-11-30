@@ -1,6 +1,7 @@
 import type {Director,Npc} from './ai.ts';
 import type {MissionEvents} from './events.ts';
 import {floorOf,type Position} from './world.ts';
+import {expandSchedule,type ScheduleSource} from './engine/routines.ts';
 
 export type ScheduleRules={loop:number;indoorTimeout:number;outdoorTimeout:number;arrival:number;fastForward:number;movementSpeed:number};
 export type SchedulePlace=Position&{label:string;outdoor:boolean;heading:number};
@@ -36,10 +37,11 @@ export class ScheduleSystem{
  readonly states=new Map<string,ActorState>();
  private readonly actors=new Map<string,Npc>();
  readonly data:ScheduleData;readonly places:Record<string,SchedulePlace>;readonly director:Director;readonly clock:MissionClock;readonly events:MissionEvents;
- constructor(data:ScheduleData,places:Record<string,SchedulePlace>,director:Director,clock:MissionClock,events:MissionEvents){
-  this.data=data;this.places=places;this.director=director;this.clock=clock;this.events=events;
-  const errors=validateSchedule(data,places,director,clock.rules);if(errors.length)throw new Error(errors.join('\n'));
-  for(const id of Object.keys(data.actors)){const n=director.npcs.find(n=>n.id===id)!;n.scheduled=true;n.scheduleSpeed=clock.rules.movementSpeed;this.actors.set(id,n);}
+ // `data` may describe actors by routine (engine/routines.ts); they get their plans here, before anything reads them.
+ constructor(data:ScheduleData|ScheduleSource,places:Record<string,SchedulePlace>,director:Director,clock:MissionClock,events:MissionEvents){
+  const plans=expandSchedule(data,places,clock.rules.loop);this.data=plans;this.places=places;this.director=director;this.clock=clock;this.events=events;
+  const errors=validateSchedule(plans,places,director,clock.rules);if(errors.length)throw new Error(errors.join('\n'));
+  for(const id of Object.keys(plans.actors)){const n=director.npcs.find(n=>n.id===id)!;n.scheduled=true;n.scheduleSpeed=clock.rules.movementSpeed;this.actors.set(id,n);}
   this.sync(0);
  }
  sync(dt:number){for(const [id,actor] of Object.entries(this.data.actors)){

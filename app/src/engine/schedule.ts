@@ -1,4 +1,5 @@
-import { ScheduleSystem } from '../schedule.ts';
+import { ScheduleSystem, type ScheduleData } from '../schedule.ts';
+import type { ScheduleSource } from './routines.ts';
 import type { Npc } from '../ai.ts';
 import { floorOf, type Position } from '../world.ts';
 import { sampleTraversal, traversalSeconds, type Traversal } from '../party/traversal.ts';
@@ -14,7 +15,7 @@ export class TraversalSchedule extends ScheduleSystem {
  private readonly climbs = new Map<string, Climb>();
  private readonly links: NpcTraversal[];
 
- constructor(data: ScheduleSystem['data'], places: ScheduleSystem['places'],
+ constructor(data: ScheduleData | ScheduleSource, places: ScheduleSystem['places'],
              director: ScheduleSystem['director'], clock: ScheduleSystem['clock'],
              events: ScheduleSystem['events'], links: NpcTraversal[] = []) {
   super(data, places, director, clock, events);

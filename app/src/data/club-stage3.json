@@ -1,47 +1,656 @@
 {
- "drop": {
-  "times": [720, 1440],
-  "escortPost": {"x": 28.2, "y": 0.28, "z": 31.6},
-  "leadSeconds": 100,
-  "graceSeconds": 10,
-  "sceneSeconds": 12,
-  "route": [
-   {"x": 13, "y": 3.5, "z": 23.6},
-   {"x": 13, "y": 0, "z": 15.3},
-   {"x": 25.3, "y": 0.28, "z": 32.55}
-  ],
-  "heading": 3.141592653589793,
-  "blackout": {
-   "seconds": 8,
-   "sightScale": 0.45,
-   "zone": "C",
-   "pointLight": 0,
-   "emitters": ["house-light", "dj-front", "dance-stripe"]
+ "_note": "2026-12-01：クラブのチャンス（ドロップ・密会）は engine/data-script.ts が読むデータ。書き方はそのファイルの先頭。座標は points、時刻はゲーム内の秒（720 = 12:00）。",
+ "points": {
+  "stairsTop": {
+   "x": 13,
+   "y": 3.5,
+   "z": 23.6
+  },
+  "stairsFoot": {
+   "x": 13,
+   "y": 0,
+   "z": 15.3
+  },
+  "dropButton": {
+   "x": 25.3,
+   "y": 0.28,
+   "z": 32.55
+  },
+  "dropEscort": {
+   "x": 28.2,
+   "y": 0.28,
+   "z": 31.6
+  },
+  "kitchen": {
+   "x": 5.35,
+   "y": 0,
+   "z": 33.1
+  },
+  "meetEscort": {
+   "x": 5.15,
+   "y": 0,
+   "z": 30.7
+  },
+  "meetHold": {
+   "x": 6,
+   "y": 0,
+   "z": 35.15
+  },
+  "dock": {
+   "x": 10,
+   "y": 0,
+   "z": 39
   }
  },
- "meet": {
-  "time": 1080,
-  "callSeconds": 60,
-  "dockLeadSeconds": 3,
-  "staySeconds": 45,
-  "graceSeconds": 12,
-  "blockAlert": 2,
-  "callerDisguises": ["manager", "guard"],
-  "dockWorker": "cleaner",
-  "dockWorkerWaitPlace": "cleaner_0",
-  "kitchen": {"x": 5.35, "y": 0, "z": 33.1},
-  "escortPost": {"x": 5.15, "y": 0, "z": 30.7},
-  "hold": {"x": 6, "y": 0, "z": 35.15},
-  "dock": {"x": 10, "y": 0, "z": 39},
-  "heading": 0
+ "darkness": {
+  "drop": {
+   "_note": "ドロップの暗転。zone の人と群衆の視線を scale 倍に。pointLight と emitters はクラブの見た目（club/main.ts）が消す明かり。",
+   "zone": "C",
+   "scale": 0.45,
+   "seconds": 8,
+   "pointLight": 0,
+   "emitters": [
+    "house-light",
+    "dj-front",
+    "dance-stripe"
+   ]
+  }
+ },
+ "conds": {
+  "unsafe": {
+   "any": [
+    {
+     "alertAtLeast": 2
+    },
+    {
+     "not": {
+      "calm": "investor"
+     }
+    }
+   ]
+  },
+  "meetPending": {
+   "scene": "meet",
+   "stageBelow": 3
+  },
+  "meetOver": {
+   "all": [
+    {
+     "not": {
+      "scene": "meet"
+     }
+    },
+    {
+     "any": [
+      {
+       "flag": "meet_arrived"
+      },
+      {
+       "elapsedAtLeast": 1080
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "stopScenesIf": {
+  "not": {
+   "active": "investor"
+  }
+ },
+ "heard": {
+  "drop_tech": [
+   {
+    "flag": "drop_tech"
+   },
+   {
+    "discover": "drop_clue"
+   }
+  ],
+  "drop_mic": [
+   {
+    "discover": "drop_clue"
+   }
+  ],
+  "drop_mic_late": [
+   {
+    "discover": "drop_clue"
+   }
+  ],
+  "meet_rumor": [
+   {
+    "discover": "meet_clue"
+   }
+  ],
+  "meet_clue": [
+   {
+    "flag": "meet_hint"
+   }
+  ]
  },
  "acts": [
-  {"id": "drop_wires", "label": "ドロップの配線を外す", "at": {"x": 32.3, "y": 0, "z": 31.95}, "seconds": 3},
-  {"id": "drop_lights", "label": "ドロップで照明を落とす", "at": {"x": 33.25, "y": 0, "z": 33.15}, "seconds": 2, "tool": {"item": "wrench", "label": "スパナで照明を仕込む", "seconds": 1}},
-  {"id": "meet_note", "label": "机のメモを読む", "at": {"x": 15.45, "y": 0, "z": 30.9}, "seconds": 0.5},
-  {"id": "meet_call", "label": "内線で「相手が早く着いた」と伝える", "at": {"x": 15.45, "y": 0, "z": 32.2}, "seconds": 2, "repeat": true}
+  {
+   "id": "drop_wires",
+   "label": "ドロップの配線を外す",
+   "at": {
+    "x": 32.3,
+    "y": 0,
+    "z": 31.95
+   },
+   "seconds": 3
+  },
+  {
+   "id": "drop_lights",
+   "label": "ドロップで照明を落とす",
+   "at": {
+    "x": 33.25,
+    "y": 0,
+    "z": 33.15
+   },
+   "seconds": 2,
+   "tool": {
+    "item": "wrench",
+    "label": "スパナで照明を仕込む",
+    "seconds": 1
+   }
+  },
+  {
+   "id": "meet_note",
+   "label": "机のメモを読む",
+   "at": {
+    "x": 15.45,
+    "y": 0,
+    "z": 30.9
+   },
+   "seconds": 0.5
+  },
+  {
+   "id": "meet_call",
+   "label": "内線で「相手が早く着いた」と伝える",
+   "at": {
+    "x": 15.45,
+    "y": 0,
+    "z": 32.2
+   },
+   "seconds": 2,
+   "repeat": true
+  }
  ],
- "freezerApproach": {"x": -1.05, "z": 0},
+ "tampering": [
+  "drop_wires",
+  "drop_lights"
+ ],
+ "holds": {
+  "drop_wires": {
+   "done": [
+    {
+     "notice": "配線を外した。12:00か24:00に投資家がボタンを押す。"
+    }
+   ]
+  },
+  "drop_lights": {
+   "done": [
+    {
+     "notice": "照明を仕込んだ。ドロップの瞬間にフロアが暗くなる。"
+    }
+   ]
+  },
+  "meet_note": {
+   "done": [
+    {
+     "discover": "meet_clue"
+    },
+    {
+     "say": "机のメモ「18時、搬入口。相手は車で来る」"
+    }
+   ]
+  },
+  "meet_call": {
+   "blocked": [
+    {
+     "if": {
+      "not": {
+       "disguise": [
+        "manager",
+        "guard"
+       ]
+      }
+     },
+     "text": "内線は店長か用心棒の服で使える。"
+    },
+    {
+     "if": {
+      "flag": "meet_call"
+     },
+     "text": "内線はもう使った。"
+    },
+    {
+     "if": {
+      "any": [
+       {
+        "elapsedAtLeast": 1080
+       },
+       {
+        "flag": "meet_arrived"
+       },
+       {
+        "not": {
+         "active": "investor"
+        }
+       }
+      ]
+     },
+     "text": "今は投資家を呼び出せない。"
+    },
+    {
+     "if": {
+      "is": "unsafe"
+     },
+     "text": "投資家は警戒している。今は内線に応じない。"
+    }
+   ],
+   "done": [
+    {
+     "start": {
+      "scene": "meet",
+      "dueIn": 60,
+      "dueAt": 1080
+     }
+    },
+    {
+     "say": "「相手が早く着いた」― 投資家が搬入口へ向かう。"
+    }
+   ]
+  }
+ },
+ "scenes": {
+  "drop": {
+   "_note": "12:00と24:00、投資家が正面階段を下りてDJブースでボタンを押す。配線を外してあれば感電（事故）、照明を仕込んであれば暗転。",
+   "starts": [
+    {
+     "every": [
+      720,
+      1440
+     ],
+     "lead": 100,
+     "grace": 10
+    }
+   ],
+   "stages": [
+    {
+     "enter": [
+      {
+       "order": {
+        "npc": "investor",
+        "to": "stairsTop"
+       }
+      }
+     ],
+     "next": {
+      "arrived": "investor"
+     },
+     "stop": [
+      {
+       "if": {
+        "late": 10
+       }
+      }
+     ]
+    },
+    {
+     "enter": [
+      {
+       "order": {
+        "npc": "investor",
+        "to": "stairsFoot",
+        "do": "idle",
+        "heading": 3.141592653589793
+       }
+      }
+     ],
+     "next": {
+      "arrived": "investor"
+     },
+     "stop": [
+      {
+       "if": {
+        "late": 10
+       }
+      }
+     ]
+    },
+    {
+     "_note": "舞台の上では、護衛はボタンの場所ではなくデッキの横で待つ（2026-11-03）。",
+     "enter": [
+      {
+       "order": [
+        {
+         "npc": "investor",
+         "to": "dropButton",
+         "do": "idle",
+         "heading": 3.141592653589793
+        },
+        {
+         "npc": "escort",
+         "to": "dropEscort",
+         "do": "idle",
+         "heading": 3.141592653589793
+        }
+       ]
+      }
+     ],
+     "next": {
+      "arrived": "investor",
+      "due": 0
+     },
+     "stop": [
+      {
+       "if": {
+        "late": 10
+       }
+      }
+     ]
+    },
+    {
+     "enter": [
+      {
+       "order": {
+        "npc": "investor",
+        "to": "dropButton",
+        "do": "club_press",
+        "heading": 3.141592653589793
+       },
+       "act": {
+        "npc": "investor",
+        "do": "club_press"
+       },
+       "flag": "drop_pressed",
+       "say": "DJ「ドロップ！」"
+      },
+      {
+       "if": {
+        "flag": "drop_lights"
+       },
+       "then": [
+        {
+         "dark": "drop",
+         "flag": "drop_blackout",
+         "say": "DJ「ドロップ！」 フロアの照明が落ちた。"
+        }
+       ]
+      },
+      {
+       "if": {
+        "flag": "drop_wires"
+       },
+       "then": [
+        {
+         "kill": {
+          "npc": "investor",
+          "method": "club_electrocution"
+         },
+         "flag": "drop_accident",
+         "say": "ドロップのボタンが火花を散らした。投資家が感電した。"
+        }
+       ]
+      }
+     ],
+     "stop": [
+      {
+       "if": {
+        "late": 12
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "meet": {
+   "_note": "18:00、投資家は厨房を通って搬入口で相手と会う。護衛は厨房の入口で待つ。内線（meet_call）で早く呼び出せる。",
+   "starts": [
+    {
+     "once": 1080,
+     "lead": 60,
+     "grace": 12,
+     "if": {
+      "noFlag": "meet_arrived",
+      "not": {
+       "scene": "meet"
+      }
+     },
+     "blockedIf": {
+      "is": "unsafe"
+     },
+     "onBlocked": [
+      {
+       "flag": "meet_cancelled",
+       "reason": "警戒中"
+      }
+     ]
+    }
+   ],
+   "stages": [
+    {
+     "enter": [
+      {
+       "order": [
+        {
+         "npc": "investor",
+         "to": "kitchen"
+        },
+        {
+         "npc": "cleaner",
+         "to": "cleaner_0",
+         "do": "clean"
+        }
+       ]
+      }
+     ],
+     "next": {
+      "arrived": "investor"
+     },
+     "stop": [
+      {
+       "if": {
+        "is": "unsafe"
+       },
+       "then": [
+        {
+         "flag": "meet_cancelled",
+         "reason": "警戒中"
+        }
+       ]
+      },
+      {
+       "if": {
+        "late": 12
+       },
+       "then": [
+        {
+         "flag": "meet_cancelled",
+         "reason": "時間切れ"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "enter": [
+      {
+       "order": [
+        {
+         "npc": "investor",
+         "to": "meetHold"
+        },
+        {
+         "npc": "escort",
+         "to": "meetEscort",
+         "do": "idle",
+         "heading": 3.141592653589793
+        }
+       ]
+      }
+     ],
+     "next": {
+      "due": -3
+     },
+     "stop": [
+      {
+       "if": {
+        "is": "unsafe"
+       },
+       "then": [
+        {
+         "flag": "meet_cancelled",
+         "reason": "警戒中"
+        }
+       ]
+      },
+      {
+       "if": {
+        "late": 12
+       },
+       "then": [
+        {
+         "flag": "meet_cancelled",
+         "reason": "時間切れ"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "enter": [
+      {
+       "order": {
+        "npc": "investor",
+        "to": "dock",
+        "do": "meet_dock",
+        "heading": 0
+       }
+      }
+     ],
+     "next": {
+      "arrived": "investor"
+     },
+     "stop": [
+      {
+       "if": {
+        "is": "unsafe"
+       },
+       "then": [
+        {
+         "flag": "meet_cancelled",
+         "reason": "警戒中"
+        }
+       ]
+      },
+      {
+       "if": {
+        "late": 12
+       },
+       "then": [
+        {
+         "flag": "meet_cancelled",
+         "reason": "時間切れ"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "enter": [
+      {
+       "flag": "meet_arrived",
+       "say": "投資家が搬入口に着いた。護衛は厨房の入口で待っている。"
+      }
+     ],
+     "stop": [
+      {
+       "if": {
+        "sinceStage": 45
+       }
+      },
+      {
+       "if": {
+        "alertAtLeast": 2
+       }
+      },
+      {
+       "if": {
+        "not": {
+         "state": {
+          "npc": "investor",
+          "is": "patrol"
+         }
+        }
+       }
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "display": {
+  "drop": {
+   "nextOf": "drop",
+   "steps": [
+    {
+     "if": {
+      "flag": "drop_wires"
+     },
+     "text": "投資家がボタンを押すのを待つ（{next}）"
+    }
+   ]
+  },
+  "meet": {
+   "steps": [
+    {
+     "if": {
+      "is": "meetOver"
+     },
+     "text": "密会は終わった。"
+    },
+    {
+     "if": {
+      "is": "meetPending",
+      "flag": "meet_call"
+     },
+     "text": "呼び出した。搬入口で投資家を待つ。"
+    }
+   ],
+   "noWaitIf": {
+    "any": [
+     {
+      "is": "meetPending"
+     },
+     {
+      "is": "meetOver"
+     },
+     {
+      "flag": "meet_arrived"
+     }
+    ]
+   }
+  }
+ },
+ "placeNames": [
+  {
+   "id": "club_dock",
+   "zone": "K",
+   "minZ": 35.15,
+   "_note": "搬入口：密会の場所より奥の裏通り（チャンスの条件に使える）。"
+  }
+ ],
+ "poison": {
+  "item": "poison_lethal",
+  "doses": 1
+ },
+ "saySeconds": 12,
+ "freezerApproach": {
+  "x": -1.05,
+  "z": 0
+ },
  "vip": {
   "target": "investor",
   "escort": "escort",
@@ -56,10 +665,68 @@
    "screamRadius": 14,
    "holdSeconds": 90,
    "rooms": [
-    {"id": "office", "label": "事務所", "at": {"x": 16.4, "y": 0, "z": 32.6},
-     "posts": [{"x": 16, "y": 0, "z": 35.1}, {"x": 17.3, "y": 0, "z": 33.4}, {"x": 20, "y": 0, "z": 35.1}, {"x": 12.5, "y": 0, "z": 35.1}]},
-    {"id": "vip_back", "label": "VIP席の奥", "at": {"x": 5.4, "y": 3.5, "z": 15.6},
-     "posts": [{"x": 7.2, "y": 3.5, "z": 16.4}, {"x": 5.6, "y": 3.5, "z": 17.8}, {"x": 8.6, "y": 3.5, "z": 18.4}, {"x": 10.6, "y": 3.5, "z": 17}]}
+    {
+     "id": "office",
+     "label": "事務所",
+     "at": {
+      "x": 16.4,
+      "y": 0,
+      "z": 32.6
+     },
+     "posts": [
+      {
+       "x": 16,
+       "y": 0,
+       "z": 35.1
+      },
+      {
+       "x": 17.3,
+       "y": 0,
+       "z": 33.4
+      },
+      {
+       "x": 20,
+       "y": 0,
+       "z": 35.1
+      },
+      {
+       "x": 12.5,
+       "y": 0,
+       "z": 35.1
+      }
+     ]
+    },
+    {
+     "id": "vip_back",
+     "label": "VIP席の奥",
+     "at": {
+      "x": 5.4,
+      "y": 3.5,
+      "z": 15.6
+     },
+     "posts": [
+      {
+       "x": 7.2,
+       "y": 3.5,
+       "z": 16.4
+      },
+      {
+       "x": 5.6,
+       "y": 3.5,
+       "z": 17.8
+      },
+      {
+       "x": 8.6,
+       "y": 3.5,
+       "z": 18.4
+      },
+      {
+       "x": 10.6,
+       "y": 3.5,
+       "z": 17
+      }
+     ]
+    }
    ]
   },
   "escortCheck": {
@@ -74,7 +741,11 @@
    "_note": "afterLockdowns 回避難したあと、次の騒ぎで投資家が搬入口の車へ逃げる。着いたら失敗（target_escaped）。2026-11-10 AI実験ステージ（要人）で確かめて有効化。exit は車の運転席側（車の中だと着けない）。",
    "enabled": true,
    "afterLockdowns": 2,
-   "exit": {"x": 12.4, "y": 0, "z": 38.5}
+   "exit": {
+    "x": 12.4,
+    "y": 0,
+    "z": 38.5
+   }
   },
   "searchEnforcers": {
    "_note": "死体か気絶した体が見つかったら（事故は除く）、seconds 秒の間、警備は全員どの服でも見破る（三部作の Searching、HD16）。2026-11-10 AI実験ステージ（要人）で確かめて有効化。",
@@ -83,7 +754,21 @@
   }
  },
  "exits": [
-  {"id": "E1", "label": "正門前", "x": 22, "z": 1.1, "floor": 0, "radius": 1},
-  {"id": "E2", "label": "西の搬入路", "x": 1.25, "z": 40.7, "floor": 0, "radius": 1}
+  {
+   "id": "E1",
+   "label": "正門前",
+   "x": 22,
+   "z": 1.1,
+   "floor": 0,
+   "radius": 1
+  },
+  {
+   "id": "E2",
+   "label": "西の搬入路",
+   "x": 1.25,
+   "z": 40.7,
+   "floor": 0,
+   "radius": 1
+  }
  ]
 }

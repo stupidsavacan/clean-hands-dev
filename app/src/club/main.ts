@@ -67,9 +67,9 @@ runGame({
    },
    // The drop's blackout: the dance-floor light, its glowing strips and the dots go dark.
    blackout:(dark,{points,emitters})=>{
-    const index=stage3.drop.blackout.pointLight;
+    const index=stage3.darkness.drop.pointLight;
     points[index].intensity=dark?0:look.points[index].intensity;
-    for(const id of stage3.drop.blackout.emitters){const m=emitters.get(id);if(m)m.visible=!dark;}
+    for(const id of stage3.darkness.drop.emitters){const m=emitters.get(id);if(m)m.visible=!dark;}
     for(const dot of dots)dot.visible=!dark;
    },
    // The DJ wears headphones.

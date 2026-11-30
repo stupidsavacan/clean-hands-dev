@@ -29,6 +29,8 @@ import scoring from '../src/data/scoring.json' with {type:'json'};
 const step=1/30;
 const none=new Set<string>(),holdE=new Set(['KeyE']);
 const at=(id:string)=>stage.acts.find(a=>a.id===id)!;
+// The meeting's times, from its scene (club-stage3.json scenes.meet).
+const meetStart=stage.scenes.meet.starts[0],meetStay=(stage.scenes.meet.stages[3].stop[0].if as {sinceStage:number}).sinceStage;
 const gap=(a:Position,b:Position)=>Math.hypot(a.x-b.x,a.z-b.z,a.y-b.y);
 test('the catwalk rail blocks walking and rays through its bar, but not a shot below the bar',()=>{
  const walls=map.walls.filter(w=>!map.collisionOnlyIds.includes(w.id));
@@ -167,14 +169,14 @@ test('club blackout scales floor NPC and crowd vision and restores it afterwards
  assert.equal(g.field.blackout,true);
  const n=g.director.npcs.find(n=>g.director.zone({...n.pos,floor:0} as PlayerView)?.id==='C'&&n.pos.y===0)!;
  assert.ok(n);
- assert.equal(n.vision(rules as Rules).range,rules.vision[n.role].range*stage.drop.blackout.sightScale);
- assert.equal(n.vision(rules as Rules).sensitivity,rules.vision[n.role].sensitivity*stage.drop.blackout.sightScale);
- assert.equal(g.crowd.zoneSight[stage.drop.blackout.zone],stage.drop.blackout.sightScale);
+ assert.equal(n.vision(rules as Rules).range,rules.vision[n.role].range*stage.darkness.drop.scale);
+ assert.equal(n.vision(rules as Rules).sensitivity,rules.vision[n.role].sensitivity*stage.darkness.drop.scale);
+ assert.equal(g.crowd.zoneSight[stage.darkness.drop.zone],stage.darkness.drop.scale);
  assert.equal(g.escort.visionScale,1);
- g.run(stage.drop.blackout.seconds);
+ g.run(stage.darkness.drop.seconds);
  assert.equal(g.field.blackout,false);
  assert.equal(n.visionScale,1);
- assert.equal(g.crowd.zoneSight[stage.drop.blackout.zone]??1,1);
+ assert.equal(g.crowd.zoneSight[stage.darkness.drop.zone]??1,1);
 });
 
 test('club wiring can be reached in the technician uniform or from the catwalk ladder',()=>{
@@ -213,8 +215,8 @@ test('club intercom advances the meeting once, leaving the escort at the kitchen
  g.run(62-(g.clock.elapsed-g.log.find(e=>e.id==='meet_call')!.time));
  const call=g.log.find(e=>e.id==='meet_call')!,arrived=g.log.find(e=>e.id==='meet_arrived')!;
  assert.ok(arrived&&Math.abs(arrived.time-call.time-60)<6,JSON.stringify(g.field.snapshot()));
- assert.ok(gap(g.escort.pos,stage.meet.escortPost)<.5,JSON.stringify(g.escort.pos));
- assert.ok(gap(g.investor.pos,stage.meet.dock)<.5,JSON.stringify(g.investor.pos));
+ assert.ok(gap(g.escort.pos,stage.points.meetEscort)<.5,JSON.stringify(g.escort.pos));
+ assert.ok(gap(g.investor.pos,stage.points.dock)<.5,JSON.stringify(g.investor.pos));
  assert.deepEqual(g.director.npcs.filter(n=>n.active&&n.pos.y===0&&n.pos.z>=36&&n.pos.x<20).map(n=>n.id),['investor']);
  assert.equal(g.m3.target(g.p()),g.investor);
  g.run(rules.m3.killSeconds+2*step,new Set(['KeyX']));g.tick();
@@ -233,9 +235,9 @@ test('club scheduled 18:00 meeting goes through the kitchen with the escort left
  const g=club();
  g.jump(1010);g.run(73);
  assert.ok(Math.abs(g.log.find(e=>e.id==='meet_arrived')!.time-1080)<2);
- assert.ok(gap(g.escort.pos,stage.meet.escortPost)<.5);
- assert.ok(gap(g.investor.pos,stage.meet.dock)<.5);
- g.run(stage.meet.staySeconds+25);
+ assert.ok(gap(g.escort.pos,stage.points.meetEscort)<.5);
+ assert.ok(gap(g.investor.pos,stage.points.dock)<.5);
+ g.run(meetStay+25);
  assert.equal(g.investor.pos.y,3.5,'the investor returns to the VIP schedule after the meeting');
  assert.equal(g.escort.pos.y,3.5);
 });
@@ -246,11 +248,11 @@ test('club scheduled meeting and intercom are blocked by alert or target distres
  g.m3.hotel.level=2;
  assert.match(g.field.prompt(player)?.text??'',/警戒/);
  assert.equal(g.field.step(step,player,holdE),false);
- g.jump(stage.meet.time-stage.meet.callSeconds);g.tick();
+ g.jump(meetStart.once-meetStart.lead);g.tick();
  assert.ok(g.field.flags.has('meet_cancelled'));
  assert.equal(g.investor.scriptedGoal,null);
  g.m3.hotel.level=0;
- g.jump(stage.meet.time);
+ g.jump(meetStart.once);
  assert.match(g.field.prompt(player)?.text??'',/呼び出せない/);
  g.jump(10);g.investor.state='flee';
  assert.match(g.field.prompt(player)?.text??'',/警戒/);

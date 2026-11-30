@@ -426,7 +426,7 @@ function updateScheduleUi(){updateCombatUi();
  $('#dialogue-subtitle').classList.toggle('visible',!!sub||!training&&m53.reactionUntil>clock.elapsed);
  if($('#debug').hasAttribute('open')||mapOpen){const states=schedule.snapshot().filter(s=>director.npcs.find(n=>n.id===s.id)?.target);
  $('#schedule-status').textContent=states.map(s=>`${s.id}: ${map.schedulePlaces[s.place as keyof typeof map.schedulePlaces].label} · ${PHASE_LABEL[s.phase]}${s.timedOut?'（移動制限時間）':''}`).join('\n')+`\n聞いた会話 ${dialogue.heard.size} / ${Object.keys(dialogueData).length}`;
- if(mapOpen)$('#target-schedules').replaceChildren(...states.map(s=>{const card=document.createElement('div'),name=document.createElement('b'),plan=document.createElement('span');name.textContent=director.npcs.find(n=>n.id===s.id)!.label+` · ${PHASE_LABEL[s.phase]}`;plan.textContent=scheduleData.actors[s.id as keyof typeof scheduleData.actors].plan.map(e=>`${timeText(e.from)} ${map.schedulePlaces[e.place as keyof typeof map.schedulePlaces].label}（${ACTION_LABEL[e.do]??e.do}）`).join(' → ');card.append(name,plan);return card;}));
+ if(mapOpen)$('#target-schedules').replaceChildren(...states.map(s=>{const card=document.createElement('div'),name=document.createElement('b'),plan=document.createElement('span');name.textContent=director.npcs.find(n=>n.id===s.id)!.label+` · ${PHASE_LABEL[s.phase]}`;plan.textContent=schedule.data.actors[s.id].plan.map(e=>`${timeText(e.from)} ${map.schedulePlaces[e.place as keyof typeof map.schedulePlaces].label}（${ACTION_LABEL[e.do]??e.do}）`).join(' → ');card.append(name,plan);return card;}));
  }
 }
 function offset(distance:number){return new T.Vector3(Math.sin(azimuth)*Math.cos(elevation),Math.sin(elevation),Math.cos(azimuth)*Math.cos(elevation)).multiplyScalar(distance);}
