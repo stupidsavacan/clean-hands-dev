@@ -7,6 +7,7 @@ import type {TraversalFrame} from './party/traversal.ts';
 import {visibleCarry,type CarrySight} from './carry-sight.ts';
 import {IncidentLog,type IncidentRef} from './incidents.ts';
 import {IncidentBoard} from './incident-board.ts';
+import {alreadyChecked} from './testimony.ts';
 import type {CoverSpot} from './cover-spots.ts';
 export type Role='guard'|'guest'|'waiter';
 // Guard AI stage 1: 'cover' kneels behind low cover, 'peek' has risen over it to shoot. Standing behind a wall end is 'stand'.
@@ -65,7 +66,10 @@ export type AiEvent={type:'curious'|'investigate'|'alert'|'search'|'calm'|'repor
 // F04 / HITMAN: why a guard turned on the agent. trespass and suspicious get a warning first; the rest are an arrest.
 export type Cause=''|'trespass'|'suspicious'|'identity'|'crime'|'hostile';
 // F06: what one person knows about one event. A sound gives an estimated origin; only sight gives lastSeenPosition.
-export type Knowledge={eventType:'gunshot'|'impact'|'noise'|'wounded'|'sighting'|'body'|'report';estimatedOrigin?:Position;lastSeenPosition?:Position;confirmedActor?:boolean;identifiedDisguise?:string;confidence:number;observedAt:number;sourceNpcId?:string;incidentId?:number};
+export type Knowledge={eventType:'gunshot'|'impact'|'noise'|'wounded'|'sighting'|'body'|'report';estimatedOrigin?:Position;lastSeenPosition?:Position;confirmedActor?:boolean;identifiedDisguise?:string;confidence:number;observedAt:number;sourceNpcId?:string;incidentId?:number;
+ // 2026-12-01 (testimony.ts): how it was learned, the kind of sound and how far off its estimate may be, and when the
+ // spot was looked at for this incident.
+ sense?:'sight'|'sound'|'radio'|'told';soundKind?:string;error?:number;checkedAt?:number};
 // What the director tells each person about the agent this step, besides the suspicion rate.
 export type Situation={base:number;trespass:boolean;hostile:boolean;crime:boolean;time:number};
 const clamp=(v:number,a:number,b:number)=>Math.max(a,Math.min(b,v)),wrap=(a:number)=>Math.atan2(Math.sin(a),Math.cos(a)),flat=(a:Position,b:Position)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -149,6 +153,8 @@ export class Npc{
   }
   this.knowledge.push(k);if(this.knowledge.length>8)this.knowledge.shift();
  }
+ /** B13 (2026-12-01): the look round at a reported spot is over; what they knew of incidents there is marked as checked. */
+ checked(at:Position){for(const k of this.knowledge)if(k.incidentId!==undefined&&k.estimatedOrigin&&flat(k.estimatedOrigin,at)<1.5&&Math.abs(k.estimatedOrigin.y-at.y)<1)k.checkedAt=this.now;}
  /** From a warning to detaining: they now know the agent in this outfit. */
  detain(p:PlayerView){if(!this.arrest)this.detainT=0;this.arrest=true;this.knownDisguises.add(p.disguise);this.learn({eventType:'sighting',lastSeenPosition:{x:p.x,y:p.y,z:p.z},confirmedActor:true,identifiedDisguise:p.disguise,confidence:1,observedAt:this.now});}
  // Away from their usual post a face-knower is just passing through and does not look closely.
@@ -188,7 +194,7 @@ export class Npc{
   const go=(s:State,goal:Position|null,timer:number)=>{this.state=s;this.goal=goal&&{...goal};this.arrived=false;this.timer=timer;};
   const calm=()=>{this.state='patrol';this.cause='';this.arrest=false;this.warnT=this.complyT=0;out.push('calm');};
   if(this.state==='combat'||this.state==='flee'||!this.guard&&this.witnessCooldown>0)return out;
-  if(this.evidenceGoal&&base<=0&&this.state==='investigate'){this.goal={...this.evidenceGoal};if(this.arrived&&(this.timer-=dt)<=0){this.evidenceGoal=null;this.state='patrol';this.suspicion=0;out.push('calm');}return out;}
+  if(this.evidenceGoal&&base<=0&&this.state==='investigate'){this.goal={...this.evidenceGoal};if(this.arrived&&(this.timer-=dt)<=0){this.checked(this.evidenceGoal);this.evidenceGoal=null;this.state='patrol';this.suspicion=0;out.push('calm');}return out;}
   if(this.state==='alert'||this.state==='search'){
    // A warning: doing nothing wrong in view for a moment (having left) ends it; staying on after it is an arrest.
    if(warning&&this.visibility>0){if(base<=0){if((this.complyT+=dt)>=a.complySeconds){this.suspicion=t.curious-1;calm();}return out;}
@@ -249,6 +255,8 @@ export class Npc{
  // walks all the way to the spot and looks round before giving up (the call used to fade in about 5 s, so anything
  // farther than ~7 m was never reached); a second call about the same spot does not restart the errand.
  radio(point:Position,rules:Rules,k?:Knowledge){if(k)this.learn(k);if(!this.guard||this.state==='alert'||this.state==='search'||this.state==='combat')return;
+  // B13 / E05 (2026-12-01): a later report of an incident this guard already looked at, at the same spot, is only remembered.
+  if(k&&alreadyChecked(this,k.incidentId,point,this.now))return;
   if(this.state==='investigate'&&this.evidenceGoal&&flat(this.evidenceGoal,point)<1.5&&Math.abs(this.evidenceGoal.y-point.y)<1)return;
   this.suspicion=Math.max(this.suspicion,75);this.state='investigate';this.goal={...point};this.evidenceGoal={...point};this.arrived=false;
   // Looking round a reported spot takes longer than a glance (P1-C): rules.timers.evidenceLook, default 6 s.

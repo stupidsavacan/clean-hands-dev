@@ -171,3 +171,30 @@ test('E13/06-23: a bystander who sees blood asks the cleaners; the cleaner’s j
  assert.equal(events.find(e=>e.phase==='requested')?.sense,'none','a bystander asks by word');
  assert.equal(events.find(e=>e.phase==='assigned')?.source,w.id);
 });
+
+test('E05: a bystander who finds someone a guard is already on does not run to report it again',()=>{
+ const {director,guest,until,tick}=rescueScene();
+ until(()=>director.board.open('body')[0]?.witnesses.includes(guest.id));
+ assert.equal(guest.witness,null,'security already knows');
+ assert.equal(director.reports,0);
+ for(let i=0;i<120;i++)tick();
+ const record=director.board.open('body')[0]??director.board.all().find(r=>r.kind==='body')!;
+ assert.ok(!record.reporters.includes(guest.id));
+});
+
+test('B13/E05: a guard who has looked at a reported spot ignores a late report of the same incident there',()=>{
+ const {director,first}=rescueScene();
+ const at={x:-50,y:0,z:-30},ref=director.incidents.identify({},'report','late');
+ const report=(t:number)=>({eventType:'report' as const,estimatedOrigin:{...at},confidence:.6,observedAt:t,incidentId:ref.id,sense:'told' as const});
+ first.radio(at,director.rules,report(0));
+ assert.equal(first.state,'investigate');
+ first.arrived=true;first.timer=0;first.now=1;
+ first.think(1/60,{x:0,y:0,z:0,floor:0,speed:0,running:false,crouched:false,tampering:false,disguise:'suit',hidden:true},0,0,director.rules,{base:0,trespass:false,hostile:false,crime:false,time:1});
+ assert.equal(first.state,'patrol');
+ assert.equal(first.knowledge.at(-1)?.checkedAt,1);
+ first.radio(at,director.rules,report(5));
+ assert.equal(first.state,'patrol','already checked');
+ const other=director.incidents.identify({},'report','new');
+ first.radio(at,director.rules,{...report(6),incidentId:other.id});
+ assert.equal(first.state,'investigate','a new incident at the same spot is looked at');
+});

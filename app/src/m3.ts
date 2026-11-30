@@ -180,7 +180,11 @@ export class M3System{
     if(body.life==='dead'&&body.deathKind==='accident'){if(first){this.notices.push('事故だ！ 警備が現場を立入禁止にする。');this.onAccidentFound?.(body,n);}continue;}
     if(first)this.notices.push(body.life==='dead'?`死体が発見された。${this.venue}警戒度が上がった。`:'気絶した人が発見された。');
     // Evidence alone identifies a location, never the perpetrator.
-    if(n.state!=='alert'&&n.state!=='search'){if(n.guard){if(!this.rescue.assigned(n))n.radio(body.pos,this.director.rules);}else{n.state='report';n.timer=this.director.rules.timers.report;this.director.reports++;if(body.life==='unconscious'&&!n.witness||body.life==='dead'&&body.deathKind==='murder')n.witness={what:body.life==='unconscious'?'unconscious':'body',at:{...body.pos},key:body.id,incident};}
+    if(n.state!=='alert'&&n.state!=='search'){if(n.guard){if(!this.rescue.assigned(n))n.radio(body.pos,this.director.rules);}else{n.state='report';n.timer=this.director.rules.timers.report;
+     // E05 (2026-12-01): security already knows (a guard saw it, was told or is on it): the bystander stares but does not run to report.
+     const handled=this.director.board.known(incident.id,id=>this.director.npcs.some(g=>g.guard&&g.id===id));
+     if(!handled)this.director.reports++;
+     if(!handled&&(body.life==='unconscious'&&!n.witness||body.life==='dead'&&body.deathKind==='murder'))n.witness={what:body.life==='unconscious'?'unconscious':'body',at:{...body.pos},key:body.id,incident};}
      this.onReaction?.(n,n.guard?'investigate':n.witness?'report':'alert',body.life==='dead'?'body':'unconscious_body',body.pos);}
     // radio() leaves a guard alone who is fighting or already on the way to this body (2026-11-04, AI report P0-A/P1-A).
     // HD09 (2026-11-07, the user's choice): backup comes from any floor of the building — the two nearest free guards
