@@ -6,6 +6,14 @@ import mission from '../data/club-mission.json' with {type:'json'};
 import {DRAW_ORDER,KINDS,MapModel,floorHeights,floorOfItem,get,handlesOf,items,moveHandle,moveItem,nameOf,pick,probeOf,rectOf,resizeItem,routeBetween,sameRef,
  type Doc,type KindId,type Probe,type Ref,type RouteResult} from '../map-editor/core.ts';
 import {centre,checkMap,type Issue} from '../map-editor/checks.ts';
+import {checkScenario} from '../map-editor/scenario-checks.ts';
+import {createTimeline} from './schedule-timeline.ts';
+import * as scheduleOps from '../map-editor/schedule-edit.ts';
+import type {ScriptData} from '../engine/data-script.ts';
+import clubScript from '../data/club-stage3.json' with {type:'json'};
+import clubChances from '../data/club-chances.json' with {type:'json'};
+import clubDialogue from '../data/club-dialogue.json' with {type:'json'};
+import clubRules from '../data/club-rules.json' with {type:'json'};
 
 // --- Page -----------------------------------------------------------------------------------------------------------
 const TOOLS:{id:string;label:string;key?:string;kind?:KindId}[]=[
@@ -25,6 +33,7 @@ document.getElementById('app')!.innerHTML=`
  <span class="sep"></span>
  <button id="undo" title="元に戻す（Ctrl+Z）">↶ 戻す</button><button id="redo" title="やり直す（Ctrl+Y）">↷ 進む</button>
  <button id="fit" title="全体を表示（F）">全体</button>
+ <button id="timeline-toggle" title="人物ごとの予定を時間の表で見る・直す（T）">予定の表</button>
  <span class="grow"></span>
  <span id="dirty"></span>
  <button id="export" title="編集中の地図をJSONファイルで書き出す">JSONを書き出す</button>
@@ -39,7 +48,8 @@ document.getElementById('app')!.innerHTML=`
   <section><h2>問題 <span id="issue-count"></span></h2><ol id="issues"></ol></section>
   <section><h2>表示</h2><div id="layers"></div></section>
  </aside>
-</div>`;
+</div>
+<section id="timeline" hidden></section>`;
 const style=document.createElement('style');
 style.textContent=`
 :root{color-scheme:dark;--bg:#14171c;--panel:#1d2229;--line:#343c47;--text:#e8e6e1;--muted:#9aa3ad;--accent:#57c4b0;--warn:#ffcb6b;--err:#ff7a6b}
@@ -72,6 +82,26 @@ button.primary{background:#1f5f55;border-color:var(--accent)}button.on{backgroun
 #issues{list-style:none;padding:0;margin:0}#issues li{margin:3px 0}#issues button{width:100%;text-align:left;border-color:transparent;background:#262d36}
 #issues .error{border-left:3px solid var(--err)}#issues .warning{border-left:3px solid var(--warn)}
 .ok{color:var(--accent)}.muted{color:var(--muted)}.probe{white-space:pre-wrap}
+#timeline{height:38vh;min-height:200px;border-top:2px solid var(--line);background:var(--panel);display:flex;flex-direction:column}
+.tl-head{display:flex;gap:10px;align-items:center;padding:5px 10px;border-bottom:1px solid var(--line)}.tl-bad{color:var(--err)}.tl-warn{color:var(--warn)}
+.tl-main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 320px;min-height:0}
+.tl-scroll{overflow:auto;padding:0 10px 10px}.tl-side{overflow:auto;border-left:1px solid var(--line);padding:6px 10px}
+.tl-side h3{font-size:13px;margin:4px 0 8px}.tl-field{display:grid;grid-template-columns:48px 1fr;gap:6px;align-items:center;margin:4px 0;color:var(--muted)}
+.tl-step{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:4px 0;padding-bottom:4px;border-bottom:1px solid var(--line)}
+.tl-step label{display:flex;flex-direction:column;font-size:11px;color:var(--muted)}.tl-step input{min-width:0;width:100%;padding:2px 4px}
+.tl-axis{position:sticky;top:0;z-index:2;height:34px;margin-left:150px;background:var(--panel);border-bottom:1px solid var(--line)}
+.tl-tick{position:absolute;top:2px;font:11px monospace;color:var(--muted);transform:translateX(-50%)}
+.tl-mark{position:absolute;top:16px;font-size:11px;color:var(--warn);border-left:2px solid var(--warn);padding-left:3px;white-space:nowrap}
+.tl-lead{position:absolute;top:16px;height:18px;background:rgba(255,203,107,.12)}
+.tl-row{display:grid;grid-template-columns:150px 1fr;align-items:center;height:22px}
+.tl-name{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:6px;color:var(--muted);text-align:left;background:none;border:0;padding:0}
+.tl-group .tl-name{color:var(--text);cursor:pointer}.tl-group.sel .tl-name{color:var(--accent)}
+.tl-track{position:relative;height:18px;background:#161a20;border-radius:3px}.tl-follow{color:var(--muted);font-size:11px;padding-left:6px;line-height:18px}
+.tl-bar{position:absolute;top:1px;height:16px;padding:0 4px;border:0;border-radius:3px;color:#111;font-size:11px;line-height:16px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:left;opacity:.85}
+.tl-bar:hover{opacity:1}.tl-bar.sel{outline:2px solid #fff;opacity:1}
+.tl-routine{background-image:repeating-linear-gradient(45deg,rgba(0,0,0,.22) 0 4px,transparent 4px 8px)}
+.tl-edge{position:absolute;top:-1px;width:7px;height:20px;margin-left:-3px;cursor:ew-resize;z-index:1}.tl-edge:hover{background:rgba(255,255,255,.5)}
+.tl-markline{position:absolute;top:0;bottom:0;border-left:1px dashed rgba(255,203,107,.5);pointer-events:none}
 `;
 document.head.append(style);
 const $=<E extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as E;
@@ -233,7 +263,7 @@ window.addEventListener('keydown',e=>{
  if(e.key==='Escape'){select(null);setTool('select');route=null;changed();return;}
  if(e.key.startsWith('Arrow')&&selected){e.preventDefault();const s=e.shiftKey?1:.1,ref=selected;
   model.move(ref,e.key==='ArrowLeft'?-s:e.key==='ArrowRight'?s:0,e.key==='ArrowUp'?-s:e.key==='ArrowDown'?s:0);changed();return;}
- const k=e.key.toUpperCase();if(k==='V')setTool('select');if(k==='R')setTool('probe');if(k==='F'){framed=true;fit();}
+ const k=e.key.toUpperCase();if(k==='T'&&!e.ctrlKey&&!e.metaKey)toggleTimeline();if(k==='V')setTool('select');if(k==='R')setTool('probe');if(k==='F'){framed=true;fit();}
 });
 window.addEventListener('keyup',e=>{if(e.key===' ')space=false;});
 
@@ -342,7 +372,7 @@ function changed(){
  $<HTMLButtonElement>('undo').disabled=!model.canUndo;$<HTMLButtonElement>('redo').disabled=!model.canRedo;
  $('dirty').textContent=model.dirty?'● 未保存':'';
  if(selected&&!get(model.doc,selected))selected=null;
- renderSide();draw();
+ renderSide();draw();if(timelineOpen)timeline.render();
  clearTimeout(checkTimer);checkTimer=window.setTimeout(()=>{issues=checkMap(model.doc,ensureProbe());renderIssues();draw();},250);
 }
 function json(){const {devices,...layout}=model.doc;return {layout,devices:devices??[]};}
@@ -368,6 +398,17 @@ async function loadMap(name:string){
  model=new MapModel(doc,name);selected=null;route=null;floor=0;probe=null;
  renderFloors();fit();changed();return true;
 }
+
+// --- Schedule timeline (2026-12-01) -----------------------------------------------------------------------------------
+// The club has its scenes and chances to check the schedule against; a blank map has none yet.
+const scriptFor=()=>model.name==='club'?clubScript as unknown as ScriptData:null;
+const scheduleIssues=()=>checkScenario({doc:model.doc,schedule:{routines:model.doc.routines as never,actors:(model.doc.actors??{}) as never},
+ script:scriptFor()??{},chances:model.name==='club'?clubChances as never:{},dialogue:model.name==='club'?clubDialogue:{},rules:clubRules.schedule});
+let timelineOpen=false;
+const timeline=createTimeline({host:$('timeline'),model:()=>model,loop:clubRules.schedule.loop,script:scriptFor,issues:scheduleIssues,changed,
+ showPlace:key=>{const ref:Ref={kind:'schedulePlaces',key};if(get(model.doc,ref)){selected=ref;focus(centre(model.doc,ref));renderSide();draw();}}});
+function toggleTimeline(open=!timelineOpen){timelineOpen=open;$('timeline').hidden=!open;$('timeline-toggle').classList.toggle('on',open);if(open)timeline.render();resize();}
+$('timeline-toggle').onclick=()=>toggleTimeline();
 
 // --- Start ----------------------------------------------------------------------------------------------------------
 renderTools();renderLayers();setTool('select');
@@ -401,6 +442,11 @@ const api={
  layers:(on:string[])=>{layers.clear();for(const l of on)layers.add(l);renderLayers();draw();},
  load:(name:'club'|'blank')=>{model.saved=model.revision;mapSelect.value=name;return loadMap(name);},
  save,dirty:()=>model.dirty,
+ /** The schedule timeline: open or close it, and the schedule problems (scenario check without walking). */
+ timeline:(open?:boolean)=>{toggleTimeline(open??!timelineOpen);return timelineOpen;},
+ scheduleIssues,
+ /** Schedule edits by name (map-editor/schedule-edit.ts), each one undo step. */
+ schedule:(op:keyof typeof scheduleOps,...args:unknown[])=>{const ok=model.change(d=>{(scheduleOps[op] as (...a:unknown[])=>unknown)(d,...args);});changed();return ok;},
  /** The plan as a PNG data URL (post it to 8797 to keep it). */
  picture:()=>{draw();return canvas.toDataURL('image/png');},
 };

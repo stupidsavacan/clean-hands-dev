@@ -126,3 +126,25 @@ test('a data hold spot: E starts a scene early, and its blocked line follows a f
  g.run(60);
  assert.ok(g.script.flags.has('delivered'));
 });
+
+test('timeline edits keep a plan back to back: move an edge, split, remove, write out a routine',async()=>{
+ const ops=await import('../src/map-editor/schedule-edit.ts');
+ const doc={...read('club-layout')} as Doc;
+ const plan=()=>(doc.actors as Record<string,{plan:{from:number;to:number;place:string;do:string}[]}>).technician.plan;
+ const whole=(p:{from:number;to:number}[])=>{assert.equal(p[0].from,0);assert.equal(p.at(-1)!.to,loop);for(let i=1;i<p.length;i++)assert.equal(p[i].from,p[i-1].to);};
+ const edge=plan()[1].from;
+ assert.ok(ops.moveBoundary(doc,'technician',1,edge+20));
+ assert.equal(plan()[0].to,edge+20);assert.equal(plan()[1].from,edge+20);
+ // An edge cannot squeeze a row under the shortest length.
+ ops.moveBoundary(doc,'technician',1,-50);assert.equal(plan()[0].to,plan()[0].from+ops.MIN_ROW);
+ const rows=plan().length;
+ assert.ok(ops.splitRow(doc,'technician',2,(plan()[2].from+plan()[2].to)/2));assert.equal(plan().length,rows+1);whole(plan());
+ assert.ok(ops.removeRow(doc,'technician',0));assert.equal(plan()[0].from,0);whole(plan());
+ assert.ok(ops.setRow(doc,'technician',0,{do:'repair'}));assert.equal(plan()[0].do,'repair');
+ // A routine guest written out gets exactly the plan the game would have made.
+ const before=ops.expandedPlans(doc,loop).guest_03.plan;
+ assert.ok(ops.routineToPlan(doc,'guest_03',loop));
+ assert.deepEqual((doc.actors as Record<string,{plan:unknown}>).guest_03.plan,before);
+ assert.ok(ops.useRoutine(doc,'guest_03','guest',5));
+ assert.notDeepEqual(ops.expandedPlans(doc,loop).guest_03.plan,before);
+});

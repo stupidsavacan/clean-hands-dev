@@ -9,7 +9,8 @@
 
   The map lab (8795/map-lab) reads and saves the club through 8795:
     GET  /api/map-layout?map=club   -> {"layout": club-layout.json, "devices": club-mission.json devices}
-    POST /api/map-layout?map=club   (header X-Map-Lab: 1) the same shape: writes both files, rebuilds club-map.json
+    POST /api/map-layout?map=club   (header X-Map-Lab: 1) the same shape: writes both files and the schedule (actors,
+                                    routines) to club-schedule.json, rebuilds club-map.json
                                     and the club page, and answers {"ok", "log"}.
 """
 import base64, json, os, re, subprocess, sys, threading, urllib.parse
@@ -28,6 +29,9 @@ RAF = (b'<script>window.requestAnimationFrame=cb=>setTimeout(()=>cb(performance.
 
 DATA = ROOT / 'app' / 'src' / 'data'
 MAPS = {'club': ('club-layout.json', 'club-mission.json')}
+# The schedule the game reads (2026-12-01): the map lab edits it in the layout (actors, routines, timeline) and saving
+# writes it here as well, so the game and the lab never disagree.
+SCHEDULES = {'club': 'club-schedule.json'}
 
 
 def read_json(path):
@@ -81,6 +85,10 @@ class Playtest(playtest.Handler):
         # Marks the layout as edited here, so build-club-source.py does not silently write over it.
         layout['editedInMapLab'] = True
         write_json(DATA / layout_file, layout)
+        if name in SCHEDULES and isinstance(layout.get('actors'), dict):
+            schedule = {'routines': layout['routines'], 'actors': layout['actors']} if layout.get('routines') else {'actors': layout['actors']}
+            if read_json(DATA / SCHEDULES[name]) != schedule:
+                write_json(DATA / SCHEDULES[name], schedule)
         mission = read_json(DATA / mission_file)
         if mission.get('devices') != devices:
             mission['devices'] = devices
