@@ -16,7 +16,7 @@
     "scenario:check": "node --experimental-strip-types --no-warnings scripts/scenario-check.ts",
     "test:fast": "node --experimental-strip-types --no-warnings --test --test-skip-pattern=\"[Ww]alking ghost\" tests/*.test.ts",
     "docs": "node --experimental-strip-types --no-warnings scripts/spec-docs.ts",
-    "spec": "npm run docs && npm run check && npm run test:fast"
+    "spec": "npm run docs && npm run check && npm run test:fast && npm run scenario:check"
   },
   "dependencies": {
     "three": "0.180.0"

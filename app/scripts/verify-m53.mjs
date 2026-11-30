@@ -50,4 +50,4 @@ try{await boot();report.gpu=await page.evaluate(()=>{const gl=document.querySele
  }
  assert.equal(errors.length,0,errors.join('\n'));
 }catch(error){report.failure=String(error);report.lastState=await page.evaluate(()=>({state:window.__cleanHands?.state(),field:window.__cleanHands?.m53(),npcs:window.__cleanHands?.director().npcs.filter(n=>['wine_merchant','sommelier','head_waiter'].includes(n.id)).map(n=>({id:n.id,pos:n.pos,heading:n.heading,state:n.state,life:n.life,busy:n.busy,face:n.face,fall:n.fall}))})).catch(()=>null);await shot('failure').catch(()=>null);throw error;
-}finally{writeFileSync(new URL(process.argv.includes('--fps')?'../../m53-fps-results.json':'../../m53-browser-results.json',import.meta.url),JSON.stringify(report,null,2));await browser.close();}
+}finally{writeFileSync(new URL(process.argv.includes('--fps')?'../../archive/checks/m53-fps-results.json':'../../archive/checks/m53-browser-results.json',import.meta.url),JSON.stringify(report,null,2));await browser.close();}

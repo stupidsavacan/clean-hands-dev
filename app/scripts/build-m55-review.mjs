@@ -9,4 +9,4 @@ const safe=js=>js.replace(/<\/script/gi,'<\\/script');
 const motionHtml=`<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>header a{display:none}</style></head><body><div id="app"></div><script>${safe(motion)}</script></body></html>`;
 const js=await bundle('src/m55-review.ts',{__M55_MODELS__:JSON.stringify(models),__M55_ANIMATION_HTML__:JSON.stringify(motionHtml)});
 const html=`<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>M5.5 モデルとアニメーション</title><link rel="icon" href="data:,"></head><body><script>${safe(js)}</script></body></html>`;
-const output=path.resolve(root,'../m55-review.html');await writeFile(output,html);console.log(JSON.stringify({file:output,models:models.length,bytes:Buffer.byteLength(html),standalone:true}));
+const output=path.resolve(root,'../archive/checks/m55-review.html');await writeFile(output,html);console.log(JSON.stringify({file:output,models:models.length,bytes:Buffer.byteLength(html),standalone:true}));

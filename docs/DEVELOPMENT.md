@@ -12,7 +12,8 @@
 | 試験（歩くゴーストの長い試験を除く） | `npm run test:fast` |
 | 試験（すべて） | `npm test` |
 | 仕様のページを作り直す | `npm run docs` |
-| 仕様・型・試験をまとめて | `npm run spec` |
+| 仕様・型・試験・シナリオの検査をまとめて | `npm run spec` |
+| シナリオの検査（予定・台本・チャンス・間に合うか） | `npm run scenario:check`（`-- --map test-stage` で1つ、`-- --json`） |
 | 全ページを作り直す | `npm run build:all` |
 | 一部だけ作り直す | `npm run build:all -- club ui-lab` |
 
@@ -31,6 +32,25 @@
 | ページと作り方 | `app/*.html`、`app/vite.*.config.ts`、`scripts/build-all.mjs` | — | `tests/project.test.ts` |
 
 `docs/controls.md` と `docs/items.md` はコードから作っています。手で書き換えると試験が失敗します。
+
+## 舞台の予定と台本（2026-12-01）
+
+新しい舞台は、共通エンジン（`app/src/engine/game.ts` の `runGame`）にデータを渡すだけで動かす。舞台ごとのコードは見た目の飾り（`decorate`）だけにする。見本はテスト用ステージ（`app/src/test-stage/main.ts`）。
+
+| 何 | 書く所 | 仕組み |
+|---|---|---|
+| 人の予定 | `<舞台>-schedule.json`。客のような大勢は `routines`（何をどのくらいの長さで）＋ `actors` に `{"routine": "guest"}`。標的や係員は今までどおり `plan` | `app/src/engine/routines.ts`（種が同じなら毎回同じ予定） |
+| チャンス・仕掛け | 台本データ（クラブは `club-stage3.json`）：`points`・`conds`・`heard`・`acts`/`holds`・`scenes`・`display`・`vip` | `app/src/engine/data-script.ts`（書き方はファイルの先頭） |
+| チャンスの手順と HUD の文 | `<舞台>-chances.json`（手順は `flag` や `killed` で進む） | `app/src/chances.ts` |
+
+- 場面（scene）は「始まり（毎回の時刻か1回だけ）→ 段階（誰をどこへ・着いたら次へ・止める条件）」。始まりの `lead` 秒前に動き出す。1度に1つの場面だけが動く。場面が終わると、送られた人は自分の予定に戻る。
+- 長押しの場所は `acts`。使えない理由は `holds.<id>.blocked`（上から順に最初に当てはまる文）、終えた時のことは `holds.<id>.done`。
+- 検査：`npm run scenario:check`。予定の抜け・重なり、無い人物・場所・条件、誰も立てないフラグ、誰も話さない手がかり、開始地点から行けない長押しの場所、場面に間に合わない標的を出す。新しい舞台は `app/scripts/scenario-check.ts` の `SCENARIO_MAPS` に足す。
+- マップ編集の「予定の表」（T キー）で予定を時間の表で見て直せる。境目をドラッグ、バーをクリックで場所・動作。ルーティンの人は縞模様で、手書きの予定に書き出す・引き直すもできる。保存すると `club-schedule.json` にも書く。Claude からは `window.__mapLab.timeline()`・`scheduleIssues()`・`schedule('moveBoundary', 人物, 行, 秒)` など。
+
+## 凍結した舞台
+
+ホテル（`app/src/main.ts`）と夜会（`app/src/party/main.ts`）は旧エンジンのまま凍結（2026-12-01）。ビルドと試験は残すが、直さない・新しい仕組みを入れない。
 
 ## 操作（キー・ボタン）を足す
 
@@ -115,7 +135,7 @@
 - ゲームの画面は、仕上がるまで変えません。新しい画面は [UI ラボ](../ui-lab.html) で作ります。
 - UI ラボには、作戦準備・一時停止・結果・ゲーム中の HUD（持ち物の列つき）があります。PC（1280×720）と iPad 横（1080×810）の大きさで、自動判定ができます。
 - ゲームに入れる条件：ラボの自動判定がすべて通ること。見た目を確かめて、利用者がよいと言うこと。
-- 入れる時に使う部品：`app/src/menus.ts`、`app/src/menus.css`、`app/src/hud-hitman.ts`。ポケットは `DetectionSystem.pockets=true` で動きます。HUD に渡す状況（status・health・ghost・inventory）の作り方は `backup-before-ui-revert2-20261107/game.ts` に残っています。
+- 入れる時に使う部品：`app/src/menus.ts`、`app/src/menus.css`、`app/src/hud-hitman.ts`。ポケットは `DetectionSystem.pockets=true` で動きます。HUD に渡す状況（status・health・ghost・inventory）の作り方は `archive/backups/backup-before-ui-revert2-20261107/game.ts` に残っています。
 - 仕上げで直すと分かっている所は、UI ラボの「残っている課題」に書いてあります。
 
 ## 確かめ方（ブラウザ）

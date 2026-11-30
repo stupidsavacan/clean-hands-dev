@@ -2,6 +2,11 @@
 
 [状態台帳（AI参照用）](ROADMAP.md)
 
+> **2026-12-01 の整理**
+> - 古いバックアップ（`backup-before-*`）、M5.8 の単体版 HTML、M5.2〜5.5 の検証出力、仕様監査のメモは `archive/` に移した（`backups/`・`builds/`・`checks/`）。下の履歴に出てくるこれらの名前は、そこにある。
+> - ホテルと夜会は凍結。新しい仕組みは共通エンジンで動く舞台にだけ入れる（CLAUDE.md）。
+> - 予定はルーティン、チャンスは台本データで書く。`npm run scenario:check` とマップ編集の「予定の表」（[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)）。
+
 起動: http://127.0.0.1:8768/m5-prototype/index.html（このフォルダの `index.html` 1枚で動く）
 
 M4（`../m4-prototype` → 10/28フォルダ）を元に、別フォルダでM5を始めた。M4は変更していない。

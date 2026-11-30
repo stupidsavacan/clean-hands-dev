@@ -20,7 +20,7 @@ try{
  if(await page.locator('#pause-modal.open').count())await page.locator('#resume').click();
  report.gpu=await page.evaluate(()=>{const gl=document.querySelector('#view').getContext('webgl2'),e=gl.getExtension('WEBGL_debug_renderer_info');return {vendor:gl.getParameter(e.UNMASKED_VENDOR_WEBGL),renderer:gl.getParameter(e.UNMASKED_RENDERER_WEBGL),npcs:window.__cleanHands.director().npcs.length,dpr:devicePixelRatio};});
  assert.match(report.gpu.renderer,/D3D11/);assert.doesNotMatch(report.gpu.renderer,/SwiftShader|llvmpipe|software/i);assert.equal(report.gpu.npcs,120);
- if(actionsOnly)report.fps=JSON.parse(readFileSync(new URL('../../browser-results.json',import.meta.url),'utf8')).fps;
+ if(actionsOnly)report.fps=JSON.parse(readFileSync(new URL('../../archive/checks/browser-results.json',import.meta.url),'utf8')).fps;
  const sites=[['開始地点',14.8,-30,0],['ロビー',2,-11,0],['プール',10,15,0],['テラス',38,7,0],['宴会場',-20,-16,3.5],['地下セラー',21,-7.6,-3.5],['ペントハウス',-28,-14,7],['ヘリポート',14,-11,7],['マリーナ',28,27,0],['浜辺',54,5,0],['駐車場',-30,-23.4,0]];
  for(let i=0;!actionsOnly&&i<sites.length;i++){
   const [name,x,z,y]=sites[i];await page.evaluate(([x,z,y,name])=>{const a=window.__cleanHands;a.disguise(['地下セラー','ペントハウス','ヘリポート','マリーナ','駐車場'].includes(name)?'bodyguard':'suit');a.teleport(x,z,y);},[x,z,y,name]);await page.waitForTimeout(1800);
@@ -61,6 +61,6 @@ try{
  check('calm resumes current time slot',await page.evaluate(()=>window.__cleanHands.schedule().find(s=>s.id==='wine_merchant').place==='pool_side'));
  await page.evaluate(()=>window.__cleanHands.hotel().level=2);await page.waitForTimeout(200);check('hotel alert 2 stops subtitles',await page.evaluate(()=>window.__cleanHands.dialogue().subtitle===null));await page.screenshot({path:output+'m52-alert-stops-dialogue.png'});
  await page.evaluate(()=>{const a=window.__cleanHands;a.hotel().level=0;a.timeScale(1);a.jumpTime(1800);});await page.waitForTimeout(200);check('second loop restarts plans and clock',await page.evaluate(()=>window.__cleanHands.clock().cycle===1&&window.__cleanHands.schedule().filter(s=>['wine_merchant','lawyer','investor'].includes(s.id)).every(s=>s.slot===0)));await page.screenshot({path:output+'m52-second-loop.png'});
- writeFileSync(new URL('../../browser-results.json',import.meta.url),JSON.stringify(report,null,2));
+ writeFileSync(new URL('../../archive/checks/browser-results.json',import.meta.url),JSON.stringify(report,null,2));
  assert.equal(errors.length,0,errors.join('\n'));for(const f of report.fps){assert.ok(f.fps>=30,`${f.place}: ${f.fps}fps`);assert.ok(f.minOneSecondFps>=30,`${f.place}: minimum 1s ${f.minOneSecondFps}fps`);assert.equal(f.frozen,false,`${f.place} is frozen`);}
-}finally{writeFileSync(new URL('../../browser-results.json',import.meta.url),JSON.stringify(report,null,2));await browser.close();}
+}finally{writeFileSync(new URL('../../archive/checks/browser-results.json',import.meta.url),JSON.stringify(report,null,2));await browser.close();}

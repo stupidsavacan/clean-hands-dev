@@ -1,3 +1,5 @@
+// FROZEN (2026-12-01): the party stage runs on the old engine and is kept playable as it is. Do not fix or extend it;
+// new systems go into src/engine and the maps it runs (CLAUDE.md, docs/DEVELOPMENT.md).
 import {carriedPoints} from '../carry-sight';
 import * as T from 'three';
 import {LandedCoinPickups} from '../coin-pickup.ts';
