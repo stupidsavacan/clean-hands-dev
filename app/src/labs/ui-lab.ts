@@ -19,10 +19,14 @@ import {MissionEvents,type MissionEvent} from '../events';
 import {ScoreLedger,type Scoring} from '../score';
 import {FAIL_TEXT,type FailReason} from '../mission';
 import {buildReport,clockText} from '../result-report';
+import {intelSources,IntelLedger} from '../intel';
+import {Chances,type ChancesData} from '../chances';
+import clubDialogue from '../data/club-dialogue.json';
+import {IntelPanel,type IntelInfo} from '../menus';
 
 const mission={...club,toolPickupEnabled:true} as unknown as PlanMission;
 const SIZES:{id:string;label:string;w:number;h:number}[]=[{id:'pc',label:'PC 1280×720',w:1280,h:720},{id:'ipad',label:'iPad 横 1080×810',w:1080,h:810},{id:'fullhd',label:'PC 1920×1080',w:1920,h:1080}];
-const SCREENS:{id:string;label:string}[]=[{id:'plan',label:'作戦準備'},{id:'pause',label:'一時停止'},{id:'result',label:'結果'},{id:'hud',label:'ゲーム中の HUD'},{id:'prompt',label:'操作の案内'},{id:'flash',label:'閃光の表現（未反映）'}];
+const SCREENS:{id:string;label:string}[]=[{id:'plan',label:'作戦準備'},{id:'pause',label:'一時停止'},{id:'result',label:'結果'},{id:'hud',label:'ゲーム中の HUD'},{id:'prompt',label:'操作の案内'},{id:'intel',label:'Intel（手がかり）'},{id:'flash',label:'閃光の表現（未反映）'}];
 type Check={name:string;ok:boolean;detail:string};
 const params=new URLSearchParams(location.search),embed=params.get('embed');
 const app=document.querySelector<HTMLDivElement>('#app')!;
@@ -39,6 +43,7 @@ function runEmbed(screen:string){
  if(screen==='flash'){checks=runFlashPreview(app,params);}
  else if(screen==='hud'){checks=runHud();}
  else if(screen==='prompt'){checks=runPrompt();}
+ else if(screen==='intel'){checks=runIntel(toast);}
  else if(screen==='plan'){
   const plan=new PlanScreen(app,mission,{eyebrow:'クラブ · 準備',agent:()=>'47'});
   plan.onLook=()=>toast('ゲームでは姿を変える画面が開く');plan.onStart=l=>{toast('作戦開始：'+describe(l));post({started:l});};
@@ -220,6 +225,39 @@ function runPrompt():()=>Check[]{
   out.push({name:'案内の文字が枠からはみ出さない',ok:!clipped.length,detail:clipped.length?clipped.map(e=>e.textContent?.slice(0,12)).join('、'):'なし'});
   if(touch)out.push({name:'iPad ではタッチのボタン名で出る',ok:!panel.root.textContent!.match(/(^|\s)E(\s|$)/)&&panel.root.textContent!.includes('使う・拾う'),detail:[...panel.root.querySelectorAll('kbd')].map(k=>k.textContent).join(' / ')});
   panel.show(resolvePrompts((PROMPT_SCENES[id]??PROMPT_SCENES.conflict).cands),touch);
+  return out;};}
+
+// Intel (09-08 09-17 11-14): the club's own conversations, announcement and note, learned in a played order
+// (?at=<seconds> shows the ledger at that moment). The chance states come from the game's Chances on the same events.
+const INTEL_RUN:{time:number;id:string}[]=[{time:95,id:'drop_mic'},{time:96,id:'drop_clue'},{time:310,id:'drop_tech'},{time:640,id:'meet_clue'},{time:700,id:'meet_rumor'}];
+function intelAt(at:number){
+ const bus=new MissionEvents(),chances=new Chances(clubChances as unknown as ChancesData,bus);
+ const sources=intelSources({dialogue:clubDialogue as Parameters<typeof intelSources>[0]['dialogue'],script:stage3 as Parameters<typeof intelSources>[0]['script'],
+  place:id=>(clubMap.schedulePlaces as Record<string,{label:string}>)[id]?.label,person:npcLabel});
+ const ledger=new IntelLedger(sources,clubChances,bus);
+ // meet_clue alone stands for the office note being read (data-script's discover inside the hold's done).
+ for(const e of INTEL_RUN.filter(e=>e.time<=at)){bus.emit({type:'dialogue.heard',time:e.time,id:e.id});ledger.settle();}
+ return {ledger,chances};}
+function intelInfo(ledger:IntelLedger,chances:Chances,at:number):IntelInfo{
+ const status=(id:string)=>{const s=chances.states.get(id);return !s?'':s.status==='active'?`進行中 ${s.stage}/3`:s.status==='complete'?'達成':s.status==='lost'?'消滅':'';};
+ // Older than two minutes counts as already read.
+ for(const e of ledger.entries)if(at-e.time>120)e.read=true;
+ return {groups:[...ledger.byChance()].map(([id,g])=>({id,title:g.title,status:status(id),entries:g.entries.map(e=>({...e,clock:clockText(e.time)}))})),
+  missing:ledger.missing(clubChances).map(m=>({title:'？？？',rumor:m.rumor}))};}
+function runIntel(toast:(t:string)=>void):()=>Check[]{
+ const at=+(params.get('at')??800);
+ const panel=new IntelPanel(app,()=>toast('ゲームでは一時停止に戻る'));
+ const {ledger,chances}=intelAt(at);
+ // The note is recorded in a microtask (intel.ts); show the page after it.
+ queueMicrotask(()=>panel.open(intelInfo(ledger,chances,at)));
+ return ()=>{const out:Check[]=[],sheet=panel.root.querySelector<HTMLElement>('section')!;
+  const ids=ledger.entries.map(e=>e.id);
+  out.push({name:'会話・放送・メモが学んだ順に記録される',ok:JSON.stringify(ids)===JSON.stringify(['drop_mic','drop_tech','meet_note','meet_rumor'].filter(id=>INTEL_RUN.some(r=>r.time<=at&&(r.id===id||id==='meet_note'&&r.id==='meet_clue')))),detail:ids.join(' → ')});
+  out.push({name:'どの手がかりにも、開くチャンスが付く',ok:ledger.entries.every(e=>e.chances.length>0),detail:ledger.entries.map(e=>`${e.title}→${e.chances.map(c=>c.title).join('')}`).join(' / ')});
+  out.push({name:'台詞の言葉と場所が残る',ok:ledger.entries.every(e=>e.lines.length&&e.lines.every(l=>l.length>4))&&ledger.entries.filter(e=>e.kind!=='note').every(e=>e.where),detail:ledger.entries.map(e=>e.where||'（メモ）').join('、')});
+  out.push(...common(sheet));
+  for(const b of panel.root.querySelectorAll<HTMLButtonElement>('[data-kind]')){b.click();out.push(...common(sheet).filter(c=>!c.ok).map(c=>({...c,name:`「${b.textContent}」で：${c.name}`})));}
+  panel.root.querySelector<HTMLButtonElement>('[data-kind=""]')!.click();
   return out;};}
 
 // ---- The lab shell: a live view and the checks at every size ----

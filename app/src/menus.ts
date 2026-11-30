@@ -4,6 +4,7 @@
 // colours and type are CLEAN HANDS's own (style.css variables). The loadout rules are loadout.ts (one gun at most).
 // Every class lives under .hm so the file can be imported into the game without touching its current screens.
 import './menus.css';
+import {INTEL_KIND,type IntelEntry,type IntelKind} from './intel';
 import {blockedReason,choose,cleanLoadout,loadoutGuns,IN_CASE,type Choice,type Loadout,type LoadoutMission,type Slot as LoadoutSlot} from './loadout';
 
 export type PlanMission=LoadoutMission&{title:string;targets:string[];briefing:{id:string;label:string;text:string}[]};
@@ -114,4 +115,29 @@ export class ResultScreen{
   tabs.querySelectorAll<HTMLButtonElement>('button').forEach(b=>b.onclick=()=>show(b.dataset.tab!));show(pages[0][0]);
   this.root.classList.add('open');this.root.querySelector<HTMLButtonElement>('footer button:last-child')?.focus();}
  close(){this.root.classList.remove('open');}
+}
+
+// 2026-12-01 (09-08 09-17 11-14, UI lab): the Intel page — everything overheard or read, grouped by the chance it opens,
+// filterable by kind, with the chances still unknown and where their rumour is. Data from intel.ts's IntelLedger.
+export type IntelInfo={groups:{id:string;title:string;status:string;entries:(IntelEntry&{clock:string})[]}[];missing:{title:string;rumor:string}[]};
+export class IntelPanel{
+ readonly root:HTMLElement;filter:IntelKind|''='';private info:IntelInfo={groups:[],missing:[]};
+ constructor(host:HTMLElement,onClose:()=>void){
+  this.root=document.createElement('div');this.root.className='hm modal hm-intel';this.root.setAttribute('role','dialog');this.root.setAttribute('aria-modal','true');this.root.setAttribute('aria-label','Intel');
+  this.root.innerHTML=`<section class="hm-intel-sheet"><header class="hm-head"><div><div class="eyebrow">INTEL</div><h2>手がかり</h2></div><p data-id="count"></p></header>
+<nav class="hm-tabs" data-id="filters">${(['',...Object.keys(INTEL_KIND)] as (IntelKind|'')[]).map(k=>`<button data-kind="${k}">${k?INTEL_KIND[k]:'すべて'}</button>`).join('')}</nav>
+<div class="hm-intel-list" data-id="list"></div><footer><button data-id="close">戻る · Esc</button></footer></section>`;
+  host.append(this.root);
+  this.root.querySelector<HTMLButtonElement>('[data-id="close"]')!.onclick=onClose;
+  this.root.querySelectorAll<HTMLButtonElement>('[data-kind]').forEach(b=>b.onclick=()=>{this.filter=b.dataset.kind as IntelKind|'';this.render();});
+  this.root.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();onClose();}});}
+ open(info:IntelInfo){this.info=info;this.render();this.root.classList.add('open');this.root.querySelector<HTMLButtonElement>('[data-id="close"]')!.focus();}
+ close(){this.root.classList.remove('open');}
+ render(){const q=(id:string)=>this.root.querySelector<HTMLElement>(`[data-id="${id}"]`)!,all=this.info.groups.flatMap(g=>g.entries);
+  q('count').textContent=`${new Set(all.map(e=>e.id)).size} 件${all.some(e=>!e.read)?` · 新しい ${new Set(all.filter(e=>!e.read).map(e=>e.id)).size}`:''}`;
+  this.root.querySelectorAll<HTMLButtonElement>('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.kind===this.filter)));
+  const groups=this.info.groups.map(g=>({...g,entries:g.entries.filter(e=>!this.filter||e.kind===this.filter)})).filter(g=>g.entries.length);
+  q('list').innerHTML=groups.map(g=>`<article class="hm-intel-group"><h4>${esc(g.title)}${g.status?`<span>${esc(g.status)}</span>`:''}</h4>${g.entries.map(e=>`<div class="hm-intel-item${e.read?'':' new'}"><small>${INTEL_KIND[e.kind]}${e.where?` · ${esc(e.where)}`:''} · ${esc(e.clock)}${e.read?'':' · NEW'}</small><b>${esc(e.title)}</b>${e.lines.map(l=>`<p>${esc(l)}</p>`).join('')}</div>`).join('')}</article>`).join('')
+   +(this.info.missing.length&&!this.filter?`<article class="hm-intel-group missing"><h4>まだ手がかりがない</h4>${this.info.missing.map(m=>`<div class="hm-intel-item"><b>${esc(m.title)}</b><p>手がかり：${esc(m.rumor)}</p></div>`).join('')}</article>`:'')
+   ||'<p class="hm-empty">まだ何も聞いていない。人の話に耳を傾ける。</p>';}
 }

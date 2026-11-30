@@ -91,3 +91,15 @@
 .hm-timeline li.bad::before{background:var(--red)}.hm-timeline li.good::before{background:var(--teal)}.hm-timeline time{font:600 11.5px var(--latin);color:var(--dim);margin-right:8px}
 @media(max-width:760px){.hm-res-page{grid-template-columns:1fr}}
 @media(max-height:760px){.hm-res{padding:22px 32px 18px}.hm-res-head h2{font-size:26px;margin:4px 0 6px}.hm-rank{font-size:56px}.hm-res>p{margin:6px 0;line-height:1.7}.hm-res footer{margin-top:10px}}
+
+/* Intel (2026-12-01, intel.ts): the list scrolls inside the sheet, the sheet itself fits the screen. */
+.hm-intel-sheet{display:flex;flex-direction:column;width:min(860px,calc(100vw - 48px));height:min(680px,calc(100vh - 48px));padding:22px 8px}
+.hm-intel-sheet .hm-tabs{margin-top:12px}
+.hm-intel-list{flex:1;min-height:0;overflow:auto;padding-right:6px}
+.hm-intel-group{margin:6px 0 14px}.hm-intel-group h4{display:flex;gap:10px;align-items:baseline;font:700 15px var(--jp);margin:6px 0 8px}
+.hm-intel-group h4 span{font:600 11px var(--jp);color:var(--ink);background:var(--teal);padding:2px 8px}
+.hm-intel-item{padding:9px 14px;margin-bottom:6px;border-left:3px solid var(--faint);background:rgba(243,239,230,.05)}.hm-intel-item.new{border-left-color:var(--amber)}
+.hm-intel-item small{display:block;font-size:11px;color:var(--dim)}.hm-intel-item b{display:block;font:600 14px var(--jp);margin:2px 0}
+.hm-intel-item p{margin:2px 0 0;font-size:13px;line-height:1.7;color:rgba(243,239,230,.85)}
+.hm-intel-group.missing .hm-intel-item{border-left-style:dashed;opacity:.8}
+.hm-intel-sheet footer{display:flex;justify-content:flex-end;margin-top:12px;border-top:1px solid var(--faint);padding-top:12px}
