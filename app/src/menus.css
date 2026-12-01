@@ -129,7 +129,7 @@
 .hm-mm-pin.used circle{fill:var(--dim)}.hm-mm-pin.on circle,.hm-mm-pin.hot circle{fill:var(--red);r:2.1}.hm-mm-pin.on text{fill:var(--red)}
 .hm-mm-start path{fill:var(--teal)}.hm-mm-key{font:2.6px var(--jp);fill:var(--dim)}
 @media(max-width:1100px){.hm-picker.with-map{grid-template-columns:minmax(0,1fr) 140px}}
-@media(max-height:760px){.hm-slots .slot{min-height:84px;padding:8px 12px 7px}.hm-sheet footer{margin-top:10px;padding-top:10px}.hm-body{margin-top:12px}.hm-picker{margin-top:8px;padding:8px 12px}.hm-picker h4{margin:0 0 6px}.hm-minimap{max-height:130px}}
+@media(max-height:800px){.hm-slots .slot{min-height:84px;padding:8px 12px 7px}.hm-sheet footer{margin-top:10px;padding-top:10px}.hm-body{margin-top:12px}.hm-picker{margin-top:8px;padding:8px 12px}.hm-picker h4{margin:0 0 6px}.hm-minimap{max-height:130px}}
 
 /* Feedback preview (2026-12-01, feedback.ts): the marks each cue leaves on the HUD. */
 .hm-fb{position:absolute;inset:0;display:grid;grid-template-rows:1fr auto;justify-items:center;pointer-events:none}

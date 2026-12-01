@@ -28,7 +28,7 @@ import clubLook from '../data/club-look.json';
 import {loadSettings,saveSettings,cleanSettings,defaultSettings,SETTING_DEFS,settingText} from '../settings';
 
 const mission={...club,toolPickupEnabled:true,layout:{rooms:clubMap.rooms,spawn:clubMap.spawn}} as unknown as PlanMission;
-const SIZES:{id:string;label:string;w:number;h:number}[]=[{id:'pc',label:'PC 1280×720',w:1280,h:720},{id:'ipad',label:'iPad 横 1080×810',w:1080,h:810},{id:'fullhd',label:'PC 1920×1080',w:1920,h:1080}];
+const SIZES:{id:string;label:string;w:number;h:number}[]=[{id:'pc',label:'PC 1280×720',w:1280,h:720},{id:'ipad',label:'iPad 横 1080×810',w:1080,h:810},{id:'laptop',label:'PC 1366×768',w:1366,h:768},{id:'fullhd',label:'PC 1920×1080',w:1920,h:1080}];
 const SCREENS:{id:string;label:string}[]=[{id:'plan',label:'作戦準備'},{id:'pause',label:'一時停止'},{id:'result',label:'結果'},{id:'hud',label:'ゲーム中の HUD'},{id:'prompt',label:'操作の案内'},{id:'intel',label:'Intel（手がかり）'},{id:'feedback',label:'操作の手応え（音と画面）'},{id:'flash',label:'閃光の表現（未反映）'}];
 type Check={name:string;ok:boolean;detail:string};
 const params=new URLSearchParams(location.search),embed=params.get('embed');
@@ -346,9 +346,9 @@ function runShell(){
 <div id="stage"><div id="frame-wrap"><iframe id="frame" title="画面"></iframe></div></div></main>
 <aside id="panel"><section><h2>この版の扱い</h2><p>ゲームは前の画面（作戦準備・一時停止・結果・HUD）のまま。ここの判定がすべて通り、課題が片づき、見た目も確かめられたら、ゲームをこの画面に切り替える。</p></section>
 <section><h2>決まり</h2><ul><li>銃は1丁まで。身につけて持ち込むか、持ち込みの場所に先に置くか。</li><li>持ち込み場所には、選んだ銃か道具枠の道具を1つ置ける。</li><li>道具 1・2 に同じ物は入らない。ワイヤーはいつも持つ。</li><li>PC と iPad 横で、はみ出さず、スクロールなしで「作戦開始」が見え、ボタンは 44px 以上。</li></ul></section>
-<section><h2>残っている課題</h2><ul><li>済み（11/8）：GHOST の表示を地図の上の外に出した。iPad では「持ち物ボタンで選ぶ」と出す。</li><li>ゲームに入れる時：操作の表（controls.ts）に持ち物の列のキーとタッチの「持ち物」ボタンを戻す。</li><li>HUD：ゲームに入れる時、状況・体力・GHOST・持ち物の作り方を game.ts に戻す（docs/DEVELOPMENT.md）。</li><li>iPad の実機（タッチ）ではまだ見ていない。</li></ul></section>
+<section><h2>残っている課題</h2><ul><li>済み（11/8）：GHOST の表示を地図の上の外に出した。iPad では「持ち物ボタンで選ぶ」と出す。</li><li>ゲームに入れる時：操作の表（controls.ts）に持ち物の列のキーとタッチの「持ち物」ボタンを戻す。</li><li>HUD：ゲームに入れる時、状況・体力・GHOST・持ち物の作り方を game.ts に戻す（docs/DEVELOPMENT.md）。</li><li>iPad の実機（タッチ）ではまだ見ていない。</li><li>12/1 追加（操作の案内・結果の内訳・Intel・設定・手応え・持ち込みの見取り図）：ゲームに入れる時、game.ts から操作の候補（action-prompts.ts）、ミッションの出来事（result-report.ts・intel.ts）、設定（settings.ts）を渡す。メモの手がかりは hold の完了で intel.record を呼ぶ。</li><li>大きさの判定は PC 1280×720・1366×768・1920×1080 と iPad 横 1080×810。</li></ul></section>
 <section><h2>今の装備</h2><pre id="loadout">—</pre></section>
-<section><h2>自動判定</h2><button id="run">すべて判定（全画面 × 3サイズ）</button><div id="summary"></div><div id="results"></div></section></aside></div>`;
+<section><h2>自動判定</h2><button id="run">すべて判定（全画面 × 4サイズ）</button><div id="summary"></div><div id="results"></div></section></aside></div>`;
  const style=document.createElement('style');style.textContent=`html,body,#app{overflow:hidden}#lab{display:grid;grid-template-columns:1fr 380px;height:100vh}
 main{display:flex;flex-direction:column;min-width:0}#bar{display:flex;gap:10px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--faint);flex-wrap:wrap}#bar .sub{color:var(--dim);font-size:12px;flex:1}
 #bar select,#panel button{font:13px var(--jp);background:#161b20;color:var(--paper);border:1px solid var(--faint);padding:6px 10px}
