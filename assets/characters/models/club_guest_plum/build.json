@@ -1,0 +1,25 @@
+{
+  "id": "club_guest_plum",
+  "recipe": "recipes/club_guest_plum.json",
+  "output": "models/club_guest_plum/club_guest_plum.glb",
+  "sha256": "37ff79736fbb17ff5c681c91d624b2d5d91be5193d86525e13cdc108a6387fe8",
+  "blender": "4.2.16 LTS",
+  "meshes": {
+    "Body": {
+      "vertices": 107,
+      "triangles": 162
+    },
+    "Outfit": {
+      "vertices": 236,
+      "triangles": 430
+    },
+    "Hair": {
+      "vertices": 24,
+      "triangles": 22
+    },
+    "Face": {
+      "vertices": 38,
+      "triangles": 24
+    }
+  }
+}
