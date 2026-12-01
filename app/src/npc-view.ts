@@ -29,8 +29,8 @@ export class NpcView{
  onPosed?:(view:NpcView,dt:number)=>void;
  face?:T.Mesh;
  // The scheduled gesture this frame (gestures.ts) and what it puts in the hands (a phone, a glass, a tray...).
- private readonly gestures=new GesturePlayer();private bag?:T.Object3D;
- constructor(template:T.Object3D,npc:Npc,parent:T.Object3D,private readonly showBodyBag=false){this.npc=npc;const body=clone(template);this.body=body;
+ private readonly gestures=new GesturePlayer();private bag?:T.Object3D;private readonly showBodyBag:boolean;
+ constructor(template:T.Object3D,npc:Npc,parent:T.Object3D,showBodyBag=false){this.npc=npc;this.showBodyBag=showBodyBag;const body=clone(template);this.body=body;
   body.traverse(o=>{const m=o as T.Mesh;if(!m.isMesh)return;m.castShadow=true;m.receiveShadow=true;if(m.morphTargetInfluences?.length===3)this.face=m;});
   this.rig=new Rig(body);
   // (The targets' phone is now a gesture prop, gestures.ts.)
