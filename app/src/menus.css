@@ -103,3 +103,19 @@
 .hm-intel-item p{margin:2px 0 0;font-size:13px;line-height:1.7;color:rgba(243,239,230,.85)}
 .hm-intel-group.missing .hm-intel-item{border-left-style:dashed;opacity:.8}
 .hm-intel-sheet footer{display:flex;justify-content:flex-end;margin-top:12px;border-top:1px solid var(--faint);padding-top:12px}
+
+/* Pause extras and settings (2026-12-01, settings.ts). */
+.hm-side .hm-clock{margin:0 0 4px;font:600 12px var(--latin);letter-spacing:.12em;color:var(--dim)}
+.hm-track{display:flex;flex-direction:column;gap:2px;padding:8px 12px;border-left:3px solid var(--teal);background:rgba(243,239,230,.05)}.hm-track b{font:700 14px var(--jp)}.hm-track span{font-size:12px;color:rgba(243,239,230,.8);line-height:1.6}
+.hm-list .hm-badge{margin-left:auto;margin-right:8px;font:700 11px var(--latin);font-style:normal;color:var(--ink);background:var(--amber);padding:1px 7px;border-radius:9px}
+.hm-set-sheet{display:flex;flex-direction:column;width:min(900px,calc(100vw - 48px));max-height:calc(100vh - 32px);padding:22px 8px}
+.hm-set-body{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:16px;min-height:0;overflow:auto}
+.hm-set-row{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-top:1px solid var(--faint)}
+.hm-set-row b{display:block;font:600 14px var(--jp)}.hm-set-row small{display:block;font-size:11px;color:var(--dim);line-height:1.5}
+.hm-set-ctl{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.hm-set-ctl button{min-width:44px;padding:6px 12px;font:600 14px var(--jp);background:rgba(243,239,230,.06);border:1px solid var(--faint);color:var(--paper);cursor:pointer}
+.hm-set-ctl button[aria-pressed="true"]{border-color:var(--red);box-shadow:inset 0 -3px 0 var(--red)}.hm-set-ctl button:disabled{opacity:.35;cursor:default}
+.hm-set-ctl .hm-toggle{min-width:88px}.hm-set-ctl output{min-width:64px;text-align:center;font:600 14px var(--latin)}
+.hm-set-sheet footer{display:flex;justify-content:flex-end;gap:8px;margin-top:14px;border-top:1px solid var(--faint);padding-top:12px}
+.hm-set-sheet footer .hm-go{min-width:160px;background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+@media(max-width:900px){.hm-set-body{grid-template-columns:repeat(2,minmax(0,1fr))}}

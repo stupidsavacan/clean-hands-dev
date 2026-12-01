@@ -4,6 +4,7 @@
 // colours and type are CLEAN HANDS's own (style.css variables). The loadout rules are loadout.ts (one gun at most).
 // Every class lives under .hm so the file can be imported into the game without touching its current screens.
 import './menus.css';
+import {SETTING_GROUPS,SETTING_DEFS,cleanSettings,defaultSettings,settingText,type Settings} from './settings';
 import {INTEL_KIND,type IntelEntry,type IntelKind} from './intel';
 import {blockedReason,choose,cleanLoadout,loadoutGuns,IN_CASE,type Choice,type Loadout,type LoadoutMission,type Slot as LoadoutSlot} from './loadout';
 
@@ -70,18 +71,22 @@ export class PlanScreen{
    const back=this.slot;this.slot='';this.render();slots.querySelector<HTMLButtonElement>(`[data-slot="${back}"]`)?.focus();});}
 }
 
-export type PauseInfo={objectives:{text:string;state:string;bonus?:boolean}[];status:{text:string;en:string;tone:string}[];loadout:string;note?:string};
+// 2026-12-01 (11-12, UI lab): the pause side also shows the mission time and the tracked chance's next step.
+export type PauseInfo={objectives:{text:string;state:string;bonus?:boolean}[];status:{text:string;en:string;tone:string}[];loadout:string;note?:string;clock?:string;tracked?:{title:string;step:string}};
 export class PauseMenu{
  readonly root:HTMLElement;
  constructor(host:HTMLElement,actions:{id:string;label:string;key?:string;run:()=>void}[]){
   this.root=document.createElement('div');this.root.className='hm modal hm-pause';this.root.setAttribute('role','dialog');this.root.setAttribute('aria-modal','true');this.root.setAttribute('aria-label','一時停止');
   this.root.innerHTML=`<section class="hm-menu"><nav class="hm-list"><div class="eyebrow">PAUSED</div><h2>一時停止</h2>${actions.map(a=>`<button data-act="${a.id}">${esc(a.label)}${a.key?`<small>${a.key}</small>`:''}</button>`).join('')}</nav>
-<aside class="hm-side"><h3>OBJECTIVES</h3><ul data-id="obj"></ul><h3>SITUATION</h3><div data-id="status"></div><h3>LOADOUT</h3><div data-id="loadout" class="hm-loadout"></div><p data-id="note"></p></aside></section>`;
+<aside class="hm-side"><p data-id="clock" class="hm-clock"></p><h3>OBJECTIVES</h3><ul data-id="obj"></ul><div data-id="tracked"></div><h3>SITUATION</h3><div data-id="status"></div><h3>LOADOUT</h3><div data-id="loadout" class="hm-loadout"></div><p data-id="note"></p></aside></section>`;
   host.append(this.root);for(const a of actions)this.root.querySelector<HTMLButtonElement>(`[data-act="${a.id}"]`)!.onclick=a.run;}
+ /** A small mark after an action's name (the number of new Intel entries); empty removes it. */
+ badge(id:string,text:string){const b=this.root.querySelector<HTMLElement>(`[data-act="${id}"]`);if(!b)return;b.querySelector('.hm-badge')?.remove();if(text)b.querySelector('small')?.insertAdjacentHTML('beforebegin',`<em class="hm-badge">${esc(text)}</em>`)??b.insertAdjacentHTML('beforeend',`<em class="hm-badge">${esc(text)}</em>`);}
  open(i:PauseInfo){const q=(id:string)=>this.root.querySelector<HTMLElement>(`[data-id="${id}"]`)!;
   q('obj').innerHTML=i.objectives.map(o=>`<li class="${o.state}${o.bonus?' bonus':''}">${esc(o.text)}</li>`).join('');
   q('status').innerHTML=i.status.map(t=>`<span class="tag ${t.tone}">${esc(t.text)}<small>${t.en}</small></span>`).join('')||'<span class="tag dim">異常なし<small>CLEAR</small></span>';
-  q('loadout').textContent=i.loadout||'なし';q('note').textContent=i.note??'';
+  q('loadout').textContent=i.loadout||'なし';q('note').textContent=i.note??'';q('clock').textContent=i.clock?`ミッション時間 ${i.clock}`:'';
+  q('tracked').innerHTML=i.tracked?`<h3>OPPORTUNITY</h3><div class="hm-track"><b>${esc(i.tracked.title)}</b><span>${esc(i.tracked.step)}</span></div>`:'';
   this.root.classList.add('open');this.root.querySelector<HTMLButtonElement>('.hm-list button')?.focus();}
  close(){this.root.classList.remove('open');}
 }
@@ -140,4 +145,28 @@ export class IntelPanel{
   q('list').innerHTML=groups.map(g=>`<article class="hm-intel-group"><h4>${esc(g.title)}${g.status?`<span>${esc(g.status)}</span>`:''}</h4>${g.entries.map(e=>`<div class="hm-intel-item${e.read?'':' new'}"><small>${INTEL_KIND[e.kind]}${e.where?` · ${esc(e.where)}`:''} · ${esc(e.clock)}${e.read?'':' · NEW'}</small><b>${esc(e.title)}</b>${e.lines.map(l=>`<p>${esc(l)}</p>`).join('')}</div>`).join('')}</article>`).join('')
    +(this.info.missing.length&&!this.filter?`<article class="hm-intel-group missing"><h4>まだ手がかりがない</h4>${this.info.missing.map(m=>`<div class="hm-intel-item"><b>${esc(m.title)}</b><p>手がかり：${esc(m.rumor)}</p></div>`).join('')}</article>`:'')
    ||'<p class="hm-empty">まだ何も聞いていない。人の話に耳を傾ける。</p>';}
+}
+
+// 2026-12-01 (11-16, UI lab): settings from settings.ts. Steps with − and ＋ (no sliders: easier with a finger),
+// toggles and choices as buttons, all at least 44px. Changes are handed to onChange at once; the panel never stores.
+export class SettingsPanel{
+ readonly root:HTMLElement;values:Settings=defaultSettings();
+ constructor(host:HTMLElement,onChange:(s:Settings)=>void,onClose:()=>void){
+  this.root=document.createElement('div');this.root.className='hm modal hm-settings';this.root.setAttribute('role','dialog');this.root.setAttribute('aria-modal','true');this.root.setAttribute('aria-label','設定');
+  this.root.innerHTML=`<section class="hm-set-sheet"><header class="hm-head"><div><div class="eyebrow">OPTIONS</div><h2>設定</h2></div><p>変えるとすぐに反映</p></header>
+<div class="hm-set-body">${SETTING_GROUPS.map(g=>`<div class="hm-set-group"><h3>${g.en}</h3>${g.items.map(d=>`<div class="hm-set-row" data-setting="${d.id}"><div><b>${esc(d.label)}</b>${d.note?`<small>${esc(d.note)}</small>`:''}</div><div class="hm-set-ctl"></div></div>`).join('')}</div>`).join('')}</div>
+<footer><button data-id="reset">標準に戻す</button><button data-id="close" class="hm-go">戻る · Esc</button></footer></section>`;
+  host.append(this.root);
+  const set=(id:string,v:number|boolean|string)=>{this.values=cleanSettings({...this.values,[id]:v});this.render();onChange(this.values);};
+  this.root.addEventListener('click',e=>{const b=(e.target as HTMLElement).closest<HTMLButtonElement>('button[data-set]');if(!b)return;const d=SETTING_DEFS.find(x=>x.id===b.dataset.set)!,v=this.values[d.id];
+   if(d.kind==='range')set(d.id,(v as number)+(b.dataset.dir==='+'?d.step:-d.step));else if(d.kind==='toggle')set(d.id,!v);else set(d.id,b.dataset.value!);});
+  this.root.querySelector<HTMLButtonElement>('[data-id="reset"]')!.onclick=()=>{this.values=defaultSettings();this.render();onChange(this.values);};
+  this.root.querySelector<HTMLButtonElement>('[data-id="close"]')!.onclick=onClose;
+  this.root.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();onClose();}});}
+ open(values:Settings){this.values=cleanSettings(values);this.render();this.root.classList.add('open');this.root.querySelector<HTMLButtonElement>('button[data-set]')?.focus();}
+ close(){this.root.classList.remove('open');}
+ render(){for(const d of SETTING_DEFS){const ctl=this.root.querySelector<HTMLElement>(`[data-setting="${d.id}"] .hm-set-ctl`)!,v=this.values[d.id];
+  ctl.innerHTML=d.kind==='range'?`<button data-set="${d.id}" data-dir="-" aria-label="${esc(d.label)}を下げる" ${v===d.min?'disabled':''}>−</button><output>${settingText(d,v)}</output><button data-set="${d.id}" data-dir="+" aria-label="${esc(d.label)}を上げる" ${v===d.max?'disabled':''}>＋</button>`
+   :d.kind==='toggle'?`<button data-set="${d.id}" aria-pressed="${v}" class="hm-toggle">${settingText(d,v)}</button>`
+   :d.options.map(o=>`<button data-set="${d.id}" data-value="${o.id}" aria-pressed="${o.id===v}">${esc(o.label)}</button>`).join('');}}
 }

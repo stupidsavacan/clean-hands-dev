@@ -22,7 +22,8 @@ import {buildReport,clockText} from '../result-report';
 import {intelSources,IntelLedger} from '../intel';
 import {Chances,type ChancesData} from '../chances';
 import clubDialogue from '../data/club-dialogue.json';
-import {IntelPanel,type IntelInfo} from '../menus';
+import {IntelPanel,SettingsPanel,type IntelInfo} from '../menus';
+import {loadSettings,saveSettings,cleanSettings,defaultSettings,SETTING_DEFS,settingText} from '../settings';
 
 const mission={...club,toolPickupEnabled:true} as unknown as PlanMission;
 const SIZES:{id:string;label:string;w:number;h:number}[]=[{id:'pc',label:'PC 1280×720',w:1280,h:720},{id:'ipad',label:'iPad 横 1080×810',w:1080,h:810},{id:'fullhd',label:'PC 1920×1080',w:1920,h:1080}];
@@ -52,12 +53,7 @@ function runEmbed(screen:string){
   plan.open(params.get('gun')?{tools:['coin','poison_lethal'],pistol:params.get('gun'),start:'S1',pickup:params.get('at')??''}:null);
   const first=params.get('open');if(first){plan.slot=first;plan.render();}
   checks=()=>planChecks(plan);
- }else if(screen==='pause'){
-  const menu=new PauseMenu(app,[['resume','続ける','Esc'],['map','地図','Tab'],['help','操作',''],['look','姿を変える',''],['reset','最初からやり直す',''],['prep','作戦準備へ','']].map(([id,label,key])=>({id,label,key,run:()=>toast(`「${label}」を押した`)})));
-  menu.open({objectives:[{text:'投資家を排除する',state:'open'},{text:'脱出する',state:'open'},{text:'監視カメラの記録を残さない',state:'open',bonus:true}],
-   status:[{text:'立入禁止',en:'TRESPASSING',tone:'amber'},{text:'捜索中',en:'SEARCHING',tone:'amber'},{text:'溶け込んでいる',en:'BLENDING',tone:'teal'}],
-   loadout:'ワイヤー、コイン、毒、消音ピストル（喫煙所の植え込み）',note:'人物はいません。建物の中を自由に歩けます。'});
-  checks=()=>common(menu.root.querySelector('section')!);
+ }else if(screen==='pause'){checks=runPause(toast);
  }else{
   const res=new ResultScreen(app,[{id:'prep',label:'準備画面へ',run:()=>toast('準備画面へ')},{id:'retry',label:'同じ準備でもう一度 · R',run:()=>toast('もう一度')}]);
   const id=params.get('state')??'success';res.open(resultInfo(id));
@@ -258,6 +254,45 @@ function runIntel(toast:(t:string)=>void):()=>Check[]{
   out.push(...common(sheet));
   for(const b of panel.root.querySelectorAll<HTMLButtonElement>('[data-kind]')){b.click();out.push(...common(sheet).filter(c=>!c.ok).map(c=>({...c,name:`「${b.textContent}」で：${c.name}`})));}
   panel.root.querySelector<HTMLButtonElement>('[data-kind=""]')!.click();
+  return out;};}
+
+// Pause (11-12) with Intel and settings (11-16): Intel shows the count of new entries on its button; settings are
+// kept in this browser under the lab's own key (settings.ts), never the game's.
+function runPause(toast:(t:string)=>void):()=>Check[]{
+ const store=(()=>{try{return localStorage;}catch{return undefined;}})();
+ const {ledger,chances}=intelAt(800);let settings=loadSettings(store);
+ const back=()=>{intel.close();options.close();menu.open(pauseInfo());menu.badge('intel',ledger.unread?`${ledger.unread}`:'');};
+ const intel=new IntelPanel(app,back);
+ const options=new SettingsPanel(app,s=>{settings=s;saveSettings(s,store);},back);
+ const menu=new PauseMenu(app,[['resume','続ける','Esc'],['intel','Intel（手がかり）',''],['map','地図','Tab'],['help','操作',''],['settings','設定',''],['look','姿を変える',''],['reset','最初からやり直す',''],['prep','作戦準備へ','']].map(([id,label,key])=>({id,label,key,
+  run:id==='intel'?()=>{menu.close();intel.open(intelInfo(ledger,chances,800));ledger.markRead();}:id==='settings'?()=>{menu.close();options.open(settings);}:()=>toast(`「${label}」を押した`)})));
+ const drop=(clubChances as Record<string,{title:string;steps:{text:string}[]}>).drop;
+ const pauseInfo=()=>({objectives:[{text:'投資家を排除する',state:'open'},{text:'脱出する',state:'open'},{text:'監視カメラの記録を残さない',state:'open',bonus:true}],
+  status:[{text:'立入禁止',en:'TRESPASSING',tone:'amber'},{text:'捜索中',en:'SEARCHING',tone:'amber'},{text:'溶け込んでいる',en:'BLENDING',tone:'teal'}],
+  loadout:'ワイヤー、コイン、毒、消音ピストル（喫煙所の植え込み）',clock:clockText(800),tracked:{title:drop.title,step:drop.steps[1].text}});
+ queueMicrotask(()=>{menu.open(pauseInfo());menu.badge('intel',ledger.unread?`${ledger.unread}`:'');
+  if(params.get('open')==='intel')menu.root.querySelector<HTMLButtonElement>('[data-act="intel"]')!.click();
+  if(params.get('open')==='settings')menu.root.querySelector<HTMLButtonElement>('[data-act="settings"]')!.click();});
+ return ()=>{const out:Check[]=[];
+  back();out.push(...common(menu.root.querySelector('section')!));
+  out.push({name:'Intel のボタンに新しい手がかりの数が出る',ok:!!menu.root.querySelector('[data-act="intel"] .hm-badge')||!ledger.unread,detail:`新しい ${ledger.unread}`});
+  menu.root.querySelector<HTMLButtonElement>('[data-act="intel"]')!.click();
+  out.push({name:'一時停止 → Intel が開き、戻ると一時停止に戻る',ok:intel.root.classList.contains('open')&&!menu.root.classList.contains('open'),detail:'Intel を開いた'});
+  out.push(...common(intel.root.querySelector('section')!).map(c=>({...c,name:'Intel：'+c.name})));
+  intel.root.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+  out.push({name:'Intel を Esc で閉じると一時停止に戻り、新しい数が消える',ok:menu.root.classList.contains('open')&&!intel.root.classList.contains('open')&&!menu.root.querySelector('[data-act="intel"] .hm-badge'),detail:`新しい ${ledger.unread}`});
+  menu.root.querySelector<HTMLButtonElement>('[data-act="settings"]')!.click();
+  out.push(...common(options.root.querySelector('section')!).map(c=>({...c,name:'設定：'+c.name})));
+  // Every control changes its value and the reset button brings the defaults back.
+  const before=JSON.stringify(options.values),moved:string[]=[];
+  for(const d of SETTING_DEFS){const btn=options.root.querySelector<HTMLButtonElement>(`[data-setting="${d.id}"] ${d.kind==='toggle'?'.hm-toggle':'button:not([disabled]):not([aria-pressed="true"])'}`);const v=options.values[d.id];btn?.click();if(options.values[d.id]!==v)moved.push(d.id);}
+  out.push({name:'設定の項目はどれも押すと変わる',ok:moved.length===SETTING_DEFS.length,detail:SETTING_DEFS.map(d=>`${d.label} ${settingText(d,options.values[d.id])}`).join(' / ')});
+  const saved=loadSettings(store);
+  out.push({name:'変えた設定は保存され、読み直しても同じ',ok:!store||JSON.stringify(saved)===JSON.stringify(options.values),detail:store?'このブラウザに保存':'保存できないブラウザ（既定値で動く）'});
+  options.root.querySelector<HTMLButtonElement>('[data-id="reset"]')!.click();
+  out.push({name:'「標準に戻す」で既定値に戻る',ok:JSON.stringify(options.values)===JSON.stringify(defaultSettings()),detail:before===JSON.stringify(defaultSettings())?'最初から既定値':'既定値に戻した'});
+  out.push({name:'壊れた保存（範囲外・型違い）は既定値と端に直る',ok:JSON.stringify(cleanSettings({lookSpeed:99,invertY:'yes',hudScale:'huge',volume:-5}))===JSON.stringify({...defaultSettings(),lookSpeed:2.5,volume:0}),detail:JSON.stringify(cleanSettings({lookSpeed:99,invertY:'yes',hudScale:'huge',volume:-5}))});
+  options.root.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
   return out;};}
 
 // ---- The lab shell: a live view and the checks at every size ----
