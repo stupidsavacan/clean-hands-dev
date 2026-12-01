@@ -59,8 +59,8 @@ export class VipProtection{
   const find=(id:string)=>director.npcs.find(n=>n.id===id);
   const target=find(config.target);if(!target)throw new Error('要人のNPCがありません: '+config.target);
   this.target=target;this.escort=config.escort?find(config.escort):undefined;
-  const v=config,minders=v.missing&&v.escort?[{who:v.escort,of:v.target,...v.missing}]:[];
-  this.escortRules=v.waits?.length||v.formation||minders.length?new EscortRules(director,errands,{target:v.target,escort:v.escort,waits:v.waits,formation:v.formation,minders},state,flag,say):null;
+  const v=config,minders=v.missing&&this.escort?[{who:this.escort.id,of:v.target,...v.missing}]:[];
+  this.escortRules=v.waits?.length||v.formation||minders.length?new EscortRules(director,errands,{target:v.target,escort:this.escort?.id,waits:v.waits,formation:v.formation,minders},state,flag,say):null;
   events.on(e=>{if(e.type==='body.found'&&e.judgement!=='accident'&&config.searchEnforcers.enabled)this.startSearch();});
  }
  get lockedDown(){return !!this.lockdown;}

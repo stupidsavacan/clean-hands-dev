@@ -776,6 +776,38 @@
    "_note": "死体か気絶した体が見つかったら（事故は除く）、seconds 秒の間、警備は全員どの服でも見破る（三部作の Searching、HD16）。2026-11-10 AI実験ステージ（要人）で確かめて有効化。",
    "enabled": true,
    "seconds": 120
+  },
+  "_waits": "2026-12-01（HD31、engine/escort.ts）：投資家がトイレにいる間、護衛は入口の外で待つ（A13）。投資家が下の階（フロア・バー・トイレ）へ行く間は、巡回の用心棒が左後ろに付く（A15）。護衛は投資家を25秒見失うと探しに行く（A14）。トイレの中にいる間は居場所が分かっているので探さない。",
+  "waits": [
+   {
+    "place": "investor_3",
+    "at": {
+     "x": 28.8,
+     "y": 0,
+     "z": 12.6
+    },
+    "heading": 1.57
+   }
+  ],
+  "formation": {
+   "guards": [
+    "patrol"
+   ],
+   "offsets": [
+    [
+     -1.2,
+     -1.1
+    ]
+   ],
+   "during": [
+    "investor_1",
+    "investor_2",
+    "investor_3"
+   ]
+  },
+  "missing": {
+   "seconds": 25,
+   "radius": 14
   }
  },
  "evacuation": {

@@ -2,11 +2,12 @@
 //  - waits (A13): while the person's schedule keeps them at a place (a back room, a toilet), their escort waits at a
 //    spot of its own outside, facing it, instead of following them in. Guards in the formation wait round that spot.
 //  - formation (A15): more guards than the one escort walk round the person, at offsets in the person's own frame
-//    ([right, forward] metres), and face outward when they stop.
+//    ([right, forward] metres), and face outward when they stop. `during` (2026-12-01, HD31): only while the person's
+//    schedule has them at (or on the way to) one of these places; otherwise the guards keep their own rounds.
 //  - minders (A14): someone who keeps an eye on someone else (the escort on the VIP, a manager on a worker). When they
 //    have not seen them for `seconds`, they walk to where they last saw them; if they are not there either, they go
 //    to where they are now (asking round), and drop it as soon as they see them again. Someone still where they were
-//    last seen is not missing, out of sight or not.
+//    last seen is not missing, out of sight or not (HD31: the investor behind the toilet's screen, seen going in).
 // None of this runs while the person is in a lockdown or down (the VIP rules in vip.ts take over), and a minder or a
 // guard who has an order from something else (a chance scene, a job) is left to it.
 import type {Director,Npc} from '../ai.ts';
@@ -16,7 +17,7 @@ import type {Position} from '../world.ts';
 import type {Errands} from './errands.ts';
 
 export type EscortWait={place:string;at:Position;heading?:number};
-export type Formation={guards:string[];offsets:number[][]};
+export type Formation={guards:string[];offsets:number[][];during?:string[]};
 export type Minder={who:string;of:string;seconds:number;radius:number};
 export type EscortConfig={target?:string;escort?:string;waits?:EscortWait[];formation?:Formation;minders?:Minder[]};
 
@@ -72,11 +73,14 @@ export class EscortRules{
  private stepFormation(t:Npc,time:number){
   const f=this.config.formation;if(!f||time<this.formAt)return;
   this.formAt=time+.5;
+  // Outside the places the formation is for, its guards go back to their own rounds.
+  if(f.during&&!f.during.includes(this.state(t.id)?.place??'')){this.errands.releaseAll(FORM);return;}
   // Round the person, or round the escort's wait spot while the person is inside.
   const anchor=this.wait?{...this.wait.at}:t.pos,heading=this.wait?(this.wait.heading??0):t.heading;
   const fx=Math.sin(heading),fz=Math.cos(heading),rx=Math.cos(heading),rz=-Math.sin(heading),w=this.director.world;
   f.guards.forEach((id,i)=>{
-   const g=this.npc(id);
+   // A map that borrows another's numbers (the AI lab) may not have these guards: the scenario check names them.
+   const g=this.director.npcs.find(x=>x.id===id);if(!g)return;
    if(!this.free(g,[FORM])){if(this.errands.holds(g,FORM)&&g.active&&g.state!=='patrol')this.errands.release(g,FORM);return;}
    const [ox,oz]=f.offsets[i%f.offsets.length];
    let spot:Position|null=null;

@@ -115,6 +115,7 @@ export function checkScenario(input:ScenarioInput):ScenarioIssue[]{
  for(const id of script.vip?.formation?.guards??[])npc(id,'要人の隊形');
  if(script.vip?.formation&&!script.vip.formation.offsets.length)add('error','台本','要人の隊形：offsets が空です');
  for(const w of script.vip?.waits??[])if(!places[w.place])add('error','台本',`要人の待ち場所：予定の場所がありません: ${w.place}`);
+ for(const pl of script.vip?.formation?.during??[])if(!places[pl])add('error','台本',`要人の隊形の during：予定の場所がありません: ${pl}`);
  for(const m of script.minders??[]){npc(m.who,'見守り');npc(m.of,'見守り');}
  for(const [id,list] of Object.entries(script.standIns??{})){npc(id,'代役');for(const s of list)npc(s,`代役 ${id}`);}
  for(const [id,j] of Object.entries(jobs)){
