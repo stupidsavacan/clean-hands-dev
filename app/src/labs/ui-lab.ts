@@ -25,7 +25,7 @@ import clubDialogue from '../data/club-dialogue.json';
 import {IntelPanel,SettingsPanel,type IntelInfo} from '../menus';
 import {loadSettings,saveSettings,cleanSettings,defaultSettings,SETTING_DEFS,settingText} from '../settings';
 
-const mission={...club,toolPickupEnabled:true} as unknown as PlanMission;
+const mission={...club,toolPickupEnabled:true,layout:{rooms:clubMap.rooms,spawn:clubMap.spawn}} as unknown as PlanMission;
 const SIZES:{id:string;label:string;w:number;h:number}[]=[{id:'pc',label:'PC 1280×720',w:1280,h:720},{id:'ipad',label:'iPad 横 1080×810',w:1080,h:810},{id:'fullhd',label:'PC 1920×1080',w:1920,h:1080}];
 const SCREENS:{id:string;label:string}[]=[{id:'plan',label:'作戦準備'},{id:'pause',label:'一時停止'},{id:'result',label:'結果'},{id:'hud',label:'ゲーム中の HUD'},{id:'prompt',label:'操作の案内'},{id:'intel',label:'Intel（手がかり）'},{id:'flash',label:'閃光の表現（未反映）'}];
 type Check={name:string;ok:boolean;detail:string};
@@ -141,13 +141,23 @@ function planChecks(plan:PlanScreen):Check[]{
  // 5. Esc closes the choices; the start button stays on screen with every slot's choices open.
  click('[data-slot="pistol"]');plan.root.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
  out.push({name:'Esc で選択肢を閉じる',ok:!plan.slot,detail:plan.slot?'閉じない':'閉じた'});
- const hidden:string[]=[];for(const s of ['start','pistol','case','gear0','gear1','pickup','toolPickup']){plan.open({tools:['coin'],pistol:'pistol_silenced',start:'S1',pickup:''});click(`[data-slot="${s}"]`);sheet.scrollTop=0;
-  const r=go.getBoundingClientRect();if(r.bottom>innerHeight+.5||r.bottom>sheet.getBoundingClientRect().bottom+.5)hidden.push(s);}
+ const hidden:string[]=[],under:string[]=[];for(const s of ['start','pistol','case','gear0','gear1','pickup','toolPickup']){plan.open({tools:['coin'],pistol:'pistol_silenced',start:'S1',pickup:''});click(`[data-slot="${s}"]`);sheet.scrollTop=0;
+  const r=go.getBoundingClientRect();if(r.bottom>innerHeight+.5||r.bottom>sheet.getBoundingClientRect().bottom+.5)hidden.push(s);
+  // 2026-12-01: the open choices must end above the footer, not run under it.
+  const pick=plan.root.querySelector<HTMLElement>('.hm-picker:not([hidden])'),foot=plan.root.querySelector<HTMLElement>('.hm-sheet footer')!;if(pick&&pick.getBoundingClientRect().bottom>foot.getBoundingClientRect().top+.5)under.push(s);}
+ out.push({name:'どの選択肢を開いても、下の帯（作戦開始）と重ならない',ok:!under.length,detail:under.length?`重なる：${under.join('、')}`:'重ならない'});
  out.push({name:'どの選択肢を開いても「作戦開始」が見える',ok:!hidden.length,detail:hidden.length?`隠れる：${hidden.join('、')}`:'すべて見える'});
+ // 08-12 11-11: the pickup choices show the ground floor with every place; the chosen one is marked, and the staff area too.
+ plan.open({tools:['coin'],pistol:'pistol_silenced',start:'S1',pickup:'P1'});click('[data-slot="toolPickup"]');
+ const pins=[...plan.root.querySelectorAll<SVGGElement>('.hm-mm-pin')].map(g=>`${g.dataset.pin}${g.classList.contains('on')?'(道具)':g.classList.contains('used')?'(銃)':''}`);
+ out.push({name:'持ち込みの場所は見取り図で分かる（職員区域つき）',ok:pins.length===(mission.pickups??[]).length&&pins.includes('P1(銃)')&&!!plan.root.querySelector('.hm-minimap rect.staff'),detail:pins.join(' ')});
+ click('.opt[data-value="coin@P2"]');click('[data-slot="toolPickup"]');
+ out.push({name:'選んだ道具の場所が見取り図で赤くなる',ok:!!plan.root.querySelector('.hm-mm-pin.on[data-pin="P2"]'),detail:[...plan.root.querySelectorAll<SVGGElement>('.hm-mm-pin.on')].map(g=>g.dataset.pin).join(' ')||'なし'});
  // 6. Layout, on the first view and with the largest picker open.
- plan.open(null);const first=common(sheet);click('[data-slot="pickup"]');click('[data-slot="pistol"]');
+ plan.open(null);const first=common(sheet);plan.open({tools:['coin'],pistol:'pistol_silenced',start:'S1',pickup:'P1'});click('[data-slot="toolPickup"]');
+ const mapOpen=common(sheet).map(c=>({...c,name:c.name+'（見取り図を開いた時）'}));plan.open(null);click('[data-slot="pickup"]');click('[data-slot="pistol"]');
  const open=common(sheet).map(c=>({...c,name:c.name+'（選択肢を開いた時）'}));plan.open(null);
- return [...out,...first,...open];}
+ return [...out,...first,...mapOpen,...open];}
 
 // The in-game HUD: the game's HITMAN-style drawing code on sample states (?state=calm|trespass|combat|strip).
 const HUD_STATES:Record<string,{label:string;make:(t:number)=>Partial<HudState>}>={

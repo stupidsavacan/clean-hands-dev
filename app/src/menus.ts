@@ -8,7 +8,10 @@ import {SETTING_GROUPS,SETTING_DEFS,cleanSettings,defaultSettings,settingText,ty
 import {INTEL_KIND,type IntelEntry,type IntelKind} from './intel';
 import {blockedReason,choose,cleanLoadout,loadoutGuns,IN_CASE,type Choice,type Loadout,type LoadoutMission,type Slot as LoadoutSlot} from './loadout';
 
-export type PlanMission=LoadoutMission&{title:string;targets:string[];briefing:{id:string;label:string;text:string}[]};
+// layout (2026-12-01, 08-12 11-11, UI lab): the ground floor's rooms, so the pickup choices show where each place is
+// and whether it is in a staff area (the club's map JSON has these rooms; no per-map code).
+export type PlanLayout={rooms:{label:string;type:string;floor?:number;minX:number;minZ:number;maxX:number;maxZ:number}[];spawn?:{x:number;z:number}};
+export type PlanMission=LoadoutMission&{title:string;targets:string[];briefing:{id:string;label:string;text:string}[];layout?:PlanLayout};
 type SlotId=LoadoutSlot|'suit';
 type Slot={id:SlotId|string;title:string;en:string;value:string;note:string;fixed?:boolean;muted?:boolean};
 const esc=(s:string)=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]!));
@@ -59,14 +62,27 @@ export class PlanScreen{
   }
   if(slot==='pickup'){const gun=this.label(m.pistols,p.pistol,'');return {title:p.pistol?`${gun}を置いておく場所（入口の検査の内側。置けるのはこの1丁だけ）`:'銃を置いておく場所（先に銃を選ぶ。銃は1丁まで）',key:'pickup',items:[{id:'',label:'使わない',note:p.pistol?'身につけて持ち込む':''},...(m.cases?.length?[{id:IN_CASE,label:'ケースの中',note:'見えないが、検査では見つかる',why:why('pickup',IN_CASE)}]:[]),...(m.pickups??[]).map(x=>({...x,why:why('pickup',x.id)}))],current:p.pickup};}
   return null;}
+ /** The ground floor from above: rooms (staff areas hatched), the start and every pickup; the chosen one in red. */
+ minimap(key:'pickup'|'toolPickup'){const L=this.m.layout,pk=this.m.pickups??[];if(!L||!pk.length)return '';
+  const rooms=L.rooms.filter(r=>(r.floor??0)===0),x0=Math.min(...rooms.map(r=>r.minX)),z0=Math.min(...rooms.map(r=>r.minZ)),x1=Math.max(...rooms.map(r=>r.maxX)),z1=Math.max(...rooms.map(r=>r.maxZ));
+  const gun=this.plan.pistol&&this.plan.pickup&&this.plan.pickup!==IN_CASE?this.plan.pickup:'',tool=this.plan.toolPickup?.at??'',chosen=key==='pickup'?gun:tool,other=key==='pickup'?tool:gun;
+  const pin=(p:{id:string;x:number;z:number})=>`<g class="hm-mm-pin${p.id===chosen?' on':p.id===other?' used':''}" data-pin="${esc(p.id)}" transform="translate(${p.x-x0} ${p.z-z0})"><circle r="1.5"/><text y="4.6">${esc(p.id)}</text></g>`;
+  return `<svg class="hm-minimap" viewBox="-2 -2 ${x1-x0+4} ${z1-z0+6}" role="img" aria-label="1階の見取り図：持ち込みの場所">
+${rooms.map(r=>`<rect class="${r.type==='public'?'pub':'staff'}" x="${r.minX-x0}" y="${r.minZ-z0}" width="${r.maxX-r.minX}" height="${r.maxZ-r.minZ}"><title>${esc(r.label)}</title></rect>`).join('')}
+${L.spawn?`<g class="hm-mm-start" transform="translate(${L.spawn.x-x0} ${L.spawn.z-z0})"><path d="M0 -1.6 L1.4 1.2 L-1.4 1.2Z"/></g>`:''}${pk.map(pin).join('')}
+<text class="hm-mm-key" x="0" y="${z1-z0+3.4}">▲ 開始　▨ 職員区域</text></svg>`;}
  render(){const slots=this.q('slots'),picker=this.q('picker');
   slots.innerHTML=this.slots().map(s=>`<button class="slot${s.id===this.slot?' active':''}${s.fixed?' fixed':''}${s.muted?' muted':''}" data-slot="${s.id}" ${s.fixed?'aria-disabled="true"':''} aria-expanded="${s.id===this.slot}"><small>${s.en}</small><span>${esc(s.title)}</span><b>${esc(s.value)}</b><i>${esc(s.note)}</i></button>`).join('');
   const o=this.slot?this.options(this.slot):null;picker.hidden=!o;
-  picker.innerHTML=o?`<h4>${esc(o.title)}</h4><div class="opts">${o.items.map(i=>{const no=i.why||i.open===false;return `<button class="opt${i.id===o.current?' on':''}" data-key="${o.key}" data-value="${i.id}" ${no?'disabled':''}><b>${esc(i.label)}</b>${i.why?`<i class="why">${esc(i.why)}</i>`:i.note?`<i>${esc(i.note)}</i>`:''}</button>`;}).join('')}</div>`:'';
+  const map=o&&(o.key==='pickup'||o.key==='toolPickup')?this.minimap(o.key):'';picker.classList.toggle('with-map',!!map);
+  picker.innerHTML=o?`<h4>${esc(o.title)}</h4>${map}<div class="opts">${o.items.map(i=>{const no=i.why||i.open===false;return `<button class="opt${i.id===o.current?' on':''}" data-key="${o.key}" data-value="${i.id}" ${no?'disabled':''}><b>${esc(i.label)}</b>${i.why?`<i class="why">${esc(i.why)}</i>`:i.note?`<i>${esc(i.note)}</i>`:''}</button>`;}).join('')}</div>`:'';
   const g=loadoutGuns(this.plan),at=(id:string)=>(this.m.pickups??[]).find(x=>x.id===id)?.label??id;
   this.q('guns').textContent=g.length?`持ち込む銃 1/1 — ${this.label(this.m.pistols,g[0].id,'')}（${g[0].at==='carried'?'身につける':at(g[0].at)}）`:'持ち込む銃 0/1';
   slots.querySelectorAll<HTMLButtonElement>('.slot').forEach(b=>b.onclick=()=>{const id=b.dataset.slot!;if(id==='suit'){this.onLook?.();return;}if(id.startsWith('fixed-'))return;this.slot=this.slot===id?'':id;this.render();
    if(this.slot)picker.querySelector<HTMLButtonElement>('.opt.on,.opt:not([disabled])')?.focus();});
+  // Pointing at a place lights it on the map.
+  const hot=(b:HTMLButtonElement|null)=>picker.querySelectorAll<SVGGElement>('.hm-mm-pin').forEach(g=>g.classList.toggle('hot',!!b&&g.dataset.pin===(b.dataset.value??'').split('@').pop()));
+  picker.querySelectorAll<HTMLButtonElement>('.opt').forEach(b=>{b.addEventListener('pointerenter',()=>hot(b));b.addEventListener('focus',()=>hot(b));b.addEventListener('pointerleave',()=>hot(null));});
   picker.querySelectorAll<HTMLButtonElement>('.opt').forEach(b=>b.onclick=()=>{const k=b.dataset.key as LoadoutSlot,v=b.dataset.value!;this.plan=choose(this.plan,this.m,k,v);
    const back=this.slot;this.slot='';this.render();slots.querySelector<HTMLButtonElement>(`[data-slot="${back}"]`)?.focus();});}
 }
