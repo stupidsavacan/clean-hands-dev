@@ -16,8 +16,11 @@ export class BodyRescue{
  private readonly requests=new Map<Npc,Request>();
  private readonly director:Director;
  constructor(director:Director){this.director=director;}
- request(body:Npc){
+ request(body:Npc,from?:Npc){
   if(down(body)&&!this.requests.has(body))this.requests.set(body,{origin:{...body.pos},unreachable:new Set()});
+  // E13 (2026-12-01): the guard who found the person asks for the rescue; whoever takes it is credited to them.
+  if(!from||!this.requests.has(body))return;
+  this.director.board.request(this.director.incidents,this.incident(body),from.id,body.pos);
  }
  assigned(guard:Npc){return [...this.requests.values()].some(r=>r.rescue?.guard===guard);}
  get playing(){return [...this.requests.values()].flatMap(({rescue})=>rescue&&rescue.elapsed>0?[rescue]:[]);}
@@ -26,18 +29,23 @@ export class BodyRescue{
   for(const [body,request] of this.requests){
    if(request.rescue||!down(body)||body.busy)continue;
    const responding=(guard:Npc)=>guard.state==='investigate'&&guard.evidenceGoal&&near(guard.evidenceGoal,body.pos,1.5);
+   // 2026-12-01 (E07/06-21): one job at a time across every kind (a guard picking up a gun is not taken off it).
+   // E10/05-12: a rescue let go for a short interruption waits for the same guard, who comes back to it first.
+   const board=this.director.board,ref=this.incident(body);
+   const waiting=board.waitingFor(ref.id,id=>this.director.npcs.some(g=>g.id===id&&g.active&&!g.busy&&!['alert','search','combat'].includes(g.state)));
    const candidates=this.director.npcs.filter(g=>g.guard&&g.active&&!g.busy&&!this.assigned(g)&&!request.unreachable.has(g)&&
+    board.free(g.id,ref.id)&&(!waiting||g.id===waiting)&&
     (g.state==='patrol'||g.state==='curious'||g.state==='distracted'||responding(g)));
    const cost=(g:Npc)=>distance(g.pos,body.pos)+Math.abs(g.pos.y-body.pos.y)*3;
    candidates.sort((a,b)=>Number(!!responding(b))-Number(!!responding(a))||cost(a)-cost(b));
-   for(const guard of candidates){
+   for(const guard of board.resumeFirst(ref.id,candidates)){
     const at=this.approach(body,guard);
     if(!at){request.unreachable.add(guard);continue;}
     guard.radio(at,this.director.rules);
     // The current body alert may already have sent this guard to the middle of the body.
     guard.goal={...at};guard.evidenceGoal={...at};guard.arrived=false;
     request.rescue={body,guard,at,elapsed:0};
-    this.director.incidents.write(this.incident(body),'assigned',at,guard.id);
+    this.director.incidents.write(ref,'assigned',at,guard.id,'none',board.requester(ref.id));
     break;
    }
   }
@@ -56,7 +64,9 @@ export class BodyRescue{
    if(!rescue)continue;
    const {guard,at}=rescue;
    if(body.busy||!guard.active||guard.busy||guard.state!=='investigate'||!guard.evidenceGoal||!near(guard.evidenceGoal,at,.2)){
+    const interrupted=!body.busy&&guard.active&&!guard.busy&&['curious','distracted','investigate'].includes(guard.state);
     this.release(request,rescue);
+    if(interrupted)this.director.board.pause(this.incident(body),guard.id);
     continue;
    }
    if(!near(guard.pos,at,.8)||!segmentClear(this.director.boxes,{...guard.pos,y:guard.pos.y+.9},{...body.pos,y:body.pos.y+.35})){

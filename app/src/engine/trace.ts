@@ -61,8 +61,12 @@ export class ClubTrace {
   if(!this.enabled)return;
   for(const n of this.director.npcs){
    const planned=states.get(n.id);
+   // 15-15 (2026-12-01): the incident job held and the newest thing learned (which incident, how, from whom), so a
+   // change of state in the record can be traced to its incident and source.
+   const job=this.director.board.jobOf(n.id),learned=n.knowledge.at(-1);
    const state={phase:planned?.phase,place:planned?.place,planned:planned?.action,actual:n.scriptedAction||n.scheduleAction,
-    state:n.state,cause:n.cause,life:n.life,busy:n.busy,timedOut:planned?.timedOut,navigation:n.navigationStatus};
+    state:n.state,cause:n.cause,life:n.life,busy:n.busy,timedOut:planned?.timedOut,navigation:n.navigationStatus,
+    incident:job?.id,incidentKind:job?.kind,learned:learned&&{event:learned.eventType,incident:learned.incidentId,sense:learned.sense,source:learned.sourceNpcId}};
    const key=JSON.stringify(state);
    if(this.schedules.get(n.id)===key)continue;
    this.schedules.set(n.id,key);

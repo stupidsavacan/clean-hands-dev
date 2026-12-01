@@ -10,6 +10,7 @@ import {markDead,markUnconscious} from './kills.ts';
 import {segmentClear} from './sight.ts';
 import {floorOf,type Position} from './world.ts';
 import {buildCoverSpots,hiddenFrom,shootsFrom,type CoverRules,type CoverSpot} from './cover-spots.ts';
+import {hearSound} from './hearing.ts';
 /** M5.5 guns and gunfights ("the trump card when things fall apart").
  * The agent's pistol is concealed until drawn; a drawn gun seen by a guard starts a fight, by a bystander a flight.
  * Shots are hitscan with a noise radius; guards in a fight take cover, react after a delay and fire with a
@@ -157,7 +158,9 @@ export class CombatSystem{
   for(const n of this.director.npcs){if(!n.active||n.busy||n.scheduledAway||n.state==='combat'||!this.canHearGunshot(n,origin,kind,outdoor))continue;heard.push(n);
    incidents.write(incident,'noticed',origin,n.id,'sound');
    // Who fired is only known by seeing them armed or in the blown outfit; the sound gives where, not who.
-   const k:Knowledge={eventType:'gunshot',estimatedOrigin:{...origin},confidence:kind==='loud'?.6:.8,observedAt:time,incidentId:incident.id};
+   // 06-13 (2026-12-01): through a wall or a floor the estimate of where is off along the line (hearing.ts).
+   const estimate=hearSound(this.director.boxes,origin,n.pos,kind==='loud'?'gunshot_loud':'gunshot_small',kind==='loud'?.6:.8,n.id+':'+incident.id);
+   const k:Knowledge={eventType:'gunshot',estimatedOrigin:estimate.estimatedOrigin,confidence:estimate.confidence,observedAt:time,incidentId:incident.id,sense:'sound',soundKind:estimate.soundKind,error:estimate.error};
    if(n.guard){if(this.rules.localResponse)n.learn(k);else n.radio(origin,this.director.rules,k);if(!this.rules.localResponse)this.onReaction?.(n,'investigate','gunshot','sound',origin);}
    else{n.learn(k);if(n.state!=='flee'){this.flee(n,from);this.onReaction?.(n,'flee','gunshot','sound',origin);}}}
   // F03/F08: a shot nobody heard changes nothing. A loud one heard is an uproar (alert 2: the targets go to their safe
@@ -171,7 +174,7 @@ export class CombatSystem{
  /** A guard joins the fight on seeing the agent armed (or in the blown outfit while a fight is on). Only sight puts the
   * agent's position into what they know. */
  engage(n:Npc,p:PlayerView,time:number){if(!n.active||n.state==='combat')return;const first=!this.fight;
-  n.learn({eventType:'sighting',lastSeenPosition:{x:p.x,y:p.y,z:p.z},confirmedActor:true,identifiedDisguise:p.disguise,confidence:1,observedAt:time});n.knownDisguises.add(p.disguise);
+  n.learn({eventType:'sighting',lastSeenPosition:{x:p.x,y:p.y,z:p.z},confirmedActor:true,identifiedDisguise:p.disguise,confidence:1,observedAt:time,sense:'sight'});n.knownDisguises.add(p.disguise);
   n.state='combat';n.lastSeen={x:p.x,y:p.y,z:p.z};n.loseT=0;n.reactT=0;n.combatGoal=null;n.coverT=0;n.suspicion=100;this.lastEngage=time;this.lastKnown={x:p.x,y:p.y,z:p.z};this.lastSighted=time;
   this.director.compromised.add(p.disguise);this.director.onSpotted?.(n);
   this.onReaction?.(n,'engage',p.weaponDrawn?'gun_drawn':p.illegalVisibleCarry?'visible_weapon':'confirmed_identity','sight',p);

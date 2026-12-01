@@ -6,6 +6,9 @@ import type {CoinPickup} from './coin-pickup.ts';
 import type {TraversalFrame} from './party/traversal.ts';
 import {visibleCarry,type CarrySight} from './carry-sight.ts';
 import {IncidentLog,type IncidentRef} from './incidents.ts';
+import {IncidentBoard} from './incident-board.ts';
+import {alreadyChecked,merge,recall} from './testimony.ts';
+import {hearSound,type SoundKind} from './hearing.ts';
 import type {CoverSpot} from './cover-spots.ts';
 export type Role='guard'|'guest'|'waiter';
 // Guard AI stage 1: 'cover' kneels behind low cover, 'peek' has risen over it to shoot. Standing behind a wall end is 'stand'.
@@ -64,7 +67,10 @@ export type AiEvent={type:'curious'|'investigate'|'alert'|'search'|'calm'|'repor
 // F04 / HITMAN: why a guard turned on the agent. trespass and suspicious get a warning first; the rest are an arrest.
 export type Cause=''|'trespass'|'suspicious'|'identity'|'crime'|'hostile';
 // F06: what one person knows about one event. A sound gives an estimated origin; only sight gives lastSeenPosition.
-export type Knowledge={eventType:'gunshot'|'impact'|'noise'|'wounded'|'sighting'|'body'|'report';estimatedOrigin?:Position;lastSeenPosition?:Position;confirmedActor?:boolean;identifiedDisguise?:string;confidence:number;observedAt:number;sourceNpcId?:string;incidentId?:number};
+export type Knowledge={eventType:'gunshot'|'impact'|'noise'|'wounded'|'sighting'|'body'|'report';estimatedOrigin?:Position;lastSeenPosition?:Position;confirmedActor?:boolean;identifiedDisguise?:string;confidence:number;observedAt:number;sourceNpcId?:string;incidentId?:number;
+ // 2026-12-01 (testimony.ts): how it was learned, the kind of sound and how far off its estimate may be, and when the
+ // spot was looked at for this incident.
+ sense?:'sight'|'sound'|'radio'|'told';soundKind?:string;error?:number;checkedAt?:number};
 // What the director tells each person about the agent this step, besides the suspicion rate.
 export type Situation={base:number;trespass:boolean;hostile:boolean;crime:boolean;time:number};
 const clamp=(v:number,a:number,b:number)=>Math.max(a,Math.min(b,v)),wrap=(a:number)=>Math.atan2(Math.sin(a),Math.cos(a)),flat=(a:Position,b:Position)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -146,10 +152,17 @@ export class Npc{
    last.observedAt=k.observedAt;
    return;
   }
+  // D08 (2026-12-01): a guard who is told, or sees, who the intruder is and in what outfit keeps recognising them.
+  if(this.guard&&k.confirmedActor&&k.identifiedDisguise)this.knownDisguises.add(k.identifiedDisguise);
+  // 06-08 / D14 (2026-12-01): one memory per incident and kind of event; seeing beats hearing beats being told.
+  const same=k.incidentId===undefined?-1:this.knowledge.findIndex(e=>e.incidentId===k.incidentId&&e.eventType===k.eventType);
+  if(same>=0){const [old]=this.knowledge.splice(same,1);this.knowledge.push(merge(old,k));return;}
   this.knowledge.push(k);if(this.knowledge.length>8)this.knowledge.shift();
  }
+ /** B13 (2026-12-01): the look round at a reported spot is over; what they knew of incidents there is marked as checked. */
+ checked(at:Position){for(const k of this.knowledge)if(k.incidentId!==undefined&&k.estimatedOrigin&&flat(k.estimatedOrigin,at)<1.5&&Math.abs(k.estimatedOrigin.y-at.y)<1)k.checkedAt=this.now;}
  /** From a warning to detaining: they now know the agent in this outfit. */
- detain(p:PlayerView){if(!this.arrest)this.detainT=0;this.arrest=true;this.knownDisguises.add(p.disguise);this.learn({eventType:'sighting',lastSeenPosition:{x:p.x,y:p.y,z:p.z},confirmedActor:true,identifiedDisguise:p.disguise,confidence:1,observedAt:this.now});}
+ detain(p:PlayerView){if(!this.arrest)this.detainT=0;this.arrest=true;this.knownDisguises.add(p.disguise);this.learn({eventType:'sighting',lastSeenPosition:{x:p.x,y:p.y,z:p.z},confirmedActor:true,identifiedDisguise:p.disguise,confidence:1,observedAt:this.now,sense:'sight'});}
  // Away from their usual post a face-knower is just passing through and does not look closely.
  atPost(zones:Zone[],margin:number){if(!this.post.length)return true;return this.post.some(id=>{const z=zones.find(z=>z.id===id);return !!z&&floorOf(this.pos.y)===z.floor&&inside(z,this.pos.x,this.pos.z,-margin);});}
  // Witnesses, the alerted and anyone checking a face keep full-rate perception wherever they are.
@@ -187,7 +200,7 @@ export class Npc{
   const go=(s:State,goal:Position|null,timer:number)=>{this.state=s;this.goal=goal&&{...goal};this.arrived=false;this.timer=timer;};
   const calm=()=>{this.state='patrol';this.cause='';this.arrest=false;this.warnT=this.complyT=0;out.push('calm');};
   if(this.state==='combat'||this.state==='flee'||!this.guard&&this.witnessCooldown>0)return out;
-  if(this.evidenceGoal&&base<=0&&this.state==='investigate'){this.goal={...this.evidenceGoal};if(this.arrived&&(this.timer-=dt)<=0){this.evidenceGoal=null;this.state='patrol';this.suspicion=0;out.push('calm');}return out;}
+  if(this.evidenceGoal&&base<=0&&this.state==='investigate'){this.goal={...this.evidenceGoal};if(this.arrived&&(this.timer-=dt)<=0){this.checked(this.evidenceGoal);this.evidenceGoal=null;this.state='patrol';this.suspicion=0;out.push('calm');}return out;}
   if(this.state==='alert'||this.state==='search'){
    // A warning: doing nothing wrong in view for a moment (having left) ends it; staying on after it is an arrest.
    if(warning&&this.visibility>0){if(base<=0){if((this.complyT+=dt)>=a.complySeconds){this.suspicion=t.curious-1;calm();}return out;}
@@ -248,6 +261,8 @@ export class Npc{
  // walks all the way to the spot and looks round before giving up (the call used to fade in about 5 s, so anything
  // farther than ~7 m was never reached); a second call about the same spot does not restart the errand.
  radio(point:Position,rules:Rules,k?:Knowledge){if(k)this.learn(k);if(!this.guard||this.state==='alert'||this.state==='search'||this.state==='combat')return;
+  // B13 / E05 (2026-12-01): a later report of an incident this guard already looked at, at the same spot, is only remembered.
+  if(k&&alreadyChecked(this,k.incidentId,point,this.now))return;
   if(this.state==='investigate'&&this.evidenceGoal&&flat(this.evidenceGoal,point)<1.5&&Math.abs(this.evidenceGoal.y-point.y)<1)return;
   this.suspicion=Math.max(this.suspicion,75);this.state='investigate';this.goal={...point};this.evidenceGoal={...point};this.arrived=false;
   // Looking round a reported spot takes longer than a glance (P1-C): rules.timers.evidenceLook, default 6 s.
@@ -302,6 +317,8 @@ export class Npc{
 
 export class Director{
  readonly incidents=new IncidentLog();
+ // 2026-12-01: roles, the job each person holds and the history per incident, from the same events (incident-board.ts).
+ readonly board=new IncidentBoard(this.incidents,()=>this.time);
  doors?:DoorSystem;
  soundClear?:(at:Position,listener:Position)=>boolean;
  readonly npcs:Npc[];frame=0;time=0;caught=false;alerts=0;reports=0;
@@ -364,7 +381,7 @@ export class Director{
  /** A guard's radio call about the agent: blown outfit, zone alert 2, colleagues within radio range come to the spot. */
  private radioIn(n:Npc,p:PlayerView,at:Position){this.alerts++;this.onSpotted?.(n);this.compromised.add(p.disguise);this.raiseZone(at,2);
   const incident=this.incidents.identify(at,'report',n.id);
-  const k:Knowledge={eventType:'report',estimatedOrigin:{...at},identifiedDisguise:p.disguise,confirmedActor:true,confidence:.8,observedAt:this.time,sourceNpcId:n.id,incidentId:incident.id};
+  const k:Knowledge={eventType:'report',estimatedOrigin:{...at},identifiedDisguise:p.disguise,confirmedActor:true,confidence:.8,observedAt:this.time,sourceNpcId:n.id,incidentId:incident.id,sense:'radio'};
   for(const g of this.npcs)if(g.active&&!g.busy&&g!==n&&flat(g.pos,n.pos)<=this.rules.radio){
    g.radio(at,this.rules,k);this.incidents.write(incident,'reported',at,g.id,'radio',n.id);
    if(g.guard)g.knownDisguises.add(p.disguise);
@@ -383,23 +400,29 @@ export class Director{
   const fighting=n.state==='combat';if(!fighting){n.state=n.guard?'alert':'report';n.timer=this.rules.timers.report;}
   if(n.guard){if(fighting)n.knownDisguises.add(p.disguise);else n.detain(p);this.alerts++;this.compromised.add(p.disguise);this.raiseZone(p,2);}else{n.knownDisguises.add(p.disguise);this.reports++;n.witness={what:'act',at:{x:p.x,y:p.y,z:p.z},key:'act:'+n.id,disguise:p.disguise};}this.onSpotted?.(n);
   // A guard's radio reaches colleagues at once; a bystander's word only arrives when they reach a guard (M5.6).
-  if(n.guard){const k:Knowledge={eventType:'report',estimatedOrigin:{x:p.x,y:p.y,z:p.z},identifiedDisguise:p.disguise,confirmedActor:true,confidence:.8,observedAt:this.time,sourceNpcId:n.id};
-   for(const g of this.npcs)if(g.active&&!g.busy&&g.guard&&g!==n&&g.state!=='combat'&&flat(g.pos,n.pos)<this.rules.radio){g.radio(p,this.rules,k);g.evidenceGoal=null;g.knownDisguises.add(p.disguise);g.lastSeen={x:p.x,y:p.y,z:p.z};g.suspicion=100;g.state='search';g.goal={...g.lastSeen};g.arrived=false;g.timer=this.rules.timers.search;}}}
+  // D13 (2026-12-01): the call is an incident like any other report: who saw, who was told, by radio.
+  if(n.guard){const at={x:p.x,y:p.y,z:p.z},incident=this.incidents.identify(at,'report',n.id);this.incidents.write(incident,'noticed',at,n.id,'sight');
+   const k:Knowledge={eventType:'report',estimatedOrigin:{...at},identifiedDisguise:p.disguise,confirmedActor:true,confidence:.8,observedAt:this.time,sourceNpcId:n.id,incidentId:incident.id,sense:'radio'};
+   for(const g of this.npcs)if(g.active&&!g.busy&&g.guard&&g!==n&&g.state!=='combat'&&flat(g.pos,n.pos)<this.rules.radio){g.radio(p,this.rules,k);this.incidents.write(incident,'reported',at,g.id,'radio',n.id);g.evidenceGoal=null;g.knownDisguises.add(p.disguise);g.lastSeen={x:p.x,y:p.y,z:p.z};g.suspicion=100;g.state='search';g.goal={...g.lastSeen};g.arrived=false;g.timer=this.rules.timers.search;}}}
  /** Debug view (spec 12): what each person knows and is doing, read-only. */
  debug(){return this.npcs.map(n=>({npcId:n.id,role:n.role,faction:n.faction,securityRole:n.securityRole,combatProfile:n.combatProfile??n.kind,disguiseId:n.disguiseId??'',aiState:n.state,cause:n.cause,arrest:n.arrest,suspicion:Math.round(n.suspicion),
   lastHeardOrigin:[...n.knowledge].reverse().find(k=>k.eventType==='gunshot'||k.eventType==='noise')?.estimatedOrigin??null,lastSeenPosition:n.lastSeen,confirmedActor:n.knowledge.some(k=>k.confirmedActor),
-  enforcerDisguises:[...n.knowsFaces],knownDisguises:[...n.knownDisguises],knowledge:n.knowledge.map(k=>({...k})),currentWeapon:n.weapon}));}
+  enforcerDisguises:[...n.knowsFaces],knownDisguises:[...n.knownDisguises],knowledge:n.knowledge.map(k=>({...k})),currentWeapon:n.weapon,
+  // 2026-12-01 (15-15, D14): the incident job held, and the memory per incident with how fresh it is.
+  incident:this.board.jobOf(n.id)?.id??null,memory:recall(n,this.time)}));}
  // The nearest NPC that can hear the coin walks over; only one answers.
  // 2026-11-04 (checkpoint spec): the one who would answer but saw the coin thrown turns on the thrower instead. A guard
  // holding a post goes to look only when the post stays covered: a partner is still at it (two-man checkpoint; the
  // last one stays), or, alone, the agent is not near it (rules.noise.postLeave m). Otherwise they only turn.
  // radius: how far it is heard (a coin by default; a loud machine further, devices.ts).
- noise(point:Position,p?:PlayerView,radius=this.rules.noise.coin,eligible?:(n:Npc)=>boolean,incident?:IncidentRef){let turned:Npc|undefined;
+ // kind (2026-12-01, 06-13): what was heard, for the listener's estimate of where (hearing.ts).
+ noise(point:Position,p?:PlayerView,radius=this.rules.noise.coin,eligible?:(n:Npc)=>boolean,incident?:IncidentRef,kind:SoundKind='coin'){let turned:Npc|undefined;
   for(const n of this.npcs.filter(n=>n.active&&!n.busy&&Math.abs(n.pos.y-point.y)<1.5&&flat(n.pos,point)<=radius&&(!eligible||eligible(n))&&this.soundClear?.(point,n.pos)!==false).sort((a,b)=>flat(a.pos,point)-flat(b.pos,point))){
    if(p&&n.visibility>0&&['patrol','curious','distracted'].includes(n.state)){this.sawThrow(n,p,incident??this.incidents.identify(point,'noise'));return n;}
    const go=this.mayLeavePost(n,p);if(!n.hear(point,this.rules,false,go))continue;
    incident??=this.incidents.identify(point,'noise');
-   n.learn({eventType:'noise',estimatedOrigin:{...point},confidence:.5,observedAt:this.time,incidentId:incident.id});
+   const heard=hearSound(this.boxes,point,n.pos,kind,.5,n.id+':'+incident.id);
+   n.learn({eventType:'noise',estimatedOrigin:heard.estimatedOrigin,confidence:heard.confidence,observedAt:this.time,incidentId:incident.id,sense:'sound',soundKind:kind,error:heard.error});
    this.incidents.write(incident,'noticed',point,n.id,'sound');
    // A post guard who stays only turns toward it; someone else may still walk over.
    if(n.holdsPost&&!go){turned??=n;continue;}
@@ -407,7 +430,7 @@ export class Director{
   return turned;}
  lastThrowSeen=false;
  private sawThrow(n:Npc,p:PlayerView,incident:IncidentRef){const t=this.rules.thresholds;n.suspicion=Math.max(n.suspicion,t.curious);n.lastSeen={x:p.x,y:p.y,z:p.z};
-  n.learn({eventType:'sighting',lastSeenPosition:{...n.lastSeen},confidence:1,observedAt:this.time,incidentId:incident.id});
+  n.learn({eventType:'sighting',lastSeenPosition:{...n.lastSeen},confidence:1,observedAt:this.time,incidentId:incident.id,sense:'sight'});
   this.incidents.write(incident,'noticed',n.lastSeen,n.id,'sight');
   n.state='curious';n.timer=this.rules.timers.curiousHold;n.heading=Math.atan2(p.x-n.pos.x,p.z-n.pos.z);this.lastThrowSeen=true;return true;}
  mayLeavePost(n:Npc,p?:PlayerView){if(!n.holdsPost||!n.postAt)return true;const at=n.postAt;

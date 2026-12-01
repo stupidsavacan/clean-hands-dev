@@ -131,9 +131,9 @@ export class DeviceSystem{
    if(this.clock-(this.calledAt.get(d.id)??-Infinity)<CALL_EVERY)continue;
    this.calledAt.set(d.id,this.clock);
    const replacement=this.director.noise(at,undefined,DEVICE_KINDS[d.kind].radius,
-    candidate=>!candidate.scriptedGoal&&(candidate.state==='patrol'||candidate.state==='curious')&&
+    candidate=>!candidate.scriptedGoal&&(candidate.state==='patrol'||candidate.state==='curious')&&this.director.board.free(candidate.id,incident.id)&&
      (d.responders===undefined||d.responders.includes(candidate.id))&&(d.kind!=='sink'||this.cleaners.includes(candidate.id))&&
-     this.canReach(candidate,at),incident);
+     this.canReach(candidate,at),incident,'device');
    if(replacement?.goal){
     this.assignments.set(d.id,{npc:replacement,goal:replacement.goal,standing:0});
     incidents.write(incident,'assigned',at,replacement.id);

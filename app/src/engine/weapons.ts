@@ -71,6 +71,16 @@ export class ClubWeapons {
   this.recovering.delete(n);
  }
 
+ /** E13 (2026-12-01): a guard who cannot reach the gun asks the nearest free colleague in radio range to fetch it. */
+ private askColleague(n:Npc,drop:Dropped,time:number){
+  const d=this.combat.director,ref=d.incidents.identify(drop,'weapon',drop.gun.id);
+  const other=d.npcs.filter(g=>g!==n&&g.guard&&g.active&&!g.busy&&!g.scriptedGoal&&['patrol','curious'].includes(g.state)&&
+   d.board.free(g.id,ref.id)&&(this.retry.get(drop)?.get(g)??0)<=time&&distance(g.pos,n.pos)<=d.rules.radio&&
+   !this.m4.checkpoints.some(c=>c.guardId===g.id&&distance(c,drop.pos)>=this.m4.rules.guardRadius))
+   .sort((a,b)=>distance(a.pos,drop.pos)-distance(b.pos,drop.pos))[0];
+  if(other)d.board.request(d.incidents,ref,n.id,drop.pos,other.id,'radio');
+ }
+
  private seesFloor(n:Npc,drop:Dropped){
   const d=this.combat.director,{pos}=drop,range=distance(n.pos,pos);
   if(Math.abs(n.pos.y-pos.y)>.35)return false;
@@ -109,7 +119,12 @@ export class ClubWeapons {
   for(const [n,job] of this.recovering){
    const {drop,goal,lift}=job;
    const index=this.combat.dropped.indexOf(drop);
-   if(index<0||!n.active||n.busy||n.state!=='distracted'||n.goal!==goal){this.release(n);if(index<0)d.incidents.end(drop,'cancelled',drop.pos);continue;}
+   if(index<0||!n.active||n.busy||n.state!=='distracted'||n.goal!==goal){
+    // E10/05-12 (2026-12-01): called away for a moment (a coin, a look round), the guard comes back to the gun.
+    const interrupted=index>=0&&n.active&&!n.busy&&['curious','distracted','investigate'].includes(n.state);
+    this.release(n);if(index<0)d.incidents.end(drop,'cancelled',drop.pos);
+    else if(interrupted)d.board.pause(d.incidents.identify(drop,'weapon',drop.gun.id),n.id);
+    continue;}
    if(lift){
     if(!drop.beingLiftedBy&&!this.canGrab(n.pos,drop.pos)){this.defer(n,drop,time);continue;}
     n.timer=Math.max(n.timer,.4);
@@ -129,7 +144,7 @@ export class ClubWeapons {
     n.scanBase=n.heading;n.scanT=0;
     job.lift={at:{...drop.pos,y:drop.pos.y+.03},progress:0,started:time};
     n.coinPickup=job.lift;
-   }else if(n.arrived)this.defer(n,drop,time);
+   }else if(n.arrived){this.defer(n,drop,time);this.askColleague(n,drop,time);}
   }
   if(!scan)return;
   for(const drop of this.combat.dropped){
@@ -137,17 +152,24 @@ export class ClubWeapons {
    if([...this.recovering.values()].some(job=>job.drop===drop))continue;
    // The checkpoint attendant can recover nearby evidence while still covering the entrance.
    const deferred=this.retry.get(drop);
+   // 2026-12-01: one job at a time across every kind (E07/06-21); a gun let go for a moment waits for the same guard
+   // (E10); a guard who was asked by a colleague goes without having seen it (E13).
+   const ref=d.incidents.peek(drop),board=d.board;
+   const waiting=ref&&board.waitingFor(ref.id,id=>d.npcs.some(n=>n.id===id&&n.active&&!n.busy&&!['alert','search','combat'].includes(n.state)));
+   const asked=ref?board.asked(ref.id):[];
+   const told=(n:Npc)=>n.id===waiting||asked.includes(n.id);
+   const rank=(n:Npc)=>n.id===waiting?0:asked.includes(n.id)?1:2;
    const candidates=d.npcs.filter(n=>n.guard&&n.active&&!n.busy&&!n.scriptedGoal&&['patrol','curious'].includes(n.state)&&
-    (deferred?.get(n)??0)<=time&&this.seesFloor(n,drop)&&
+    (deferred?.get(n)??0)<=time&&board.free(n.id,ref?.id)&&(!waiting||n.id===waiting)&&(told(n)||this.seesFloor(n,drop))&&
     !this.m4.checkpoints.some(c=>c.guardId===n.id&&distance(c,drop.pos)>=this.m4.rules.guardRadius))
-    .sort((a,b)=>distance(a.pos,drop.pos)-distance(b.pos,drop.pos));
+    .sort((a,b)=>rank(a)-rank(b)||distance(a.pos,drop.pos)-distance(b.pos,drop.pos));
    for(const guard of candidates){
     const at=this.approach(guard,drop);
     if(!at||!guard.hear(at,d.rules,true))continue;
     const incident=d.incidents.identify(drop,'weapon',drop.gun.id);
-    d.incidents.write(incident,'noticed',drop.pos,guard.id,'sight');
+    if(!told(guard))d.incidents.write(incident,'noticed',drop.pos,guard.id,'sight');
     this.recovering.set(guard,{drop,goal:guard.goal});
-    d.incidents.write(incident,'assigned',at,guard.id);
+    d.incidents.write(incident,'assigned',at,guard.id,'none',told(guard)?board.requester(incident.id):undefined);
     break;
    }
   }

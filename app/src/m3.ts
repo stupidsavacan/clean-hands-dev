@@ -170,28 +170,35 @@ export class M3System{
  discover(){for(const body of this.director.npcs){if(body.life==='active'||body.bodyMode!=='ground'||body.fall<1)continue;
    for(const n of this.director.npcs){if(!n.active||n.busy||n===body||!n.guard&&n.witnessCooldown>0||!this.sees(n,body))continue;if(n.guard)this.rescue.request(body);const key=body.id+':'+body.life;let known=this.discovered.get(key);if(!known){known=new Set();this.discovered.set(key,known);}if(known.has(n.id))continue;known.add(n.id);
     const incident=this.director.incidents.identify(body,'body',key);
-    n.learn({eventType:'body',estimatedOrigin:{...body.pos},confirmedActor:false,confidence:1,observedAt:this.elapsed,incidentId:incident.id});
+    n.learn({eventType:'body',estimatedOrigin:{...body.pos},confirmedActor:false,confidence:1,observedAt:this.elapsed,incidentId:incident.id,sense:'sight'});
     this.director.incidents.write(incident,'noticed',body.pos,n.id,'sight');
+    // E13 (2026-12-01): a guard who finds someone out cold asks for the rescue (the board credits whoever takes it to them).
+    if(n.guard)this.rescue.request(body,n);
     const first=body.life==='dead'?!this.deadFound.has(body.id):!this.unconsciousFound.has(body.id);// A guard radios a murder in at once; a bystander has to get to a guard first (M5.6 witness), which can be stopped.
     if(body.life==='dead'){this.deadFound.add(body.id);if(body.deathKind==='murder'&&n.guard)this.hotel.discover(body.id);}else this.unconsciousFound.add(body.id);if(first)this.onFound?.(body,n);
     if(body.life==='dead'&&body.deathKind==='combat')continue;
     if(body.life==='dead'&&body.deathKind==='accident'){if(first){this.notices.push('事故だ！ 警備が現場を立入禁止にする。');this.onAccidentFound?.(body,n);}continue;}
     if(first)this.notices.push(body.life==='dead'?`死体が発見された。${this.venue}警戒度が上がった。`:'気絶した人が発見された。');
     // Evidence alone identifies a location, never the perpetrator.
-    if(n.state!=='alert'&&n.state!=='search'){if(n.guard){if(!this.rescue.assigned(n))n.radio(body.pos,this.director.rules);}else{n.state='report';n.timer=this.director.rules.timers.report;this.director.reports++;if(body.life==='unconscious'&&!n.witness||body.life==='dead'&&body.deathKind==='murder')n.witness={what:body.life==='unconscious'?'unconscious':'body',at:{...body.pos},key:body.id,incident};}
+    if(n.state!=='alert'&&n.state!=='search'){if(n.guard){if(!this.rescue.assigned(n))n.radio(body.pos,this.director.rules);}else{n.state='report';n.timer=this.director.rules.timers.report;
+     // E05 (2026-12-01): security already knows (a guard saw it, was told or is on it): the bystander stares but does not run to report.
+     const handled=this.director.board.known(incident.id,id=>this.director.npcs.some(g=>g.guard&&g.id===id));
+     if(!handled)this.director.reports++;
+     if(!handled&&(body.life==='unconscious'&&!n.witness||body.life==='dead'&&body.deathKind==='murder'))n.witness={what:body.life==='unconscious'?'unconscious':'body',at:{...body.pos},key:body.id,incident};}
      this.onReaction?.(n,n.guard?'investigate':n.witness?'report':'alert',body.life==='dead'?'body':'unconscious_body',body.pos);}
     // radio() leaves a guard alone who is fighting or already on the way to this body (2026-11-04, AI report P0-A/P1-A).
     // HD09 (2026-11-07, the user's choice): backup comes from any floor of the building — the two nearest free guards
     // (a floor apart counts as BACKUP_FLOOR_M metres), instead of everyone within a flat radio radius.
-    if(n.guard)for(const g of this.backup(n,body.pos)){
+    if(n.guard)for(const g of this.backup(n,body.pos,BODY_BACKUP,incident.id)){
      g.radio(body.pos,this.director.rules,{eventType:'report',estimatedOrigin:{...body.pos},confirmedActor:false,confidence:.8,
-      observedAt:this.elapsed,sourceNpcId:n.id,incidentId:incident.id});
+      observedAt:this.elapsed,sourceNpcId:n.id,incidentId:incident.id,sense:'radio'});
      this.director.incidents.write(incident,'reported',body.pos,g.id,'radio',n.id);
     }
    }}}
  /** The guards who answer a body radio call: the nearest free ones, any floor (HD09). */
- backup(caller:Npc,at:Position,count=BODY_BACKUP){const floorGap=(g:Npc)=>Math.abs(Math.round((g.pos.y-at.y)/3));
-  return this.director.npcs.filter(g=>g.active&&!g.busy&&g.guard&&g!==caller&&!this.rescue.assigned(g)&&g.state!=='alert'&&g.state!=='search'&&g.state!=='combat')
+ // 2026-12-01 (E07/06-21): a guard already on another job (a gun to pick up, a device) keeps it; the next one is called.
+ backup(caller:Npc,at:Position,count=BODY_BACKUP,incidentId?:number){const floorGap=(g:Npc)=>Math.abs(Math.round((g.pos.y-at.y)/3));
+  return this.director.npcs.filter(g=>g.active&&!g.busy&&g.guard&&g!==caller&&!this.rescue.assigned(g)&&this.director.board.free(g.id,incidentId)&&g.state!=='alert'&&g.state!=='search'&&g.state!=='combat')
    .map(g=>({g,d:flat(g.pos,at)+floorGap(g)*BACKUP_FLOOR_M})).sort((a,b)=>a.d-b.d).slice(0,count).map(x=>x.g);}
  bodyFits(p:Position,heading:number){for(const t of [-.6,-.3,0,.3,.6]){const x=p.x+Math.sin(heading)*t,z=p.z+Math.cos(heading)*t,y=this.director.world.surface(x,z,p.y);if(y===null||Math.abs(y-p.y)>.3||this.director.world.blocked(x,y,z,.5))return false;}return true;}
  constrainMove(from:Position,to:Position,heading:number):Position{if(!this.dragged)return to;const n=this.dragged,w=this.director.world;

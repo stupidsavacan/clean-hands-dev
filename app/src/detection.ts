@@ -101,7 +101,10 @@ export class DetectionSystem{
   const m=this.director.npcs.find(n=>n.id===this.data.monitor.id);if(!m||!m.active||m.busy||!['patrol','curious'].includes(m.state)||!m.atPost(this.director.mission.zones,0))return;
   if(time-(this.lastReport.get(c.id)??-Infinity)<this.data.monitor.reportEvery)return;this.lastReport.set(c.id,time);
   this.director.compromised.add(p.disguise);this.director.onSpotted?.(m);this.events.emit({type:'witness.reported',time,id:m.id,reason:'camera:'+c.id});
-  for(const n of this.director.npcs)if(n.active&&!n.busy&&n.guard&&n!==m&&flat(n.pos,p)<=this.data.monitor.radio)n.radio({x:p.x,y:p.y,z:p.z},this.director.rules);}
+  // D13 (2026-12-01): what the monitor saw goes out as an incident with the outfit, by radio (one incident per camera).
+  const at={x:p.x,y:p.y,z:p.z},incidents=this.director.incidents,incident=incidents.identify(c,'report','camera:'+c.id);incidents.write(incident,'noticed',at,m.id,'sight');
+  const k={eventType:'report' as const,identifiedDisguise:p.disguise,confirmedActor:true,confidence:.7,observedAt:time,sourceNpcId:m.id,incidentId:incident.id,sense:'radio' as const};
+  for(const n of this.director.npcs)if(n.active&&!n.busy&&n.guard&&n!==m&&flat(n.pos,p)<=this.data.monitor.radio){n.radio({...at},this.director.rules,{...k,estimatedOrigin:{...at}});incidents.write(incident,'reported',at,n.id,'radio',m.id);}}
  /** Is a working camera watching the agent right now (for the HUD and the debug view)? */
  watching(p:PlayerView){return this.cameras.filter(c=>this.sees(c,p)).map(c=>c.id);}
 
@@ -124,7 +127,7 @@ export class DetectionSystem{
   if(g){
    const incidents=this.director.incidents,incident=w.incident??incidents.identify(w,'report',w.key);
    incidents.write(incident,'reported',w.at,g.id,'none',n.id);
-   g.radio(w.at,this.director.rules,{eventType:'report',estimatedOrigin:{...w.at},identifiedDisguise:w.disguise,confirmedActor:!!w.disguise,confidence:.6,observedAt:time,sourceNpcId:n.id,incidentId:incident.id});if(w.disguise)g.knownDisguises.add(w.disguise);if(w.what!=='unconscious')g.evidenceGoal=w.what==='body'?{...w.at}:null;}}
+   g.radio(w.at,this.director.rules,{eventType:'report',estimatedOrigin:{...w.at},identifiedDisguise:w.disguise,confirmedActor:!!w.disguise,confidence:.6,observedAt:time,sourceNpcId:n.id,incidentId:incident.id,sense:'told'});if(w.disguise)g.knownDisguises.add(w.disguise);if(w.what!=='unconscious')g.evidenceGoal=w.what==='body'?{...w.at}:null;}}
  snapshot(p?:PlayerView){return {held:this.held,back:[...this.back],pocket:[...this.pocket],caseGun:this.caseGun?.id??null,blend:this.blend?.id??null,recorded:this.recorded,recordReason:this.recordReason,destroyed:[...this.destroyed],action:this.action&&{...this.action},
   witnesses:this.director.npcs.filter(n=>n.active&&n.witness).map(n=>({id:n.id,what:n.witness!.what})),floor:this.floor.map(f=>({item:f.item,pos:f.pos})),watching:p?this.watching(p):[]};}
 }

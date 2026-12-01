@@ -65,13 +65,16 @@ export class ChoreSystem{
   for(const n of d.npcs)if(n.life==='dead'&&!this.bled.has(n.id)){this.bled.add(n.id);if(BLOODY.has(n.deathMethod)&&n.bodyMode==='ground')this.add('blood',n.pos,n.id);}
   // Someone notices a pool: a guard comes to look, a bystander turns to it. Then it is a job for the cleaner.
   for(const m of this.messes){if(m.seen)continue;for(const n of d.npcs){if(!n.active||n.busy||this.cleaners.includes(n.id)||!this.sees(n,m.pos))continue;m.seen=true;d.incidents.write(this.incident(m),'noticed',m.pos,n.id,'sight');
+   // E13 / 06-23 (2026-12-01): whoever noticed it asks the cleaners to come (a guard by radio, anyone else by word).
+   d.board.request(d.incidents,this.incident(m),n.id,m.pos,undefined,n.guard?'radio':'none');
    if(n.guard)n.radio({...m.pos},d.rules);else n.hear({...m.pos},d.rules);this.notices.push(`${n.label}が血だまりに気づいた。`);break;}}
   this.assign();
   for(const job of this.jobs.values())this.stepJob(job,dt);
  }
  private assign(){
+  // 2026-12-01 (E07/06-21): a cleaner already on another kind of job keeps it.
   const available=this.director.npcs.filter(n=>this.cleaners.includes(n.id)&&n.active&&!n.busy&&
-   !n.scriptedGoal&&n.state==='patrol');
+   !n.scriptedGoal&&n.state==='patrol'&&this.director.board.free(n.id));
   if(!available.length)return;
   const waiting=[...this.pendingReturns.keys(),...this.messes];
   for(const m of waiting){
@@ -92,7 +95,7 @@ export class ChoreSystem{
    if(!this.go(job)){this.defer(job);continue;}
    this.jobs.set(m,job);
    available.splice(available.indexOf(c),1);
-   this.director.incidents.write(this.incident(m),'assigned',target,c.id);
+   this.director.incidents.write(this.incident(m),'assigned',target,c.id,'none',this.director.board.requester(this.incident(m).id));
    this.notices.push(c.label+(returning?'が掃除機を戻しに向かう。':'が掃除に向かう。'));
    if(!available.length)break;
   }
