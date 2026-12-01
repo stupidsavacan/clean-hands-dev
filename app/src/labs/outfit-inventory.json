@@ -1880,5 +1880,17 @@
     "extras": "ファスナーと胸・背面の帯",
     "template": "suit",
     "recipe": "assets/characters/recipes/club_technician.json"
+  },
+  {
+    "id": "test_clerk",
+    "label": "事務員",
+    "group": "テスト用ステージ",
+    "top": "淡い青のブラウス",
+    "jacket": "なし",
+    "bottom": "スラックス",
+    "shoes": "茶の革靴",
+    "extras": "青い前立て",
+    "template": "suit",
+    "recipe": "assets/characters/recipes/test_clerk.json"
   }
 ]
