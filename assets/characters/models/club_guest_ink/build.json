@@ -1,0 +1,29 @@
+{
+  "id": "club_guest_ink",
+  "recipe": "recipes/club_guest_ink.json",
+  "output": "models/club_guest_ink/club_guest_ink.glb",
+  "sha256": "0417fac48019edf4504b87ac26af708722781431a0a0cf14aebf6e432b846903",
+  "blender": "4.2.16 LTS",
+  "meshes": {
+    "Body": {
+      "vertices": 99,
+      "triangles": 146
+    },
+    "Outfit": {
+      "vertices": 509,
+      "triangles": 635
+    },
+    "Hair": {
+      "vertices": 24,
+      "triangles": 22
+    },
+    "Accessories": {
+      "vertices": 9,
+      "triangles": 5
+    },
+    "Face": {
+      "vertices": 28,
+      "triangles": 14
+    }
+  }
+}

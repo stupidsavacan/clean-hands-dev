@@ -1760,5 +1760,17 @@
     "extras": "なし",
     "template": "suit",
     "recipe": "assets/characters/recipes/club_guest_coral.json"
+  },
+  {
+    "id": "club_guest_ink",
+    "label": "濃紺スーツ",
+    "group": "クラブ",
+    "top": "淡い青のシャツ",
+    "jacket": "濃紺の上着",
+    "bottom": "濃紺のスラックス",
+    "shoes": "革靴",
+    "extras": "赤いネクタイ",
+    "template": "suit",
+    "recipe": "assets/characters/recipes/club_guest_ink.json"
   }
 ]
