@@ -189,7 +189,11 @@
  "worldItems": [
   {"id": "test-wrench", "item": "wrench", "x": 4, "z": 4, "floor": 0},
   {"id": "test-crowbar", "item": "crowbar", "x": 5.5, "z": 10, "floor": 0},
-  {"id": "test-keycard", "item": "keycard", "x": 3.5, "z": 10, "floor": 0}
+  {"id": "test-keycard", "item": "keycard", "x": 3.5, "z": 10, "floor": 0},
+  {"id": "test-poison-vial", "item": "poison_lethal", "x": 18, "z": 7, "floor": 0},
+  {"id": "test-lockpick", "item": "lockpick", "x": 20, "z": 7, "floor": 0},
+  {"id": "test-cellar-key", "item": "cellar_key", "x": 22, "z": 7, "floor": 0},
+  {"id": "test-wire", "item": "wire", "x": 24, "z": 7, "floor": 0}
  ],
  "openings": [],
  "stairs": [

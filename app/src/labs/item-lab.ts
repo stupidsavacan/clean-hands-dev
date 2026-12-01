@@ -16,6 +16,8 @@ import {loadItemModels,itemModel} from '../item-models';
 import {ITEM_INFO} from '../item-data';
 import clubDetection from '../data/club-detection.json';
 import hotelDetection from '../data/detection.json';
+import partyDetection from '../data/party-detection.json';
+import testStage from '../data/test-stage-layout.json';
 
 const KIND_LABEL={tool:'道具',melee:'近接武器',throw:'投げる物'} as const;
 const POSES:[string,string,number,number][]=[['idle','立ち',0,0],['walk','歩き',WALK_SPEED,0],['run','走り',RUN_SPEED,0],['crouch','しゃがみ歩き',CROUCH_SPEED,1]];
@@ -59,8 +61,8 @@ function show(id:string){
 
 // --- checks
 type Check={name:string;ok:boolean|'warn';note:string};
-const legal={...hotelDetection.items,...clubDetection.items} as Record<string,{label?:string;allowedFor?:string[]}>;
-const placed=new Set([...hotelDetection.worldItems,...clubDetection.worldItems].map(w=>w.item));
+const legal={...hotelDetection.items,...partyDetection.items,...clubDetection.items} as Record<string,{label?:string;allowedFor?:string[]}>;
+const placed=new Set([...hotelDetection.worldItems,...partyDetection.worldItems,...clubDetection.worldItems,...testStage.worldItems].map(w=>w.item));
 function checkItem(id:string):Check[]{
  const info=ITEM_INFO.find(i=>i.id===id)!,out:Check[]=[],m=itemModel(id);
  out.push({name:'モデル読込',ok:!!m,note:m?'GLB を読めた':'読めない'});if(!m)return out;
