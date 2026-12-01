@@ -12,6 +12,7 @@ import {poseDeviceContact,type DevicePose} from './device-contact-pose.ts';
 import {applyTraversalPose} from './traversal-pose.ts';
 import {poseSeat} from './seat-pose.ts';
 import type {SeatFrame} from './engine/scheduled-seats.ts';
+import type {TerrainFall} from './engine/terrain-fall.ts';
 // Each NPC is a clone of its own character GLB (Astra's cast on the agent's 22-bone rig), so the procedural gait drives them unchanged.
 // Face morphs calm / curious / alert follow the AI state.
 const EXPRESSION:Record<string,number>={patrol:0,distracted:1,curious:1,investigate:1,search:1,verify:1,alert:2,report:2,combat:2,flee:2};
@@ -20,7 +21,7 @@ export class NpcView{
  readonly group=new NpcGroup();readonly body:T.Object3D;readonly rig:Rig;private readonly loco=new Locomotion();private pose?:Pose;
  private prev={x:0,y:0,z:0,h:0};private last={x:0,z:0};private turnRate=0;private gaitSpeed=0;private slope=0;private skipped=0;private owed=0;npc:Npc;
  // Set each frame from the camera frustum (last frame's view is close enough).
- offscreen=false;culled=false;
+ offscreen=false;culled=false;terrainFall?:TerrainFall;
  // The character GLB this actor was cloned from (hotel.json model), so a looted body can be undressed to match it.
  model='';
  // Runs after the gait is posed, every rendered frame of a visible NPC (gunfight upper body, held weapon).
@@ -38,7 +39,7 @@ export class NpcView{
  // Called before each fixed AI step so rendering can interpolate between steps.
  snapshot(){const n=this.npc;this.prev={x:n.pos.x,y:n.pos.y,z:n.pos.z,h:n.heading};}
  render(dt:number,blend:number,ground:(x:number,z:number,baseY:number)=>number,contact?:DevicePose,seat?:SeatFrame){const n=this.npc,p=this.prev,g=this.group;
-  g.visible=n.bodyMode!=='hidden'&&!n.scheduledAway&&!this.culled;if(!g.visible){if(n.active)g.position.set(n.pos.x,n.pos.y-.025,n.pos.z);return;}if(!n.active){this.gestures.reset(this.rig,this.body.parent!);const o=n.fallOrigin,t=n.fall;g.position.set(o?T.MathUtils.lerp(o.x,n.pos.x,t):n.pos.x,(o?T.MathUtils.lerp(o.y,n.pos.y,t):n.pos.y)+.03,o?T.MathUtils.lerp(o.z,n.pos.z,t):n.pos.z);g.rotation.y=n.heading;const pose=sampleMotion('fall','receiver',n.fall);const along=(t:number)=>ground(n.pos.x+Math.sin(n.heading)*t,n.pos.z+Math.cos(n.heading)*t,n.pos.y),incline=(along(.6)-along(-.6))/1.2;pose.root.pitch-=Math.atan(incline)*n.fall;pose.root.y-=.8*incline*n.fall;applyMotion(this.rig,this.body,pose);if(!n.fallOrigin||n.fall>=1)groundBody(this.body,ground(n.pos.x,n.pos.z,n.pos.y),T.MathUtils.smoothstep(n.fall,.65,1));return;}
+  g.visible=n.bodyMode!=='hidden'&&!n.scheduledAway&&!this.culled;if(!g.visible){if(n.active)g.position.set(n.pos.x,n.pos.y-.025,n.pos.z);return;}if(!n.active){this.gestures.reset(this.rig,this.body.parent!);const o=n.fallOrigin,t=n.fall;g.position.set(o?T.MathUtils.lerp(o.x,n.pos.x,t):n.pos.x,(o?T.MathUtils.lerp(o.y,n.pos.y,t):n.pos.y)+.03,o?T.MathUtils.lerp(o.z,n.pos.z,t):n.pos.z);g.rotation.y=n.heading;if(this.terrainFall){this.terrainFall.pose(this.rig,this.body,n.pos,n.heading,t,!o||t>=1,ground);return;}const pose=sampleMotion('fall','receiver',n.fall);const along=(t:number)=>ground(n.pos.x+Math.sin(n.heading)*t,n.pos.z+Math.cos(n.heading)*t,n.pos.y),incline=(along(.6)-along(-.6))/1.2;pose.root.pitch-=Math.atan(incline)*n.fall;pose.root.y-=.8*incline*n.fall;applyMotion(this.rig,this.body,pose);if(!n.fallOrigin||n.fall>=1)groundBody(this.body,ground(n.pos.x,n.pos.z,n.pos.y),T.MathUtils.smoothstep(n.fall,.65,1));return;}
   this.body.rotation.set(0,0,0);if(!seat)this.body.position.set(0,0,0);
   // The receiver rests face-up on the existing massage table, beside their navigation anchor.
   if(n.state==='patrol'&&n.scheduleAction==='massage'&&n.speed<.3){this.body.rotation.set(-Math.PI/2,Math.PI/2,0,'YXZ');this.body.position.set(1,.9,-1.2);}

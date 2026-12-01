@@ -1,6 +1,7 @@
 import {carriedPoints} from '../carry-sight';
 import {DoorSystem,type DoorDef} from '../doors';
 import {DoorMotion} from './door-motion';
+import {TerrainFall} from './terrain-fall';
 // The shared game engine (2026-11-04). Every map runs this file: club/main.ts, and any map made from now on, passes its
 // data and its few map-only pieces (engine/types.ts GameDef) to runGame. Fix or add a system here, or in the modules it
 // uses, and every map gets it. Do not copy this file for a new map. (The hotel src/main.ts and the party
@@ -702,7 +703,7 @@ function throwHeld(){const item=detection.held,m=meleeOf(item);if(!m?.throwable|
  trace.instant(clock.elapsed,playerView(),'throw',item);return true;}
 function landCoin(mesh:T.Mesh){const at=mesh.position;director.lastThrowSeen=false;const n=director.noise({x:at.x,y:at.y,z:at.z},playerView());coinPickups.watch(mesh,n);toast(n&&director.lastThrowSeen?`${n.label}に投げるところを見られた。`:n&&n.holdsPost&&!n.goal?`コインの音。${n.label}は持ち場から振り向いただけ。`:n?`コインの音。${n.label}が確かめに行く。`:'コインの音。誰にも聞こえなかった。');const ring=new T.Mesh(new T.RingGeometry(.2,.28,32),new T.MeshBasicMaterial({color:'#f2c14e',transparent:true,opacity:.9,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.set(at.x,at.y+.03,at.z);ring.userData.age=0;scene.add(ring);ripples.push(ring);}
 // Initialize before LOD or a paused frame can skip the first pose. Simulation time is unchanged.
-function primeNpc(v:NpcView){const time=v.npc.actionTime,off=v.offscreen,culled=v.culled;v.offscreen=false;v.culled=false;for(let i=0;i<8;i++)v.render(1/60,1,visualGround);v.npc.actionTime=time;v.offscreen=off;v.culled=culled;}
+function primeNpc(v:NpcView){v.terrainFall=new TerrainFall();const time=v.npc.actionTime,off=v.offscreen,culled=v.culled;v.offscreen=false;v.culled=false;for(let i=0;i<8;i++)v.render(1/60,1,visualGround);v.npc.actionTime=time;v.offscreen=off;v.culled=culled;}
 let renderPrev:{x:number;z:number}|null=null;
 // Visual ground under a foot: the collider is a smooth ramp, but the feet should land on the drawn treads.
 function visualGround(x:number,z:number,baseY:number){for(const st of map.stairs){if(!inside(st,x,z))continue;const k=Math.min(STAIR_STEPS-1,Math.floor(stairProgress(st,x,z)*STAIR_STEPS)),y=st.low+(k+1)*(st.high-st.low)/STAIR_STEPS;if(Math.abs(y-baseY)<1.2)return y;}

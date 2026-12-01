@@ -137,3 +137,27 @@ test('on the ladder the knees bend forward toward the rungs and the elbows stay 
   for(const contact of contacts)assert.ok(contact.error<.15,contact.kind+' missed the rung by '+contact.error+' m');
  });
 });
+
+
+test('12-17 / 02-09: ladder and drainpipe end contacts are reachable in both directions',async()=>{
+ const loader=new GLTFLoader().register(()=>({name:'pose-only-no-textures',loadTexture:()=>Promise.resolve(null)}));
+ const body=(await loader.parseAsync(Uint8Array.from(atob(PLAYER_BASE64),c=>c.charCodeAt(0)).buffer,'')).scene;
+ const avatar=new T.Group(),lean=new T.Group();avatar.add(lean);lean.add(body);
+ const rig=new Rig(body);
+ for(const link of ladders)for(const reverse of [false,true]){
+  const total=traversalSeconds(link);
+  for(const part of traversalParts(link,reverse)!.filter(p=>p.kind.includes('mount')||p.kind.includes('exit'))){
+   let contacts=0;
+   for(let i=1;i<24;i++){
+    const frame=sampleTraversal(link,reverse,(part.start+part.seconds*i/24)/total),p=frame.position;
+    avatar.position.set(p.x,p.y-.025,p.z);
+    applyTraversalPose(rig,avatar,lean,frame);
+    for(const c of traversalContacts(rig,frame)){
+     contacts++;
+     assert.ok(c.error<.15,link.id+' '+part.kind+' '+c.kind+' error '+c.error);
+    }
+   }
+   assert.ok(contacts>0,link.id+' '+part.kind+' has no contacts');
+  }
+ }
+});

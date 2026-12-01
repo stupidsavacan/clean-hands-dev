@@ -17,7 +17,7 @@ export function applyTraversalPose(rig:Rig,avatar:T.Object3D,lean:T.Object3D,fra
  avatar.rotation.y=frame.heading;
  if(frame.tuck!==undefined){
   const t=frame.tuck;
-  const p={...ladderBasePose,hip:ladderBasePose.hip-.31*t-.22*frame.hands,spine:ladderBasePose.spine+.96*t,chest:ladderBasePose.chest+.24*t,head:ladderBasePose.head-.38*t};
+  const p={...ladderBasePose,hip:ladderBasePose.hip-.31*t-.22*frame.hands,spine:ladderBasePose.spine+.48*t+.51*frame.hands,chest:ladderBasePose.chest+.15*t+.09*frame.hands,head:ladderBasePose.head-.38*t};
   rig.apply(p);lean.rotation.x=lean.rotation.z=0;
   avatar.updateMatrixWorld(true);
   for(const [side,sign] of [['l',1],['r',-1]] as const){
