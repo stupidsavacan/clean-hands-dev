@@ -46,6 +46,7 @@ export const CONTROLS:Control[]=[
  {id:'sword-back',code:'KeyK',label:'刀を背中に背負う・抜く',owner:'game',touch:{group:'tool',label:'背中の刀',sub:'SWORD · BACK',kind:'tap'}},
  {id:'case',code:'KeyI',label:'銃をブリーフケースに出し入れする',owner:'game',touch:{group:'tool',label:'ケース出し入れ',sub:'CASE',kind:'tap'}},
  {id:'drop-gun',code:'drop',label:'銃を捨てる（タッチだけ。キーは Q 長押し）',owner:'game',touch:{group:'tool',label:'銃を捨てる',sub:'HOLD · DROP',kind:'hold'}},
+ {id:'shoulder',code:'KeyY',label:'構え中に肩を切り替える',owner:'game',note:'共通エンジンの舞台'},
  // Weapon
  {id:'gun',code:'KeyQ',label:'銃を構える・しまう（長押しで捨てる）',owner:'game',touch:{group:'weapon',label:'銃',sub:'DRAW / HOLSTER',kind:'tap'}},
  {id:'reload',code:'KeyR',label:'装填（長押しでやり直し）',owner:'game',touch:{group:'weapon',label:'装填',sub:'RELOAD',kind:'tap',code:'reload'},note:'タッチの装填ボタンは reload'},
@@ -56,6 +57,12 @@ export const CONTROLS:Control[]=[
  {id:'pause',code:'Escape',label:'一時停止',owner:'game'},
  {id:'confirm',code:'Enter',label:'決める（画面）',owner:'game'},
 ];
+
+/** Gamepad API standard mapping. Axes are right/down positive. */
+export const GAMEPAD={
+ move:{x:0,y:1},look:{x:2,y:3},
+ crouch:1,use:2,view:12,run:10,aim:6,fire:7,shoulder:11,
+} as const;
 
 /** The touch buttons of one group, in table order: [code,label,sub,kind]. */
 export function touchControls(group:TouchSpec['group']):[string,string,string,'hold'|'tap'][]{

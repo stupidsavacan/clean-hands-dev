@@ -38,6 +38,7 @@
 | `K` | 刀を背中に背負う・抜く | engine/game.ts | 背中の刀（tool・タップ） |  |  |
 | `I` | 銃をブリーフケースに出し入れする | engine/game.ts | ケース出し入れ（tool・タップ） |  |  |
 | （タッチだけ） | 銃を捨てる（タッチだけ。キーは Q 長押し） | engine/game.ts | 銃を捨てる（tool・長押し） |  |  |
+| `Y` | 構え中に肩を切り替える | engine/game.ts | — |  | 共通エンジンの舞台 |
 | `Q` | 銃を構える・しまう（長押しで捨てる） | engine/game.ts | 銃（weapon・タップ） |  |  |
 | `R` | 装填（長押しでやり直し） | engine/game.ts | 装填（weapon・タップ） |  | タッチの装填ボタンは reload |
 | `Space` | 撃つ | engine/game.ts | — |  |  |
