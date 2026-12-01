@@ -196,8 +196,18 @@ def build_lockpick():
     return m, {'GRIP_R': (0, 0, 0), 'TIP': fz(.04, 0)}
 
 
+def build_cellar_key():
+    m = Mesh()
+    m.solid([ring(f, 0, r, 8) for f, r in [(-.023, .016), (-.004, .017), (.012, .009)]], YELLOW)
+    m.box((-.004, -.005, -.004), (.004, -.055, .004), YELLOW)
+    m.box((-.004, -.039, -.014), (.004, -.051, 0), YELLOW)
+    m.box((-.004, -.023, -.009), (.004, -.033, 0), YELLOW)
+    return m, {'GRIP_R': (0, 0, 0), 'TIP': fz(.055, 0)}
+
+
 # id: (kind, builder, label). kind: tool (carried, may be suspicious), melee (a weapon in hand), throw (thrown only).
 ITEMS = {
+    'cellar_key': ('tool', build_cellar_key, 'セラーの鍵'),
     'lockpick': ('tool', build_lockpick, '鍵開け具'),
     'poison_lethal': ('tool', build_poison_lethal, '致死毒'),
     'keycard': ('tool', build_keycard, 'カードキー'),
