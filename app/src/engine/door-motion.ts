@@ -43,7 +43,7 @@ export class DoorMotion{
  }
  canCommit(p:Position){
   return this.door.closed===this.closed&&this.door.locked===this.locked&&
-   Math.hypot(p.x-this.contact.x,p.z-this.contact.z)<.69&&Math.abs(p.y-this.start.y)<.24;
+   Math.hypot(p.x-this.contact.x,p.z-this.contact.z)<.55&&Math.abs(p.y-this.start.y)<.24;
  }
  pose(rig:Rig,actor:T.Object3D){
   const {x,y,z}=this.contact,side=this.hand==='l'?1:-1;
