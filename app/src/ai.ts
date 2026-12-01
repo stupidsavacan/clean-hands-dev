@@ -11,6 +11,7 @@ import {alreadyChecked,merge,recall} from './testimony.ts';
 import {hearSound,type SoundKind} from './hearing.ts';
 import type {CoverSpot} from './cover-spots.ts';
 import {incidentRules,type IncidentRules} from './incident-rules.ts';
+import {heldOver,holdTold,tellLate,type ToldLate} from './incident-priority.ts';
 export type Role='guard'|'guest'|'waiter';
 // Guard AI stage 1: 'cover' kneels behind low cover, 'peek' has risen over it to shoot. Standing behind a wall end is 'stand'.
 export type Posture='stand'|'cover'|'peek';
@@ -118,6 +119,8 @@ export class Npc{
  /** Seconds this guard has been detaining (M06 hands-up order). */ detainT=0;
  // F06: the last few things this person learned (not a log).
  readonly knowledge:Knowledge[]=[];
+ // HD22 (2026-12-01): radio relays about an incident not yet arrived (incident-priority.ts).
+ readonly toldLate:ToldLate[]=[];
  readonly faction:string;readonly securityRole:string;readonly combatProfile?:string;readonly loadout?:string;readonly disguiseId?:string;
  scheduled=false;scheduledAway=false;scheduleTarget:Position|null=null;scheduleHeading:number|null=null;scheduleAction='';scheduleSpeed=0;talking=false;actionTime=0;
  readonly id:string;readonly role:Role;readonly label:string;readonly route:number[][];readonly look?:number[];
@@ -263,7 +266,7 @@ export class Npc{
  // 2026-11-04 (AI report P0-A, AI lab): a guard in a fight keeps fighting (the call is only remembered); the guard
  // walks all the way to the spot and looks round before giving up (the call used to fade in about 5 s, so anything
  // farther than ~7 m was never reached); a second call about the same spot does not restart the errand.
- radio(point:Position,rules:Rules,k?:Knowledge){if(k)this.learn(k);if(!this.guard||this.state==='alert'||this.state==='search'||this.state==='combat')return;
+ radio(point:Position,rules:Rules,k?:Knowledge,arrived=false){if(k&&!arrived&&holdTold(this,point,rules,k))return;if(k)this.learn(k);if(!this.guard||this.state==='alert'||this.state==='search'||this.state==='combat')return;
   // B13 / E05 (2026-12-01): a later report of an incident this guard already looked at, at the same spot, is only remembered.
   if(k&&alreadyChecked(this,k.incidentId,point,this.now,incidentRules(rules.incidents).checkedSeconds))return;
   if(this.state==='investigate'&&this.evidenceGoal&&flat(this.evidenceGoal,point)<1.5&&Math.abs(this.evidenceGoal.y-point.y)<1)return;
@@ -343,6 +346,7 @@ export class Director{
  step(dt:number,p:PlayerView){
   if(this.doors?.hasPendingClosure)this.doors.step(dt,[p,...this.npcs.filter(n=>n.bodyMode==='ground'&&!n.scheduledAway).map(n=>n.pos)]);
   this.nav.frame(this.lod.planMs??4);const events:AiEvent[]=[],zone=this.zone(p),perm=permission(this.rules,p.disguise,zone),stimuli=this.captureStimuli?[] as string[]:undefined,base=baseRate(this.rules,p,p.restricted?'deny':perm,zone?.type,stimuli),crowd=this.crowdAt(p.x,p.z,p.y);this.frame++;this.time+=dt;
+  tellLate(this);
   const trespass=!!p.restricted||perm==='deny',s:Situation={base,trespass,hostile:trespass&&!!zone&&(this.rules.arrest??ARREST).hostileZones.includes(zone.type),crime:!!(p.tampering||p.weaponDrawn||p.illegalVisibleCarry),time:this.time};
   // Perception is tiered by distance and staggered so the NPCs do not all cast rays on the same step.
   this.npcs.forEach((n,i)=>{n.witnessCooldown=Math.max(0,n.witnessCooldown-dt);if(!n.active||n.busy)return;n.tier=this.tier(n,p);n.outdoor=this.outdoorAt(n.pos);const every=n.tier==='mid'?this.lod.midEvery:this.lod.nearEvery;
@@ -422,7 +426,7 @@ export class Director{
  onNoise?:(point:Position,radius:number)=>void;
  // kind (2026-12-01, 06-13): what was heard, for the listener's estimate of where (hearing.ts).
  noise(point:Position,p?:PlayerView,radius=this.rules.noise.coin,eligible?:(n:Npc)=>boolean,incident?:IncidentRef,kind:SoundKind='coin'){let turned:Npc|undefined;this.onNoise?.(point,radius);
-  for(const n of this.npcs.filter(n=>n.active&&!n.busy&&Math.abs(n.pos.y-point.y)<1.5&&flat(n.pos,point)<=radius&&(!eligible||eligible(n))&&this.soundClear?.(point,n.pos)!==false).sort((a,b)=>flat(a.pos,point)-flat(b.pos,point))){
+  for(const n of this.npcs.filter(n=>n.active&&!n.busy&&Math.abs(n.pos.y-point.y)<1.5&&flat(n.pos,point)<=radius&&(!eligible||eligible(n))&&!heldOver(this.board,n.id,'noise')&&this.soundClear?.(point,n.pos)!==false).sort((a,b)=>flat(a.pos,point)-flat(b.pos,point))){
    if(p&&n.visibility>0&&['patrol','curious','distracted'].includes(n.state)){this.sawThrow(n,p,incident??this.incidents.identify(point,'noise'));return n;}
    const go=this.mayLeavePost(n,p);if(!n.hear(point,this.rules,false,go))continue;
    incident??=this.incidents.identify(point,'noise');

@@ -4,6 +4,7 @@ import { segmentClear } from './sight.ts';
 import {isWireVariant, meleeOf, MELEE_REACH, PUNCH_SECONDS, FINISH_SECONDS, BRAWL_WINDOW, BRAWL_KEYS, keyLabel } from './melee.ts';
 import { BRAWL_FINISH } from './brawl-motion.ts';
 import { BodyRescue } from './body-rescue.ts';
+import { mayTake } from './incident-priority.ts';
 import { VENUE } from './mission.ts';
 
 export type HideDef={id:string;label:string;x:number;y:number;z:number;heading:number;capacity:number;spareClothes?:boolean;approach:{x:number;z:number};size:{w:number;h:number;d:number}};
@@ -197,8 +198,9 @@ export class M3System{
    }}}
  /** The guards who answer a body radio call: the nearest free ones, any floor (HD09). */
  // 2026-12-01 (E07/06-21): a guard already on another job (a gun to pick up, a device) keeps it; the next one is called.
+ // HD22 (round 2): unless that job is lighter than this body (a dead body outweighs a gun).
  backup(caller:Npc,at:Position,count=BODY_BACKUP,incidentId?:number){const floorGap=(g:Npc)=>Math.abs(Math.round((g.pos.y-at.y)/3));
-  return this.director.npcs.filter(g=>g.active&&!g.busy&&g.guard&&g!==caller&&!this.rescue.assigned(g)&&this.director.board.free(g.id,incidentId)&&g.state!=='alert'&&g.state!=='search'&&g.state!=='combat')
+  return this.director.npcs.filter(g=>g.active&&!g.busy&&g.guard&&g!==caller&&!this.rescue.assigned(g)&&mayTake(this.director.board,g.id,incidentId)&&g.state!=='alert'&&g.state!=='search'&&g.state!=='combat')
    .map(g=>({g,d:flat(g.pos,at)+floorGap(g)*BACKUP_FLOOR_M})).sort((a,b)=>a.d-b.d).slice(0,count).map(x=>x.g);}
  bodyFits(p:Position,heading:number){for(const t of [-.6,-.3,0,.3,.6]){const x=p.x+Math.sin(heading)*t,z=p.z+Math.cos(heading)*t,y=this.director.world.surface(x,z,p.y);if(y===null||Math.abs(y-p.y)>.3||this.director.world.blocked(x,y,z,.5))return false;}return true;}
  constrainMove(from:Position,to:Position,heading:number):Position{if(!this.dragged)return to;const n=this.dragged,w=this.director.world;

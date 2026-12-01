@@ -430,8 +430,10 @@
  },
  "compromisedBy": "guards",
  "incidents": {
-  "_note": "事件の扱いの時間（秒）。HITMAN の資料に数字がないので1回目の値のまま。resumeSeconds：短い中断で手放した仕事を同じ人のために空けておく時間。checkedSeconds：調べ終えた現場を同じ事件について覚えておく時間。",
+  "_note": "事件の扱いの時間（秒）。HITMAN の資料に数字がないので1回目の値のまま。resumeSeconds：短い中断で手放した仕事を同じ人のために空けておく時間。checkedSeconds：調べ終えた現場を同じ事件について覚えておく時間。toldDelaySeconds（HD22）：事件について無線で知らされたことが届くまでの遅れ。toldForgetSeconds（HD22）：知らされただけの記憶を忘れるまでの時間。この2つは Claude の仮の値。",
   "resumeSeconds": 8,
-  "checkedSeconds": 60
+  "checkedSeconds": 60,
+  "toldDelaySeconds": 1,
+  "toldForgetSeconds": 120
  }
 }
