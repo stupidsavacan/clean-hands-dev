@@ -13,7 +13,6 @@ const todo:[string,string][]=[
  ['HD25','vault, ledge, cover and hiding only at placed points; a hiding place takes two'],
  ['HD26','the shoulder swaps only while aiming'],
  ['HD27','a standard gamepad plays the game'],
- ['HD30','witnesses of one incident make one report'],
  ['HD31','club bodyguards wait at the door and walk in formation'],
  ['HD32','a crowd member picked as reporter becomes a full NPC'],
 ];
@@ -22,3 +21,4 @@ for(const [id,text] of todo)test.todo(`${id}: ${text}`);
 // the test that holds each row, so the id stays written here (hitman-decisions.test.ts checks it).
 // HD22 → tests/incident-priority.test.ts
 // HD29 → tests/incident-priority.test.ts
+// HD30 → tests/incident-priority.test.ts

@@ -5,6 +5,7 @@ import {isWireVariant, meleeOf, MELEE_REACH, PUNCH_SECONDS, FINISH_SECONDS, BRAW
 import { BRAWL_FINISH } from './brawl-motion.ts';
 import { BodyRescue } from './body-rescue.ts';
 import { mayTake } from './incident-priority.ts';
+import { crimeIncident, reportTaken } from './one-report.ts';
 import { VENUE } from './mission.ts';
 
 export type HideDef={id:string;label:string;x:number;y:number;z:number;heading:number;capacity:number;spareClothes?:boolean;approach:{x:number;z:number};size:{w:number;h:number;d:number}};
@@ -162,7 +163,7 @@ export class M3System{
  down(n:Npc,kind:'ko'|'kill',method?:string){const fallHeading=[0,Math.PI/2,-Math.PI/2,Math.PI].map(a=>n.heading+a).find(h=>this.bodyFits(n.pos,h));if(fallHeading!==undefined)n.heading=fallHeading;n.life=kind==='ko'?'unconscious':'dead';if(kind==='kill'&&method)n.deathMethod=method;n.bodyMode='ground';n.busy=false;n.speed=0;n.suspicion=0;n.visibility=0;n.fall=0;n.evidenceGoal=null;n.goal=null;n.state='patrol';n.scheduleTarget=null;n.scheduleAction='';if(kind==='ko')this.stats.knockouts++;else this.stats.kills++;}
  /** A thing thrown at someone (engine/game.ts): they go down, the impact is heard close by and anyone who saw the throw is a witness. */
  thrownHit(n:Npc,p:PlayerView,kind:'ko'|'kill',method:string){this.closeCombatNoise(n.pos,n);this.down(n,kind,method);this.witness(p,'throw-'+(++this.sequence),kind==='kill');}
- witness(p:PlayerView,event:string,violent=this.action?.kind==='kill'){for(const n of this.director.npcs){if(!n.active||n.busy)continue;n.perceive(p,this.director.boxes,this.director.rules);if(!n.visibility)continue;const id=event+':'+n.id;if(this.witnessed.has(id))continue;this.witnessed.add(id);this.stats.witnesses++;this.director.accuse(n,p);if(n.guard&&violent)n.sawViolence=true;
+ witness(p:PlayerView,event:string,violent=this.action?.kind==='kill'){for(const n of this.director.npcs){if(!n.active||n.busy)continue;n.perceive(p,this.director.boxes,this.director.rules);if(!n.visibility)continue;const id=event+':'+n.id;if(this.witnessed.has(id))continue;this.witnessed.add(id);this.stats.witnesses++;this.director.accuse(n,p,'crime',crimeIncident(this.director,event));if(n.guard&&violent)n.sawViolence=true;
    this.onReaction?.(n,n.guard?'alert':'report',event.startsWith('drag')?'carry':this.action?.kind??'crime',p);
    this.notices.push(`${n.label}に${event.startsWith('drag')?'運搬':'犯行'}を見られた！`);}}
  private sees(n:Npc,body:Npc){const v=n.vision(this.director.rules),dx=body.pos.x-n.pos.x,dz=body.pos.z-n.pos.z,d=Math.hypot(dx,dz),angle=Math.abs(Math.atan2(Math.sin(Math.atan2(dx,dz)-n.heading),Math.cos(Math.atan2(dx,dz)-n.heading)))*180/Math.PI;
@@ -183,7 +184,8 @@ export class M3System{
     // Evidence alone identifies a location, never the perpetrator.
     if(n.state!=='alert'&&n.state!=='search'){if(n.guard){if(!this.rescue.assigned(n))n.radio(body.pos,this.director.rules);}else{n.state='report';n.timer=this.director.rules.timers.report;
      // E05 (2026-12-01): security already knows (a guard saw it, was told or is on it): the bystander stares but does not run to report.
-     const handled=this.director.board.known(incident.id,id=>this.director.npcs.some(g=>g.guard&&g.id===id));
+     // HD30 (round 2): nor when another bystander is already on the way to tell them.
+     const handled=this.director.board.known(incident.id,id=>this.director.npcs.some(g=>g.guard&&g.id===id))||reportTaken(this.director,incident.id,n);
      if(!handled)this.director.reports++;
      if(!handled&&(body.life==='unconscious'&&!n.witness||body.life==='dead'&&body.deathKind==='murder'))n.witness={what:body.life==='unconscious'?'unconscious':'body',at:{...body.pos},key:body.id,incident};}
      this.onReaction?.(n,n.guard?'investigate':n.witness?'report':'alert',body.life==='dead'?'body':'unconscious_body',body.pos);}

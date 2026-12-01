@@ -12,6 +12,7 @@ import {hearSound,type SoundKind} from './hearing.ts';
 import type {CoverSpot} from './cover-spots.ts';
 import {incidentRules,type IncidentRules} from './incident-rules.ts';
 import {heldOver,holdTold,tellLate,type ToldLate} from './incident-priority.ts';
+import {reportTaken} from './one-report.ts';
 export type Role='guard'|'guest'|'waiter';
 // Guard AI stage 1: 'cover' kneels behind low cover, 'peek' has risen over it to shoot. Standing behind a wall end is 'stand'.
 export type Posture='stand'|'cover'|'peek';
@@ -402,10 +403,13 @@ export class Director{
  // near: full 10 Hz perception; mid: 2 Hz; far (or another floor): perception stops and the NPC only keeps walking its route.
  tier(n:Npc,p:PlayerView):Tier{if(n.priority)return 'near';const d=flat(n.pos,p);if(d>=this.lod.far||Math.abs(n.pos.y-p.y)>2.6)return 'far';return d>this.lod.near?'mid':'near';}
  // A direct witness identifies the current outfit; anonymous evidence does not.
- accuse(n:Npc,p:PlayerView,cause:Cause='crime'){if(!n.guard&&n.witnessCooldown>0)return;n.evidenceGoal=null;n.now=this.time;n.lastSeen={x:p.x,y:p.y,z:p.z};n.suspicion=100;n.loseT=0;n.cause=cause;
+ // incident (HD30, 2026-12-01 round 2): the crime this is about; a bystander runs to report it only if nobody else is.
+ accuse(n:Npc,p:PlayerView,cause:Cause='crime',incident?:IncidentRef){if(!n.guard&&n.witnessCooldown>0)return;n.evidenceGoal=null;n.now=this.time;n.lastSeen={x:p.x,y:p.y,z:p.z};n.suspicion=100;n.loseT=0;n.cause=cause;
   // D01 (2026-11-06): someone already fighting stays in combat; a witness or face report only adds what they learned.
   const fighting=n.state==='combat';if(!fighting){n.state=n.guard?'alert':'report';n.timer=this.rules.timers.report;}
-  if(n.guard){if(fighting)n.knownDisguises.add(p.disguise);else n.detain(p);this.alerts++;this.compromised.add(p.disguise);this.raiseZone(p,2);}else{n.knownDisguises.add(p.disguise);this.reports++;n.witness={what:'act',at:{x:p.x,y:p.y,z:p.z},key:'act:'+n.id,disguise:p.disguise};}this.onSpotted?.(n);
+  if(n.guard){if(fighting)n.knownDisguises.add(p.disguise);else n.detain(p);this.alerts++;this.compromised.add(p.disguise);this.raiseZone(p,2);}else{n.knownDisguises.add(p.disguise);const at={x:p.x,y:p.y,z:p.z};
+   if(incident)this.incidents.write(incident,'noticed',at,n.id,'sight');
+   if(!incident||!reportTaken(this,incident.id,n)){this.reports++;n.witness={what:'act',at,key:'act:'+(incident?.id??n.id),disguise:p.disguise,incident};}}this.onSpotted?.(n);
   // A guard's radio reaches colleagues at once; a bystander's word only arrives when they reach a guard (M5.6).
   // D13 (2026-12-01): the call is an incident like any other report: who saw, who was told, by radio.
   if(n.guard){const at={x:p.x,y:p.y,z:p.z},incident=this.incidents.identify(at,'report',n.id);this.incidents.write(incident,'noticed',at,n.id,'sight');

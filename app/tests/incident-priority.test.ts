@@ -83,3 +83,28 @@ test('HD22: what is told by radio arrives late and is forgotten; what is seen st
  guard.state='patrol';guard.radio(at,r,{eventType:'report',estimatedOrigin:at,confidence:.8,observedAt:director.time,incidentId:3,sense:'radio',confirmedActor:true,identifiedDisguise:'suit'});
  assert.equal(guard.state,'investigate');
 });
+
+test('HD30: two bystanders see one take-down: one runs to report it, the other only stares; the alert rises once',()=>{
+ const director=scene([
+  {id:'a',role:'guest',label:'a',floor:0,route:[[-40,-34]],look:[-40,-30]},
+  {id:'b',role:'guest',label:'b',floor:0,route:[[-38.5,-34]],look:[-40,-30]}]),[a,b]=director.npcs;
+ const m3=new M3System(director,[],rules.m3);
+ const seen:PlayerView={...hidden,hidden:false,x:-40,z:-30.5};
+ m3.witness(seen,'action-1',false);
+ assert.equal(a.state,'report');assert.equal(b.state,'report');
+ const runners=[a,b].filter(n=>n.witness);
+ assert.equal(runners.length,1,'one report');assert.equal(director.reports,1);
+ const record=director.board.get(runners[0].witness!.incident!.id)!;
+ assert.deepEqual([...record.witnesses].sort(),['a','b'],'both are witnesses of the one incident');
+});
+
+test('HD30: two bystanders find one body: one runs to a guard; nobody else does until security knows',()=>{
+ const director=scene([
+  {id:'body',role:'guest',label:'body',floor:0,route:[[-40,-30]]},
+  {id:'a',role:'guest',label:'a',floor:0,route:[[-40,-34]],look:[-40,-30]},
+  {id:'b',role:'guest',label:'b',floor:0,route:[[-38.5,-34]],look:[-40,-30]}]),[body,a,b]=director.npcs;
+ const m3=new M3System(director,[],rules.m3);
+ m3.down(body,'kill');body.fall=1;m3.discover();
+ assert.equal([a,b].filter(n=>n.witness?.what==='body').length,1);
+ assert.equal(director.reports,1);
+});
