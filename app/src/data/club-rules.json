@@ -428,5 +428,10 @@
  "controls": {
   "restartHoldSeconds": 1.5
  },
- "compromisedBy": "guards"
+ "compromisedBy": "guards",
+ "incidents": {
+  "_note": "事件の扱いの時間（秒）。HITMAN の資料に数字がないので1回目の値のまま。resumeSeconds：短い中断で手放した仕事を同じ人のために空けておく時間。checkedSeconds：調べ終えた現場を同じ事件について覚えておく時間。",
+  "resumeSeconds": 8,
+  "checkedSeconds": 60
+ }
 }

@@ -31,6 +31,8 @@ export class IncidentBoard{
  private readonly records=new Map<number,IncidentRecord>();
  private readonly jobs=new Map<string,number>();
  private readonly clock:()=>number;
+ /** RESUME_SECONDS unless the stage's rules name another (Director, rules.incidents.resumeSeconds). */
+ resumeSeconds=RESUME_SECONDS;
  constructor(log:IncidentLog,clock:()=>number){this.clock=clock;log.listen(e=>this.observe(e));}
 
  private observe(e:IncidentEvent){
@@ -100,7 +102,7 @@ export class IncidentBoard{
   return [r.assignee,...r.former,...r.witnesses,...r.informed].some(a=>!!a&&isSecurity(a));
  }
  /** E10 / 05-12: the job was let go for a short interruption; it waits RESUME_SECONDS for the same person. */
- pause(ref:IncidentRef,actor:string,seconds=RESUME_SECONDS){
+ pause(ref:IncidentRef,actor:string,seconds=this.resumeSeconds){
   const r=this.records.get(ref.id);if(!r||r.status==='closed'||r.assignee&&r.assignee!==actor)return;
   r.paused={actor,until:this.clock()+seconds};
  }

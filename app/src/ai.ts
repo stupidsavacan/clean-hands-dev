@@ -10,6 +10,7 @@ import {IncidentBoard} from './incident-board.ts';
 import {alreadyChecked,merge,recall} from './testimony.ts';
 import {hearSound,type SoundKind} from './hearing.ts';
 import type {CoverSpot} from './cover-spots.ts';
+import {incidentRules,type IncidentRules} from './incident-rules.ts';
 export type Role='guard'|'guest'|'waiter';
 // Guard AI stage 1: 'cover' kneels behind low cover, 'peek' has risen over it to shoot. Standing behind a wall end is 'stand'.
 export type Posture='stand'|'cover'|'peek';
@@ -42,7 +43,9 @@ export type Rules={disguises:Record<string,Record<string,string>>;rates:{run:num
  lod?:Lod;m4?:{enforcerSpeed?:EnforcerSpeed};arrest?:Arrest;
  // Who recognises a reported outfit on sight: everyone (default) or only guards, as in HITMAN, where a guest who saw
  // the agent tells security and not the cook across the building (club playtest 2026-11-03).
- compromisedBy?:'all'|'guards'};
+ compromisedBy?:'all'|'guards';
+ // 2026-12-01 round 2: incident timings (incident-rules.ts).
+ incidents?:IncidentRules};
 // F04 / HITMAN "Found Trespassing": a guard walks up to warnDistance and tells the agent to leave. Doing nothing wrong
 // for complySeconds ends it; still trespassing after warnSeconds within warnRange turns it into an arrest.
 // hostileZones: zone types where guards arrest at once (HITMAN's hostile areas).
@@ -262,7 +265,7 @@ export class Npc{
  // farther than ~7 m was never reached); a second call about the same spot does not restart the errand.
  radio(point:Position,rules:Rules,k?:Knowledge){if(k)this.learn(k);if(!this.guard||this.state==='alert'||this.state==='search'||this.state==='combat')return;
   // B13 / E05 (2026-12-01): a later report of an incident this guard already looked at, at the same spot, is only remembered.
-  if(k&&alreadyChecked(this,k.incidentId,point,this.now))return;
+  if(k&&alreadyChecked(this,k.incidentId,point,this.now,incidentRules(rules.incidents).checkedSeconds))return;
   if(this.state==='investigate'&&this.evidenceGoal&&flat(this.evidenceGoal,point)<1.5&&Math.abs(this.evidenceGoal.y-point.y)<1)return;
   this.suspicion=Math.max(this.suspicion,75);this.state='investigate';this.goal={...point};this.evidenceGoal={...point};this.arrived=false;
   // Looking round a reported spot takes longer than a glance (P1-C): rules.timers.evidenceLook, default 6 s.
@@ -331,7 +334,7 @@ export class Director{
  // from the hotel-wide level (m3 HotelAlert).
  readonly zoneAlert=new Map<string,number>();
  readonly mission:Mission;readonly world:CollisionWorld;readonly nav:NavGrid;readonly boxes:Aabb[];readonly rules:Rules;
- constructor(mission:Mission,world:CollisionWorld,nav:NavGrid,boxes:Aabb[],rules:Rules){this.mission=mission;this.world=world;this.nav=nav;this.boxes=boxes;this.rules=rules;this.npcs=mission.npcs.map(d=>new Npc(d,mission,this.compromised));for(const n of this.npcs)this.setHearsReports(n);}
+ constructor(mission:Mission,world:CollisionWorld,nav:NavGrid,boxes:Aabb[],rules:Rules){this.mission=mission;this.world=world;this.nav=nav;this.boxes=boxes;this.rules=rules;this.npcs=mission.npcs.map(d=>new Npc(d,mission,this.compromised));for(const n of this.npcs)this.setHearsReports(n);this.board.resumeSeconds=incidentRules(rules.incidents).resumeSeconds;}
  private setHearsReports(n:Npc){n.hearsReports=this.rules.compromisedBy!=='guards'||n.guard;}
  // People on another floor are no crowd to blend into (2026-11-03: a guest on 2F above five kitchen staff counted as
  // in a crowd, and a party route passed only through that).
