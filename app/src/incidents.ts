@@ -1,6 +1,7 @@
 import type {Position} from './world.ts';
 
-export type IncidentKind='body'|'equipment'|'weapon'|'cleaning'|'noise'|'gunshot'|'report';
+// item (HD18, 2026-12-01 round 2): a suspicious thing left on the floor (lost-property.ts).
+export type IncidentKind='body'|'equipment'|'weapon'|'cleaning'|'noise'|'gunshot'|'report'|'item';
 // requested (E13, 2026-12-01): one NPC asks another (or anyone in a role) to take the job; actor is who was asked.
 export type Phase='noticed'|'reported'|'requested'|'assigned'|'released'|'completed'|'cancelled';
 export type Sense='sight'|'sound'|'radio'|'none';

@@ -67,6 +67,8 @@ import {ChoreSystem} from '../chores';
 // 2026-12-01 round 2: bodies bagged and dragged to the stage's storage (HD17, HD19).
 import {BodyRecovery} from '../body-recovery';
 import {stageStorage,type StageStorage} from '../stage-storage';
+// HD18: things left lying about are told to a guard and taken to the stage's item storage.
+import {LostProperty} from '../lost-property';
 import scoringData from '../data/scoring.json';
 import type partyMap from '../data/party.json';
 import type partyMission from '../data/party-mission.json';
@@ -291,7 +293,7 @@ const detData=detectionData as unknown as DetectionData;let detection=new Detect
 let chores=new ChoreSystem(director,devices,cleanerIds);
 let combat=new CombatSystem(director,events,m3.hotel,combatRules,weaponDefs,map.reinforcements).stock(),wasFighting=false,qDown=-1,fireHeld=false,firePressed=false;const combatView=new CombatView(scene);combat.items=itemTable;
 let clubWeapons:ClubWeapons;
-const storage=stageStorage(map as unknown as Mission&StageStorage);let bodyRecovery:BodyRecovery|undefined;
+const storage=stageStorage(map as unknown as Mission&StageStorage);let bodyRecovery:BodyRecovery|undefined,lostProperty:LostProperty|undefined;
 let npcViews:NpcView[]=[],panelProgress=0,panelDone=false,coins=rules.noise.coins,tampering=false,missionOver:''|'win'|'caught'='',missionTime=0,peakSuspicion=0;
 const coinPickups=new LandedCoinPickups();
 const coinsInFlight:{mesh:T.Mesh;from:T.Vector3;to:T.Vector3;t:number}[]=[],landedCoins:T.Mesh[]=[],ripples:T.Mesh[]=[];let position:Position={...map.spawn,y:0},previous={...position},currentFloor=0;
@@ -511,7 +513,7 @@ function syncBlackout(){
  if(dark!==lightsOut)setBlackout(dark);
  applyDarkZones(director,crowd,m53.darkZones?.()??{});
 }
-function stepAi(dt:number){if(!training){clock.step(dt);m53.beforeAi();syncBlackout();schedule.sync(dt);schedule.step?.(dt);}const context=traceContext();trace.before(context);crowd.step(clock.elapsed,context.p);const aiStart=performance.now();const aiEvents=director.step(dt,context.p);frameAiMs+=performance.now()-aiStart;if(!training){devices.step(dt);chores.step(dt);bodyRecovery?.step(dt);for(const s of [...devices.notices,...chores.notices])toast(s);}
+function stepAi(dt:number){if(!training){clock.step(dt);m53.beforeAi();syncBlackout();schedule.sync(dt);schedule.step?.(dt);}const context=traceContext();trace.before(context);crowd.step(clock.elapsed,context.p);const aiStart=performance.now();const aiEvents=director.step(dt,context.p);frameAiMs+=performance.now()-aiStart;if(!training){devices.step(dt);chores.step(dt);bodyRecovery?.step(dt);lostProperty?.step(dt);for(const s of [...devices.notices,...chores.notices])toast(s);}
  // A coin someone walked over to is picked up (HITMAN WoA item research, row 134).
  coinPickups.step(dt,director.boxes);missionTime+=dt;if(!training){schedule.sync(0);if(lastAlert!==m3.hotel.level){lastAlert=m3.hotel.level;events.emit({type:'alert.level',time:clock.elapsed,value:lastAlert});}dialogue.step(dt,position,m3.hotel.level);m53.afterAi(context.p);syncBlackout();for(const notice of m53.notices)toast(notice);}const hot=director.hottest();if(hot)peakSuspicion=Math.max(peakSuspicion,hot.suspicion);
  for(const e of aiEvents){traceAi(e,context.p);if(e.type==='caught'){flow.fail('caught',clock.elapsed);endMission();return;}const text=e.type==='warn'&&e.npc.cause!=='trespass'?WARN_ODD:EVENT_TEXT[e.type];if(text)toast(text(e.npc.label));}
@@ -542,6 +544,7 @@ function bindTrace(){
  combat.onGunshot=(at,kind)=>{crowd.gunshot(at,clock.elapsed,kind);m53.alarm?.(at,'gunshot',kind);};
  clubWeapons=new ClubWeapons(combat,m4,combatData.weaponRecoveryScanSeconds);
  bodyRecovery=storage.body&&new BodyRecovery(director,m3,storage.body);
+ lostProperty=storage.item&&new LostProperty(director,detection,combat,clubWeapons,itemTable,storage.item);
  detection.canPickUp=clubWeapons.reach;
  clubWeapons.onReaction=(n,drop,action,p)=>{
   const at=p??drop.pos;

@@ -17,6 +17,8 @@ export class ClubWeapons {
  private readonly m4:M4System;
  private readonly scanSeconds:number;
  onReaction?:(n:Npc,drop:Dropped,action:'collect'|'curious',player?:PlayerView)=>void;
+ /** HD18 (2026-12-01 round 2): the gun is in the guard's hand; lost-property.ts has him take it to the stage's storage. */
+ onCollected?:(n:Npc,drop:Dropped)=>void;
 
  constructor(combat:CombatSystem,m4:M4System,scanSeconds:number){
   this.combat=combat;
@@ -134,6 +136,7 @@ export class ClubWeapons {
      this.combat.dropped.splice(index,1);
      this.release(n,true);
      this.onReaction?.(n,drop,'collect');
+     this.onCollected?.(n,drop);
     }
     continue;
    }
