@@ -83,11 +83,22 @@ export class ClubWeapons {
  }
 
  private approach(n:Npc,drop:Dropped):Position|null{
-  const d=this.combat.director,{nav}=d,{pos}=drop,range=GRAB_RANGE;
-  if(distance(n.pos,pos)<range||nav.clear(n.pos,pos))return pos;
+  const {nav}=this.combat.director,{pos}=drop;
+  if(this.canGrab(n.pos,pos)||nav.clear(n.pos,pos))return pos;
   const end=nav.find(n.pos,pos)?.at(-1);
-  return end&&distance(end,pos)<range&&Math.abs(end.y-pos.y)<.35&&
-   segmentClear(d.boxes,{...end,y:end.y+.65},{...pos,y:pos.y+.05})?end:null;
+  return end&&this.canGrab(end,pos)?end:null;
+ }
+
+ private canGrab(from:Position,to:Position){
+  return distance(from,to)<GRAB_RANGE&&Math.abs(from.y-to.y)<.35&&
+   segmentClear(this.combat.director.boxes,{...from,y:from.y+.32},{...to,y:to.y+.05});
+ }
+
+ private defer(n:Npc,drop:Dropped,time:number){
+  const deferred=this.retry.get(drop)??new Map<Npc,number>();
+  deferred.set(n,time+this.combat.director.rules.timers.noiseLook);
+  this.retry.set(drop,deferred);
+  this.release(n);
  }
 
  step(time:number){
@@ -100,6 +111,7 @@ export class ClubWeapons {
    const index=this.combat.dropped.indexOf(drop);
    if(index<0||!n.active||n.busy||n.state!=='distracted'||n.goal!==goal){this.release(n);if(index<0)d.incidents.end(drop,'cancelled',drop.pos);continue;}
    if(lift){
+    if(!drop.beingLiftedBy&&!this.canGrab(n.pos,drop.pos)){this.defer(n,drop,time);continue;}
     n.timer=Math.max(n.timer,.4);
     lift.progress=Math.min(1,(time-lift.started)/COIN_PICKUP_SECONDS);
     if(lift.progress>=COIN_GRASP)drop.beingLiftedBy=n;
@@ -111,18 +123,13 @@ export class ClubWeapons {
     continue;
    }
    if(!scan)continue;
-   if(distance(n.pos,drop.pos)<GRAB_RANGE&&this.seesFloor(n,drop)&&!n.coinPickup&&
-      segmentClear(d.boxes,{...n.pos,y:n.pos.y+.32},{...drop.pos,y:drop.pos.y+.05})){
+   if(!n.coinPickup&&this.canGrab(n.pos,drop.pos)&&this.seesFloor(n,drop)){
     n.arrived=true;n.speed=0;n.timer=Math.max(n.timer,.4);
     if(distance(n.pos,drop.pos)>.04)n.heading=Math.atan2(drop.pos.x-n.pos.x,drop.pos.z-n.pos.z);
     n.scanBase=n.heading;n.scanT=0;
     job.lift={at:{...drop.pos,y:drop.pos.y+.03},progress:0,started:time};
     n.coinPickup=job.lift;
-   }else if(n.arrived){
-    const deferred=this.retry.get(drop)??new Map<Npc,number>();
-    deferred.set(n,time+d.rules.timers.noiseLook);this.retry.set(drop,deferred);
-    this.release(n);
-   }
+   }else if(n.arrived)this.defer(n,drop,time);
   }
   if(!scan)return;
   for(const drop of this.combat.dropped){

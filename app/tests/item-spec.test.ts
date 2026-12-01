@@ -12,6 +12,9 @@ import {MELEE,meleeOf,BACK_ITEMS,BACK_MAX,isWireVariant} from '../src/melee.ts';
 import {Director,type PlayerView} from '../src/ai.ts';
 import {CollisionWorld} from '../src/world.ts';
 import {NavGrid} from '../src/nav.ts';
+import {DoorSystem,type DoorDef} from '../src/doors.ts';
+import {buildGameMap,type MapLayout} from '../src/map-layout.ts';
+import {sightBoxes} from '../src/sight.ts';
 import {PartyTraversal} from '../src/party/traversal.ts';
 import {carriedPoints,visibleCarry} from '../src/carry-sight.ts';
 import {CombatSystem} from '../src/combat.ts';
@@ -68,8 +71,35 @@ test('S08 rows 30/59/60/79 tranquilliser pistol: a one-handed pistol that sedate
 test('S08 row 26 etc. silenced pistol: one-handed (片手で構え)',()=>{cite(26,'消音型拳銃','片手で構え');assert.equal(weapons.pistol_silenced.class,'pistol');});
 test('S08 row 97 large SMG: two-handed and taken on the map, not chosen before the mission',()=>{cite(97,'大型・両手持ち型','通常の本編ロードアウトでは不可（現地で取得する武器）');assert.equal(weapons.smg.class,'long');assert.equal(loadout.has('smg'),false);});
 
-// Not built yet.
-test.todo('S08 row 3 crowbar: opens locked things (施錠物の操作にも使われる)');
+test('S08 row 3 crowbar and matching key open the test-stage workshop shortcut',()=>{
+ cite(3,'施錠物');
+ const layout=json('test-stage-layout.json') as MapLayout&{doors:DoorDef[];worldItems:typeof club.worldItems};
+ const map=buildGameMap(layout),world=new CollisionWorld(map),boxes=sightBoxes(map),nav=new NavGrid(world);
+ const doors=new DoorSystem(world,boxes,layout.doors);
+ const from={x:11,y:0,z:16},to={x:13,y:0,z:16},door=doors.near(from)!;
+ assert.equal(door.def.id,'workshop-door');
+ assert.equal(door.locked,true);
+ assert.equal(nav.clear(from,to),false);
+ assert.equal(doors.soundClear(from,to),false);
+ assert.equal(doors.use(door,'',[],[from]).opened,false);
+ const director=new Director(map,world,nav,boxes,json('club-rules.json'));
+ const m3=new M3System(director,[],json('club-rules.json').m3);
+ const det=new DetectionSystem(director,new MissionEvents(),m3.hotel,[],{...club,worldItems:layout.worldItems},map);
+ for(const item of ['crowbar','keycard']){
+  const tool=layout.worldItems.find((w:{item:string})=>w.item===item);
+  assert.ok(tool);
+  const point={x:tool.x,y:0,z:tool.z};
+  assert.ok(nav.find({...map.spawn,y:0},point));
+  assert.ok(det.pickup(point));
+  assert.equal(det.held,item);
+  assert.equal(doors.use(door,det.held,[det.held],[from]).opened,true);
+  assert.equal(door.locked,false);
+  assert.equal(nav.clear(from,to),true);
+  assert.equal(doors.soundClear(from,to),true);
+  det.releaseHeld();
+  doors.reset();
+ }
+});
 test('S08 row 2 wrench: used on machinery in the club',()=>{
  cite(2,'設備とのインタラクションにも使われる');
  const lighting=json('club-stage3.json').acts.find((a:{id:string})=>a.id==='drop_lights');

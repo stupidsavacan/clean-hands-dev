@@ -321,7 +321,7 @@ export class Director{
  crowdAt(x:number,z:number,y?:number){return this.npcs.filter(n=>n.active&&!n.guard&&(y===undefined||Math.abs(n.pos.y-y)<1.5)&&Math.hypot(n.pos.x-x,n.pos.z-z)<=this.rules.multipliers.crowdRadius).length;}
  zone(p:PlayerView){return zoneAt(this.mission.zones,p.x,p.z,p.floor);}
  step(dt:number,p:PlayerView){
-  if(this.doors?.hasPendingClosure)this.doors.step(dt,[p,...this.npcs.filter(n=>n.active).map(n=>n.pos)]);
+  if(this.doors?.hasPendingClosure)this.doors.step(dt,[p,...this.npcs.filter(n=>n.bodyMode==='ground'&&!n.scheduledAway).map(n=>n.pos)]);
   this.nav.frame(this.lod.planMs??4);const events:AiEvent[]=[],zone=this.zone(p),perm=permission(this.rules,p.disguise,zone),stimuli=this.captureStimuli?[] as string[]:undefined,base=baseRate(this.rules,p,p.restricted?'deny':perm,zone?.type,stimuli),crowd=this.crowdAt(p.x,p.z,p.y);this.frame++;this.time+=dt;
   const trespass=!!p.restricted||perm==='deny',s:Situation={base,trespass,hostile:trespass&&!!zone&&(this.rules.arrest??ARREST).hostileZones.includes(zone.type),crime:!!(p.tampering||p.weaponDrawn||p.illegalVisibleCarry),time:this.time};
   // Perception is tiered by distance and staggered so the NPCs do not all cast rays on the same step.

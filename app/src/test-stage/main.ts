@@ -23,7 +23,7 @@ const mission={title:'検証ステージ',targets:['host'],briefing:[{id:'host',
 
 runGame({
  map,schedule,mission,look,rules:rules as GameDef['rules'],
- detection:{...detection,worldItems:[],blend:[],monitor:{...detection.monitor,id:''}},
+ detection:{...detection,worldItems:layout.worldItems,blend:[],monitor:{...detection.monitor,id:''}},
  combat:{...combat,placed:[]},dialogue:{},actions:{radius:1.3,clothes:[],acts:[]},chances:{},
  crowd:{...crowd,places:[]} as CrowdData,
  // Everything the test stage's script does is data (test-stage-mission.json), run by the same engine part as the club.

@@ -11,11 +11,11 @@ import {ChoreSystem,CLEAN_SECONDS} from '../src/chores.ts';
 const json=(f:string)=>JSON.parse(readFileSync(new URL('../src/data/'+f,import.meta.url),'utf8'));
 const map=json('marina.json'),rules=json('rules.json');
 const vacuum:DeviceDef={id:'v',kind:'vacuum',label:'掃除機',x:-2,z:4,y:0,floor:0,heading:0,approach:{x:-2,z:4.7}};
-function setup(twoCleaners=false,blockers:Mission['blockers']=[]){const level=structuredClone(map) as Mission;level.blockers.push(...blockers);level.npcs=[
+function setup(twoCleaners=false,blockers:Mission['blockers']=[],devices=[vacuum]){const level=structuredClone(map) as Mission;level.blockers.push(...blockers);level.npcs=[
   {id:'victim',role:'waiter',label:'給仕',floor:0,route:[[-8,7,600]],look:[-8,6]},
   {id:'g',role:'guard',label:'警備',floor:0,route:[[-4,7,600]],look:[-5,7]},
   {id:'c',role:'waiter',label:'清掃員',floor:0,route:[[0,8,600]],look:[1,8]}];
- const world=new CollisionWorld(level),d=new Director(level,world,new NavGrid(world),sightBoxes(level),rules as Rules),dev=new DeviceSystem(d,[vacuum],f=>plateY(level,f));
+ const world=new CollisionWorld(level),d=new Director(level,world,new NavGrid(world),sightBoxes(level),rules as Rules),dev=new DeviceSystem(d,devices,f=>plateY(level,f));
  const [victim,g,c]=d.npcs;const other=twoCleaners?d.addNpc({...level.npcs[2],id:'other',route:[[4,8,600]]}):undefined;
  g.heading=-Math.PI/2;return {d,dev,ch:new ChoreSystem(d,dev,other?['c',other.id]:['c']),victim,g,c,other};}
 const at=(n:{pos:{x:number;y:number;z:number}},p:{x:number;y:number;z:number}|null)=>{n.pos={...p!};};
@@ -121,4 +121,32 @@ test('C09 water remains after the tap closes and is mopped up with the vacuum le
  assert.equal(ch.messes.length,0);assert.equal(ch.job,null);
  const v=dev.devices.find(d=>d.kind==='vacuum')!;
  assert.deepEqual([v.x,v.z],[vacuum.x,vacuum.z]);assert.equal(dev.operated.size,0);
+});
+
+test('two vacuum jobs retain separate returns when one cleaner is interrupted',()=>{
+ const second={...vacuum,id:'v2',x:3,z:8,approach:{x:3,z:8}};
+ const {ch,dev,c,other}=setup(true,[],[vacuum,second]);
+ const cleaners=[c,other!];
+ ch.add('blood',{x:-8,y:0,z:7}).seen=true;
+ ch.add('blood',{x:6,y:0,z:8}).seen=true;
+ ch.step(.1);
+ assert.deepEqual(cleaners.map(n=>n.scriptedGoal),dev.devices.map(v=>dev.spot(v)));
+ for(let i=0;i<2;i++){
+  for(const n of cleaners)at(n,n.scriptedGoal);
+  ch.step(.1);
+ }
+ assert.deepEqual([...dev.operated],['v','v2']);
+ ch.step(CLEAN_SECONDS);
+ assert.equal(ch.messes.length,0);
+ assert.deepEqual(ch.snapshot().jobs.map(j=>j.phase),['return','return']);
+ c.life='unconscious';
+ at(other!,other!.scriptedGoal);
+ ch.step(.1);
+ assert.deepEqual(ch.snapshot().jobs,[]);
+ ch.step(.1);
+ assert.equal(ch.job?.vacuum,'v');
+ assert.equal(ch.job?.cleaner,other);
+ for(let i=0;i<2;i++){at(other!,other!.scriptedGoal);ch.step(.1);}
+ assert.equal(ch.job,null);
+ assert.deepEqual(dev.devices.map(v=>[v.x,v.z]),[[vacuum.x,vacuum.z],[second.x,second.z]]);
 });

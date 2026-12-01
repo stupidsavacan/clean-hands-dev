@@ -20,10 +20,13 @@ export class DoorSystem{
  }
  reset(){this.guardClosures.clear();for(const door of this.doors){door.locked=!!door.def.key;this.setClosed(door,door.locked||!!door.def.startsClosed);}}
  near(p:Position){
-  return this.doors.find(({def,box})=>Math.abs(p.y-def.y)<.4&&Math.hypot(p.x-def.x,p.z-def.z)<1.35&&
+  return this.doors.find(door=>this.reachable(door,p));
+ }
+ private reachable({def,box}:DoorState,p:Position){
+  return Math.abs(p.y-def.y)<.4&&Math.hypot(p.x-def.x,p.z-def.z)<1.35&&
    // Keep the endpoint on the player's side of the door so the leaf itself does not block its interaction.
    segmentClear(this.boxes,{...p,y:p.y+1},{x:def.w<def.d?(p.x<def.x?box.minX-.02:box.maxX+.02):def.x,
-    y:def.y+1,z:def.w<def.d?def.z:(p.z<def.z?box.minZ-.02:box.maxZ+.02)}));
+    y:def.y+1,z:def.w<def.d?def.z:(p.z<def.z?box.minZ-.02:box.maxZ+.02)});
  }
  /** Try an operable door when the ordinary walking grid cannot reach the destination. */
  guardRoute(nav:NavGrid,from:Position,to:Position):GuardDoorRoute|null{
@@ -46,8 +49,7 @@ export class DoorSystem{
   return null;
  }
  openForGuard(door:DoorState,at:Position){
-  if(!this.guardCanOpen(door)||Math.abs(at.y-door.def.y)>.35
-   ||Math.hypot(at.x-door.def.x,at.z-door.def.z)>1.35)return false;
+  if(!this.guardCanOpen(door)||!this.reachable(door,at))return false;
   this.guardClosures.set(door,{remaining:2,relock:door.locked});
   door.locked=false;
   this.setClosed(door,false);

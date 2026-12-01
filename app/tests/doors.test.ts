@@ -99,3 +99,32 @@ test('only a lock explicitly available to guards can be opened by them',()=>{
   }
  }
 });
+
+test('a guard on the other side of a wall cannot operate the door',()=>{
+ const walls=[{id:'partition',x:-.5,y:0,z:0,w:.1,d:1.4,h:2.2}];
+ const world=new CollisionWorld({...level,walls}),system=new DoorSystem(world,sightBoxes({...level,walls}),[{...def,startsClosed:true}]);
+ const [door]=system.doors;
+ assert.equal(system.near(from),undefined);
+ assert.equal(system.openForGuard(door,from),false);
+ assert.equal(door.closed,true);
+ assert.equal(system.openForGuard(door,to),true);
+});
+
+test('a guard-operated door holds for a body in the opening and relocks once it clears',()=>{
+ const base=club.npcs.find(n=>n.id==='back_patrol')!;
+ const mission={...club,...level,npcs:[base]} as unknown as Mission;
+ const world=new CollisionWorld(mission),boxes=sightBoxes(mission);
+ const director=new Director(mission,world,new NavGrid(world),boxes,rules as Rules);
+ const system=new DoorSystem(world,boxes,[{...def,key:'service-key',guardAccess:true}]);
+ director.doors=system;
+ const [door]=system.doors,[guard]=director.npcs;
+ assert.equal(system.openForGuard(door,from),true);
+ guard.life='unconscious';guard.pos={x:0,y:0,z:0};
+ const player={...from,floor:0,speed:0,running:false,crouched:false,tampering:false,disguise:'suit',hidden:true};
+ director.step(3,player);
+ assert.equal(door.closed,false);
+ guard.pos={...to};
+ director.step(1/60,player);
+ assert.equal(door.closed,true);
+ assert.equal(door.locked,true);
+});

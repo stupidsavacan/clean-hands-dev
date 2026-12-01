@@ -57,7 +57,6 @@ export function placePickupCoin(mesh:T.Mesh,rig:Rig,{at,progress}:CoinPickup){
 
 export function placePickupWeapon(o:T.Object3D,rig:Rig,{at,progress}:CoinPickup,yaw:number){
  const hand=rig.joints.get('handr')?.bone;
- o.visible=progress<COIN_STOW;
  if(progress<COIN_GRASP||!hand){
   const point=new T.Vector3(at.x,at.y,at.z);
   o.position.copy(o.parent?o.parent.worldToLocal(point):point);
