@@ -1,6 +1,11 @@
 {
  "_note": "2026-12-01：クラブのチャンス（ドロップ・密会）は engine/data-script.ts が読むデータ。書き方はそのファイルの先頭。座標は points、時刻はゲーム内の秒（720 = 12:00）。",
  "points": {
+  "lightRig": {
+   "x": 33.25,
+   "y": 0,
+   "z": 32.6
+  },
   "stairsTop": {
    "x": 13,
    "y": 3.5,
@@ -192,6 +197,31 @@
   "acts": {
    "drop_wires": ["technician"],
    "drop_lights": ["technician"]
+  }
+ },
+ "_jobs": "2026-12-01（クラブの新しい仕事、engine/jobs.ts）：ドロップの照明を仕込むと、40秒後に技術係が照明の具合を見に来て（8秒）、仕込みを元に戻す（もう一度仕込める）。技術係が倒れているか手が空かなければ店長が代わりに来る。誰も来られない時に技術係の服を着ていると、店長に頼まれる。ドロップで照明が落ちたら、技術係（いなければ店長）がDJブースで照明を確かめる（12秒、1回）。",
+ "jobs": {
+  "check_drop_lights": {
+   "when": {"flag": "drop_lights"},
+   "by": ["technician", "manager"],
+   "to": "lightRig",
+   "do": "work",
+   "heading": 0,
+   "after": 40,
+   "seconds": 8,
+   "say": "{label}が照明の具合を見に行く。",
+   "done": [{"unflag": "drop_lights"}, {"reopen": "drop_lights"}, {"notice": "照明の仕込みが元に戻された。"}],
+   "orPlayer": {"disguise": ["technician"], "say": "店長「技術の人、照明の様子がおかしい。見てくれないか」"}
+  },
+  "check_house_lights": {
+   "when": {"flag": "drop_blackout", "noFlag": "check_house_lights_done"},
+   "by": ["technician", "manager"],
+   "to": "technician_1",
+   "do": "work",
+   "heading": -1.5,
+   "after": 5,
+   "seconds": 12,
+   "say": "{label}がDJブースで照明を確かめる。"
   }
  },
  "holds": {
