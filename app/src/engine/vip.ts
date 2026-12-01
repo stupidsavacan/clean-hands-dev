@@ -64,6 +64,8 @@ export class VipProtection{
   events.on(e=>{if(e.type==='body.found'&&e.judgement!=='accident'&&config.searchEnforcers.enabled)this.startSearch();});
  }
  get lockedDown(){return !!this.lockdown;}
+ /** HD16's search is on: every guard sees through every outfit (engine/duties.ts: no blending meanwhile). */
+ get searching(){return this.clock.elapsed<this.searchUntil;}
  /** A body found by the target or their escort alarms them (the engine calls this from m3.onFound). */
  bodyFound(_body:Npc,witness:Npc){if(witness===this.target||witness===this.escort)this.alarm(_body.pos,'body');}
  /** Something near the target: a shot (kind small/loud), a crowd's scream, a body, the target seeing a crime. */

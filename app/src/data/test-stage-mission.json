@@ -100,6 +100,15 @@
  "tampering": [
   "breaker"
  ],
+ "_duties": "2026-12-01（HD21、engine/duties.ts）：技術係の服なら作業台で溶け込め、ブレーカーを人前で落としても怪しまれない。捜索中は溶け込めない。",
+ "duties": {
+  "blend": [
+   {"id": "BLEND_test_bench", "label": "作業台で作業する", "disguises": ["technician"], "action": "work", "x": 26.5, "z": 17.7, "floor": 0, "heading": 0}
+  ],
+  "acts": {
+   "breaker": ["technician"]
+  }
+ },
  "holds": {
   "breaker": {
    "done": [

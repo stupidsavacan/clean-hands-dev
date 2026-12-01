@@ -180,6 +180,20 @@
   "drop_wires",
   "drop_lights"
  ],
+ "_duties": "2026-12-01（HD21、engine/duties.ts）：服装ごとの溶け込み場所（blend）と、人前でしてよい行為（acts：長押しの id → その服装）。技術係の服なら照明の仕込みと配線は怪しまれない。捜索中（警備が捜索・追跡・戦闘中、HD16 の捜索中）は溶け込めない。",
+ "duties": {
+  "blend": [
+   {"id": "BLEND_club_bar", "label": "カウンターで給仕する", "disguises": ["bartender", "bottle_server"], "action": "serve", "x": 40, "z": 21, "floor": 0, "heading": -1.57},
+   {"id": "BLEND_club_cook", "label": "厨房で料理する", "disguises": ["chef"], "action": "cook", "x": 9.5, "z": 31.7, "floor": 0, "heading": 0},
+   {"id": "BLEND_club_wash", "label": "厨房で皿を洗う", "disguises": ["cleaner"], "action": "clean", "x": 7.6, "z": 34.4, "floor": 0, "heading": 0},
+   {"id": "BLEND_club_mop", "label": "トイレの床を拭く", "disguises": ["cleaner"], "action": "mop_floor", "x": 37, "z": 9.5, "floor": 0, "heading": 0},
+   {"id": "BLEND_club_rack", "label": "機材を点検する", "disguises": ["technician"], "action": "work", "x": 36.6, "z": 31.2, "floor": 0, "heading": 1}
+  ],
+  "acts": {
+   "drop_wires": ["technician"],
+   "drop_lights": ["technician"]
+  }
+ },
  "holds": {
   "drop_wires": {
    "done": [

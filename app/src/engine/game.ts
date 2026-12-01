@@ -39,6 +39,7 @@ import {withScriptDefaults} from './script';
 import {DialogueSystem} from '../dialogue';
 import {ClubCrowd} from './crowd';
 import {CrowdView} from './crowd-view';
+import {withDutyBlend} from './duties';
 import {ClubWeapons} from './weapons';
 import {ClubTrace} from './trace';
 import {PartyTraversal,ladderGeometry,traversalPoints} from '../party/traversal';
@@ -283,7 +284,7 @@ const combatRules=combatData as unknown as CombatRules,weaponDefs=weaponsData as
 // ROADMAP H15 (2026-11-06): radios the agent can switch on to bring someone over (devices.ts).
 const cleanerIds:string[]=(missionData as {cleaners?:string[]}).cleaners??[];
 const deviceDefs:DeviceDef[]=rawMap.devices??(missionData as {devices?:DeviceDef[]}).devices??[];
-const detData=detectionData as unknown as DetectionData;let detection=new DetectionSystem(director,events,m3.hotel,map.cameras as Camera[],detData,map);const itemTable=itemMaster(weaponDefs,rulesData.m4.items,detData.items);detection.items=itemTable;m4.items=itemTable;const detectionView=new DetectionView(scene,detection,map,group);let devices=new DeviceSystem(director,deviceDefs,f=>plateY(map,f),cleanerIds);
+const detData=withDutyBlend(detectionData as unknown as DetectionData,m53.blendSpots);let detection=new DetectionSystem(director,events,m3.hotel,map.cameras as Camera[],detData,map);detection.blendBlocked=()=>!!m53.blendBlocked?.();const itemTable=itemMaster(weaponDefs,rulesData.m4.items,detData.items);detection.items=itemTable;m4.items=itemTable;const detectionView=new DetectionView(scene,detection,map,group);let devices=new DeviceSystem(director,deviceDefs,f=>plateY(map,f),cleanerIds);
 // ROADMAP H06/H14/H17 (2026-11-06): blood that stays, and the cleaner who cleans it with the vacuum (chores.ts).
 let chores=new ChoreSystem(director,devices,cleanerIds);
 let combat=new CombatSystem(director,events,m3.hotel,combatRules,weaponDefs,map.reinforcements).stock(),wasFighting=false,qDown=-1,fireHeld=false,firePressed=false;const combatView=new CombatView(scene);combat.items=itemTable;
@@ -338,7 +339,7 @@ function startMission(){doors.reset();for(const v of doorViews)v.offset=v.state.
  // 2026-11-03: a stripped manager was found and the manager's suit still passed). Only guards learn it (compromisedBy).
   if(m4.isUndressed(body)){const outfit=body.outfit??m4.rules.roleDisguise[body.role]??'suit';director.compromised.add(outfit);if(outfit===m4.disguise)toast(`服を奪われた${body.label}が見つかった。警備がこの服を疑っている。`);}};
  if(!loadout.tools.includes('poison_lethal'))m53.poison=0;const carried=m4.extraInventory;m4.extraInventory=()=>[...(carried?.()??[]),...(isCase(detection.held)&&detection.caseGun?[detection.caseGun.id]:[]),...detection.back,...detection.pocket,...combat.guns.map(g=>g.id),...(coins>0?['coin']:[]),...(detection.held?[detection.held]:[])];
- combat=new CombatSystem(director,events,m3.hotel,combatRules,weaponDefs,map.reinforcements).stock();if(loadout.pistol){const at=pickups.find(p=>p.id===loadout.pickup);if(at)combat.stash(loadout.pistol,{x:at.x,y:plateY(map,at.floor),z:at.z});else combat.equip(loadout.pistol);}combatView.reset();detection=new DetectionSystem(director,events,m3.hotel,map.cameras as Camera[],detData,map);combat.items=itemTable;detection.items=itemTable;
+ combat=new CombatSystem(director,events,m3.hotel,combatRules,weaponDefs,map.reinforcements).stock();if(loadout.pistol){const at=pickups.find(p=>p.id===loadout.pickup);if(at)combat.stash(loadout.pistol,{x:at.x,y:plateY(map,at.floor),z:at.z});else combat.equip(loadout.pistol);}combatView.reset();detection=new DetectionSystem(director,events,m3.hotel,map.cameras as Camera[],detData,map);detection.blendBlocked=()=>!!m53.blendBlocked?.();combat.items=itemTable;detection.items=itemTable;
  // HD11: a case brought in starts in hand; a gun chosen to wait in it goes inside (out of sight; a frisk finds it).
  if(loadout.case){detection.held=loadout.case;if(loadout.pistol&&loadout.pickup===IN_CASE){const g=combat.guns.find(x=>x.id===loadout.pistol);if(g){combat.guns.splice(combat.guns.indexOf(g),1);if(combat.hand===g.id)combat.hand='';detection.caseGun=g;}}}m4.items=itemTable;detectionView.reset();devices=new DeviceSystem(director,deviceDefs,f=>plateY(map,f),cleanerIds);chores=new ChoreSystem(director,devices,cleanerIds);chores.onErrand=n=>schedule.states.delete(n.id);bindTrace();setBlackout(false);wasFighting=false;fireHeld=false;firePressed=false;
  for(const v of npcViews.splice(director.npcs.length))v.group.removeFromParent();npcViews.forEach((v,i)=>{v.bind(director.npcs[i]);v.npc.actionTime=i*.83;primeNpc(v);});panelProgress=0;panelDone=false;coins=loadout.tools.includes('coin')?rules.noise.coins:0;tampering=false;missionOver='';missionTime=0;peakSuspicion=0;clearCoinProps();(panelLamp.material as T.MeshStandardMaterial).color.set('#3fdc8c');(panelLamp.material as T.MeshStandardMaterial).emissive.set('#3fdc8c');$('#result-modal').classList.remove('open');}
