@@ -264,7 +264,7 @@ export class ClubCrowd {
    L.phase='back';run(false);
   };
   const reacting=!!origin&&time<c.started+m.delay;
-  // Away from their spot they stop dancing (they keep their pose: the baked poses are one per person).
+  // Away from their spot they stop dancing.
   const energy=L.phase==='home'?n.energy===.3?1:n.energy:.3;
   if(energy!==n.energy){n.energy=energy;this.changed=true;}
   switch(L.phase){
@@ -356,7 +356,7 @@ export class ClubCrowd {
    const x=t.x+(this.random()-.5)*t.width*.8,z=t.z+(this.random()-.5)*t.depth*.8;
    if(this.director.world.blocked(x,y,z,1.1))continue;
    const path=this.director.nav.find(n,{x,y,z});if(!path)return;
-   n.life.phase='wander';n.life.trip={path,i:0,stuck:0};return;
+   n.life.phase='wander';n.life.trip={path,i:0,stuck:0};this.changed=true;return;
   }
  }
  // F09: conversations take turns; the speaker gestures, the listener stays still, now and then both laugh.
@@ -386,7 +386,7 @@ export class ClubCrowd {
   this.stepTalks(time);
   for(const c of this.clusters){
    this.stepWander(c,time);
-   for(const n of c.people)this.stepPerson(n,c,time,p);
+   for(const n of c.people){const phase=n.life.phase;this.stepPerson(n,c,time,p);if(n.life.phase!==phase)this.changed=true;}
    if(!c.origin)continue;
    // Calm again once everyone is home; anyone still away long after is put back.
    const late=time>=c.until+3+(this.evacuation||this.data.reporters?(this.data.stay??20)*2+60:0);

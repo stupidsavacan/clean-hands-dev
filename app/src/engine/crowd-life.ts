@@ -13,6 +13,9 @@ import type {Position} from '../world.ts';
 export type Mood={delay:number;pace:number;freeze:boolean;brave:boolean};
 /** What an extra is doing besides standing at home. */
 export type Phase='home'|'flee'|'cower'|'evac'|'out'|'back'|'report'|'wander'|'visit';
+export function crowdPoseMode(n:{crouch:boolean;run:boolean;life:{phase:Phase}}){
+ return n.crouch?'crouch':n.run?'run':n.life.phase==='home'?'calm':'stand';
+}
 export type Trip={path:Position[];i:number;stuck:number};
 export type Life={
  mood:Mood;phase:Phase;trip:Trip|null;

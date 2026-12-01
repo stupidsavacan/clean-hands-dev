@@ -3,6 +3,7 @@ import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { ARM_DROP, Rig } from '../rig';
 import type { ClubCrowd, Extra } from './crowd';
+import {crowdPoseMode as modeOf} from './crowd-life.ts';
 
 const pixels=new WeakMap<T.Texture,ImageData>();
 function palettePixels(texture:T.Texture){
@@ -21,6 +22,7 @@ function palettePixels(texture:T.Texture){
 function bakedGeometry(template:T.Object3D,pose:string){
  const model=clone(template),rig=new Rig(model);
  const poses:Record<string,number[]> = {
+  stand:[0,0,.13,0,0,.13,0,0],
   bounce:[-.45,.42,.9,-.25,-.18,.65,.03,0],
   twist:[.28,.05,.26,-.65,-.28,1.12,.07,.30],
   raise:[-2.26,.76,.32,.08,-.02,.18,-.06,-.10],
@@ -107,9 +109,8 @@ function bakedGeometry(template:T.Object3D,pose:string){
 }
 
 // calm: the person's own pose; crouch: ducking from trouble; run: running to an exit or a guard (2026-12-01).
-type Mode='calm'|'crouch'|'run';
+type Mode=ReturnType<typeof modeOf>;
 type Batch={indices:number[];mesh:T.InstancedMesh;mode:Mode};
-const modeOf=(n:Extra):Mode=>n.crouch?'crouch':n.run?'run':'calm';
 type Snapshot={x:number;z:number;heading:number;energy:number;mode:Mode};
 export class CrowdView {
  readonly root=new T.Group();
@@ -162,6 +163,9 @@ export class CrowdView {
    this.root.add(mesh);this.batches.push({mesh,indices:g.indices,mode:'calm'});
   }
   for(const [model,indices] of panicGroups){
+   const standing=new T.InstancedMesh(bakedGeometry(models.get(model)!,'stand'),this.panicMaterial,indices.length);
+   standing.instanceMatrix.setUsage(T.DynamicDrawUsage);
+   this.root.add(standing);this.batches.push({mesh:standing,indices,mode:'stand'});
    const mesh=new T.InstancedMesh(bakedGeometry(models.get(model)!,'crouch'),this.panicMaterial,indices.length);
    mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
    this.root.add(mesh);this.batches.push({mesh,indices,mode:'crouch'});
