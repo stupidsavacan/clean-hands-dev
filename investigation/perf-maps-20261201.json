@@ -1,0 +1,48 @@
+{
+ "date": "2026-12-01T00:17:32.183Z",
+ "base": "http://127.0.0.1:5185/",
+ "method": "1280x720 DPR1, Chrome headless ANGLE D3D11, mission started, 2 s settle, 240 frames at the start point, medians",
+ "rows": [
+  {
+   "page": "club.html",
+   "fps": 90.1,
+   "p95FrameMs": 22.3,
+   "jsFrameMs": 13.08,
+   "drawCalls": 703,
+   "triangles": 94584,
+   "npcs": 36,
+   "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001638) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+  },
+  {
+   "page": "test-stage.html",
+   "fps": 90.1,
+   "p95FrameMs": 11.2,
+   "jsFrameMs": 4.06,
+   "drawCalls": 133,
+   "triangles": 7712,
+   "npcs": 5,
+   "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001638) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+  },
+  {
+   "page": "index.html",
+   "fps": 45,
+   "p95FrameMs": 33.3,
+   "jsFrameMs": 22.38,
+   "drawCalls": 653,
+   "triangles": 65680,
+   "npcs": 120,
+   "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001638) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+  },
+  {
+   "page": "party.html",
+   "fps": 45,
+   "p95FrameMs": 22.3,
+   "jsFrameMs": 17.43,
+   "drawCalls": 691,
+   "triangles": 42608,
+   "npcs": 60,
+   "gpu": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001638) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+  }
+ ],
+ "errors": []
+}
