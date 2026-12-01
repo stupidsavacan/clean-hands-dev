@@ -1868,5 +1868,17 @@
     "extras": "帯・胸章・制帽",
     "template": "suit",
     "recipe": "assets/characters/recipes/club_security.json"
+  },
+  {
+    "id": "club_technician",
+    "label": "クラブ技術係",
+    "group": "クラブ",
+    "top": "青緑のつなぎ",
+    "jacket": "なし",
+    "bottom": "青緑のつなぎ",
+    "shoes": "黒い作業靴",
+    "extras": "ファスナーと胸・背面の帯",
+    "template": "suit",
+    "recipe": "assets/characters/recipes/club_technician.json"
   }
 ]
