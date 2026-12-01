@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "assetMode": "generated",
+  "id": "club_security",
+  "rig": "cast.shared22.v1",
+  "body": {
+    "profile": "cast.male.v1",
+    "parameters": {}
+  },
+  "identity": {
+    "head": "cast.head.male.v1",
+    "face": "cast.face.male.v1",
+    "hair": {
+      "kind": "short",
+      "cell": 0
+    }
+  },
+  "palette": {
+    "id": "cast.palette.v1",
+    "overrides": {},
+    "imageName": "palette"
+  },
+  "parts": [
+    {
+      "part": "cast.head.male.v1",
+      "mesh": "Body",
+      "colors": {
+        "skin": 8
+      },
+      "parameters": {}
+    },
+    {
+      "part": "cast.face.male.v1",
+      "mesh": "Face",
+      "colors": {
+        "hair": 0
+      },
+      "parameters": {}
+    },
+    {
+      "part": "event.jacket.v1",
+      "mesh": "Outfit",
+      "colors": {
+        "color": 5,
+        "shirt": 0,
+        "trim": 13
+      },
+      "parameters": {
+        "kind": "security"
+      }
+    },
+    {
+      "part": "event.trousers.v1",
+      "mesh": "Outfit",
+      "colors": {
+        "color": 0
+      },
+      "parameters": {}
+    },
+    {
+      "part": "event.shoes.v1",
+      "mesh": "Outfit",
+      "colors": {
+        "upper": 0,
+        "sole": 15
+      },
+      "parameters": {}
+    },
+    {
+      "part": "cast.hands.v1",
+      "mesh": "Body",
+      "colors": {
+        "skin": 8
+      },
+      "parameters": {}
+    },
+    {
+      "part": "cast.hair.v1",
+      "mesh": "Hair",
+      "colors": {
+        "color": 0
+      },
+      "parameters": {
+        "kind": "short"
+      }
+    },
+    {
+      "part": "event.work-cap.v1",
+      "mesh": "Accessories",
+      "colors": {
+        "crown": 5,
+        "band": 0,
+        "brim": 0,
+        "badge": 3
+      },
+      "parameters": {}
+    }
+  ],
+  "specialOperations": [
+    {
+      "operation": "cast.face-morphs.v1",
+      "phase": "afterObjects",
+      "mesh": "Face"
+    },
+    {
+      "operation": "skin-roots.normalize.v1",
+      "phase": "afterExport"
+    }
+  ],
+  "output": {
+    "meshOrder": [
+      "Body",
+      "Outfit",
+      "Hair",
+      "Accessories",
+      "Face"
+    ],
+    "animationProfile": "cast.walk1.v1",
+    "exportProfile": "blender42.cast-nla.v1"
+  },
+  "label": "クラブ警備"
+}

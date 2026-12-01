@@ -1856,5 +1856,17 @@
     "extras": "金色のネクタイ",
     "template": "suit",
     "recipe": "assets/characters/recipes/club_manager.json"
+  },
+  {
+    "id": "club_security",
+    "label": "クラブ警備",
+    "group": "クラブ",
+    "top": "濃色のシャツ",
+    "jacket": "青い制服上着",
+    "bottom": "スラックス",
+    "shoes": "革靴",
+    "extras": "帯・胸章・制帽",
+    "template": "suit",
+    "recipe": "assets/characters/recipes/club_security.json"
   }
 ]
