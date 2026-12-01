@@ -85,6 +85,13 @@
  },
  "acts": [
   {
+   "id": "sabotage_radio",
+   "label": "ラジカセを細工する",
+   "at": {"x": 4, "y": 0, "z": 9.2},
+   "seconds": 1.5,
+   "tool": {"item": "wrench", "label": "スパナでラジカセを細工する", "seconds": 1.5, "required": true, "missing": "ラジカセの細工にはスパナが要る。"}
+  },
+  {
    "id": "breaker",
    "label": "作業場のブレーカーを落とす",
    "at": {
@@ -98,11 +105,17 @@
  ],
  "_note": "2026-12-01：engine/data-script.ts が読む。ブレーカーを落とすと作業場が暗いまま（darkWhile）。",
  "tampering": [
+  "sabotage_radio",
   "breaker"
  ],
  "holds": {
+  "sabotage_radio": {
+   "done": [{"deviceFault": {"id": "test-radio", "broken": true}}]
+  },
   "breaker": {
+   "blocked": [{"if": {"deviceBroken": "breaker"}, "text": "作業場のブレーカーは落ちている。"}],
    "done": [
+    {"deviceFault": {"id": "breaker", "broken": true}},
     {
      "notice": "作業場の明かりが消えた。"
     }
@@ -149,6 +162,7 @@
    "seconds": 10,
    "say": "{label}がブレーカーを直しに行く。",
    "done": [
+    {"deviceFault": {"id": "breaker", "broken": false}},
     {
      "unflag": "breaker"
     },

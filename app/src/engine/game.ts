@@ -562,6 +562,8 @@ function traceContext(){
 }
 function bindTrace(){
  director.doors=doors;
+ m53.setDeviceFault=(id,broken)=>devices.setBroken(id,broken);
+ m53.isDeviceBroken=id=>devices.isBroken(id);
  director.soundClear=(at,listener)=>doors.soundClear(at,listener);
  director.incidents.onEvent=event=>trace.incident(clock.elapsed,event);
  const record=(n:Director['npcs'][number],reaction:string,reason:string,sense:'sight'|'sound',at:Position)=>
@@ -662,11 +664,12 @@ function devicePose(n:Npc){
  const contact=devices.contact(n);
  if(!contact)return;
  const {device,seconds}=contact,obj=deviceViews.get(device.id)?.obj;
- return obj&&deviceControl(obj,device.kind,seconds,visualGround);
+ return obj&&device.kind!=='breaker'?deviceControl(obj,device.kind,seconds,visualGround):undefined;
 }
 // Each device's model on its surface, and, while it plays, rings going out from its front.
 const deviceViews=new Map<string,{obj:T.Object3D;ring:T.Mesh;stream?:T.Mesh;spill?:T.Mesh}>();
 function renderDevices(now:number){for(const d of devices.devices){let v=deviceViews.get(d.id);const y=plateY(map,d.floor)+d.y;
+ if(d.kind==='breaker')continue;
  if(!v){const obj=itemModel(DEVICE_KINDS[d.kind].model);if(!obj)continue;obj.name='device-'+d.id;group(d.floor).add(obj);
   const ring=new T.Mesh(new T.RingGeometry(.3,.34,32),new T.MeshBasicMaterial({color:'#f2c14e',transparent:true,opacity:.8,depthWrite:false,side:T.DoubleSide}));ring.position.set(d.x+Math.sin(d.heading)*.12,y+.12,d.z+Math.cos(d.heading)*.12);ring.rotation.y=d.heading;group(d.floor).add(ring);v={obj,ring};deviceViews.set(d.id,v);
   const outlet=obj.getObjectByName('WATER_OUTLET'),drain=obj.getObjectByName('DRAIN');

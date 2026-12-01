@@ -7,13 +7,36 @@ import {CollisionWorld,plateY} from '../src/world.ts';
 import {NavGrid} from '../src/nav.ts';
 import {sightBoxes} from '../src/sight.ts';
 import {ClubTrace} from '../src/engine/trace.ts';
-import {CALL_EVERY,DeviceSystem,DEVICE_KINDS,type DeviceDef} from '../src/devices.ts';
+import {CALL_EVERY,DeviceSystem,DEVICE_KINDS,OFF_SECONDS,type DeviceDef} from '../src/devices.ts';
 const json=(f:string)=>JSON.parse(readFileSync(new URL('../src/data/'+f,import.meta.url),'utf8'));
 const map=json('marina.json'),rules=json('rules.json');
 const radio:DeviceDef={id:'r',kind:'radio',label:'ラジカセ',x:-8,z:7,y:.9,floor:0,heading:0,approach:{x:-8,z:8}};
 function setup(){const level=structuredClone(map) as Mission;level.npcs=[{id:'w',role:'waiter',label:'給仕',floor:0,route:[[-3,8,600]],look:[-2,8]}];
  const world=new CollisionWorld(level),d=new Director(level,world,new NavGrid(world),sightBoxes(level),rules as Rules);return {d,s:new DeviceSystem(d,[radio],f=>plateY(level,f)),n:d.npcs[0]};}
 const far={x:30,y:0,z:30,floor:0,speed:0,running:false,crouched:false,tampering:false,disguise:'suit'};
+test('HD23: every device kind gets a fault inspection and stays broken until a script repairs it',()=>{
+ for(const kind of Object.keys(DEVICE_KINDS) as DeviceDef['kind'][]){
+  const {d,n}=setup();
+  const s=new DeviceSystem(d,[{...radio,kind}],()=>0),at=s.spot(radio);
+  assert.equal(s.setBroken('r',true),true);
+  s.step(1/30);
+  assert.equal(s.responders.get('r'),n,kind);
+  for(let t=0;t<25&&!s.snapshot().inspected.length;t+=1/30){
+   d.step(1/30,far);s.step(1/30);
+  }
+  assert.deepEqual(s.snapshot().inspected,['r'],kind);
+  assert.ok(Math.hypot(n.pos.x-at.x,n.pos.z-at.z)<.8,kind);
+  d.step(OFF_SECONDS+CALL_EVERY,far);s.step(OFF_SECONDS+CALL_EVERY);
+  assert.ok(s.isBroken('r'),kind);
+  assert.equal(s.responders.has('r'),false);
+  assert.equal(s.toggle(at),null);
+  assert.equal(s.setBroken('r',false),true);
+  assert.equal(s.isBroken('r'),false);
+  assert.equal(s.setBroken('r',true),true);
+  assert.deepEqual(s.snapshot().inspected,[]);
+ }
+});
+
 test('C07 simultaneous devices assign different responders and preserve each destination',()=>{
  const {d,n}=setup();
  d.addNpc({...d.mission.npcs[0],id:'other',route:[[-2,8,600]]});

@@ -9,7 +9,6 @@ const todo:[string,string][]=[
  ['HD20','a trespasser is escorted to the exit; following ends it without suspicion'],
  ['HD21','blend-in spots and the acts each disguise may do in public come from stage data'],
  ['HD22','incidents carry a weight and guards take the heavier; told knowledge arrives late and expires'],
- ['HD23','someone comes to look at any broken device'],
  ['HD24','leading by talk only happens in chance scripts'],
  ['HD29','a guard walks to the true place of a noise heard through a wall'],
  ['HD30','witnesses of one incident make one report'],

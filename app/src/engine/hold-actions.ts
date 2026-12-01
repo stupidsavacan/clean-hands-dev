@@ -10,7 +10,7 @@ import type {Position} from '../world.ts';
 
 export type HoldSpot={id:string;label:string;at:Position;seconds:number;
  /** Held in the hand, the spot takes `seconds` instead and shows `label`. */
- tool?:{item:string;label:string;seconds:number};
+ tool?:{item:string;label:string;seconds:number;required?:boolean;missing?:string};
  /** Can be used again after it is done (the club's office intercom). */
  repeat?:boolean};
 export type HoldAction={id:string;elapsed:number;duration:number;start:Position;tool?:string};
@@ -44,11 +44,14 @@ export class HoldActions{
   }
   return best;
  }
+ private unavailable(s:HoldSpot,p:PlayerView){
+  return this.blocked(s,p)||(s.tool?.required&&!this.tool(s)?s.tool.missing??s.tool.label:'');
+ }
  private tool(s:HoldSpot){return s.tool&&this.heldItem()===s.tool.item?s.tool:undefined;}
  prompt(p:PlayerView){
   if(this.action)return {text:'E 長押し 操作中…',progress:this.progress};
   const s=this.spot(p);if(!s)return null;
-  return {text:this.blocked(s,p)||`E 長押し ${this.tool(s)?.label??s.label}`,progress:0};
+  return {text:this.unavailable(s,p)||`E 長押し ${this.tool(s)?.label??s.label}`,progress:0};
  }
  /** True while E is used here (so nothing else takes it this frame). */
  step(dt:number,p:PlayerView,keys:Set<string>,suppressed=false){
@@ -56,7 +59,7 @@ export class HoldActions{
   if(!held)this.released=true;
   if(this.action){
    const a=this.action,s=this.spot(p);
-   if(suppressed||!held||s?.id!==a.id||!this.reach(p,a.start)||this.blocked(s,p)||a.tool&&this.heldItem()!==a.tool){this.action=null;this.released=false;return true;}
+   if(suppressed||!held||s?.id!==a.id||!this.reach(p,a.start)||this.unavailable(s,p)||a.tool&&this.heldItem()!==a.tool){this.action=null;this.released=false;return true;}
    a.elapsed+=dt;
    if(a.elapsed>=a.duration){
     if(a.tool)this.events.emit({type:'item.used',time:this.clock.elapsed,id:a.tool});
@@ -67,7 +70,7 @@ export class HoldActions{
   }
   if(suppressed||!held||!this.released)return false;
   const s=this.spot(p);
-  if(!s||this.blocked(s,p))return false;
+  if(!s||this.unavailable(s,p))return false;
   const tool=this.tool(s);
   this.action={id:s.id,elapsed:0,duration:tool?.seconds??s.seconds,start:{x:p.x,y:p.y,z:p.z},tool:tool?.item};
   return true;
