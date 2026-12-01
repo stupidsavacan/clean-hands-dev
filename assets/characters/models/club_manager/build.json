@@ -1,0 +1,29 @@
+{
+  "id": "club_manager",
+  "recipe": "recipes/club_manager.json",
+  "output": "models/club_manager/club_manager.glb",
+  "sha256": "e8c7f58274ccc333690b8bb0ef22389c377ad3bb033d31674e39d47837cba1ac",
+  "blender": "4.2.16 LTS",
+  "meshes": {
+    "Body": {
+      "vertices": 99,
+      "triangles": 146
+    },
+    "Outfit": {
+      "vertices": 509,
+      "triangles": 635
+    },
+    "Hair": {
+      "vertices": 24,
+      "triangles": 22
+    },
+    "Accessories": {
+      "vertices": 9,
+      "triangles": 5
+    },
+    "Face": {
+      "vertices": 28,
+      "triangles": 14
+    }
+  }
+}

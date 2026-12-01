@@ -1844,5 +1844,17 @@
     "extras": "なし",
     "template": "suit",
     "recipe": "assets/characters/recipes/club_guest_sand.json"
+  },
+  {
+    "id": "club_manager",
+    "label": "クラブ店長",
+    "group": "クラブ",
+    "top": "生成りのシャツ",
+    "jacket": "黒い上着",
+    "bottom": "スラックス",
+    "shoes": "革靴",
+    "extras": "金色のネクタイ",
+    "template": "suit",
+    "recipe": "assets/characters/recipes/club_manager.json"
   }
 ]
