@@ -1,0 +1,25 @@
+{
+  "id": "test_lighting",
+  "recipe": "recipes/test_lighting.json",
+  "output": "models/test_lighting/test_lighting.glb",
+  "sha256": "c6a48dd873e79f9b40dcde847855289756dd57f0e9b1f9b787aa049b8ed1edde",
+  "blender": "4.2.16 LTS",
+  "meshes": {
+    "Body": {
+      "vertices": 99,
+      "triangles": 146
+    },
+    "Outfit": {
+      "vertices": 744,
+      "triangles": 752
+    },
+    "Hair": {
+      "vertices": 24,
+      "triangles": 22
+    },
+    "Face": {
+      "vertices": 28,
+      "triangles": 14
+    }
+  }
+}

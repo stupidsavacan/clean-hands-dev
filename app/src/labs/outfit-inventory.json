@@ -1904,5 +1904,17 @@
     "extras": "金色のネクタイ",
     "template": "suit",
     "recipe": "assets/characters/recipes/test_host.json"
+  },
+  {
+    "id": "test_lighting",
+    "label": "照明係",
+    "group": "テスト用ステージ",
+    "top": "青紫のつなぎ",
+    "jacket": "なし",
+    "bottom": "青紫のつなぎ",
+    "shoes": "黒い作業靴",
+    "extras": "ファスナーと背面の二本帯",
+    "template": "suit",
+    "recipe": "assets/characters/recipes/test_lighting.json"
   }
 ]
