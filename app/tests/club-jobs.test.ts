@@ -44,7 +44,7 @@ function club(){
 function rig(g:ReturnType<typeof club>){g.field.holds.done.add('drop_lights');g.field.run([{flag:'drop_lights'}]);}
 const rigAt=stage.points.lightRig;
 
-test('club job: rigged drop lights bring the technician to check them, and he puts them back',()=>{
+test('club job: rigged drop lights bring the technician to look at them; looking does not undo the rig',()=>{
  const g=club(),tech=g.npc('technician');
  g.run(1);rig(g);
  g.run(35);
@@ -54,8 +54,7 @@ test('club job: rigged drop lights bring the technician to check them, and he pu
  assert.ok(g.said.some(s=>s.includes('照明の具合を見に行く')),g.said.join(' / '));
  assert.ok(g.until(()=>g.flags().has('check_drop_lights_done'),120),'checked '+JSON.stringify(tech.pos));
  assert.ok(gap(tech.pos,rigAt)<1.2,'at the light rig');
- assert.ok(!g.flags().has('drop_lights'),'the rig is undone');
- assert.ok(!g.field.holds.done.has('drop_lights'),'and the agent can rig it again');
+ assert.ok(g.flags().has('drop_lights'),'the rig stays set for the drop');
 });
 
 test('club job: with the technician down the manager stands in; with both down, the agent in overalls is asked',()=>{

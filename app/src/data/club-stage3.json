@@ -210,7 +210,8 @@
    "after": 40,
    "seconds": 8,
    "say": "{label}が照明の具合を見に行く。",
-   "done": [{"unflag": "drop_lights"}, {"reopen": "drop_lights"}, {"notice": "照明の仕込みが元に戻された。"}],
+   "_done": "2026-12-01: looking does not undo the rig (as in HITMAN, a set-up chance stays until it fires); the check only brings someone over.",
+   "done": [],
    "orPlayer": {"disguise": ["technician"], "say": "店長「技術の人、照明の様子がおかしい。見てくれないか」"}
   },
   "check_house_lights": {
