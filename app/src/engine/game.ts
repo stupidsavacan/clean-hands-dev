@@ -632,10 +632,10 @@ function devicePose(n:Npc){
  return obj&&deviceControl(obj,device.kind,seconds,visualGround);
 }
 // Each device's model on its surface, and, while it plays, rings going out from its front.
-const deviceViews=new Map<string,{obj:T.Object3D;ring:T.Mesh;stream?:T.Mesh;spill?:T.Mesh}>();
+const deviceViews=new Map<string,{obj:T.Object3D;ring:T.Mesh;stream?:T.Mesh;spill?:T.Mesh;lever?:T.Object3D}>();
 function renderDevices(now:number){for(const d of devices.devices){let v=deviceViews.get(d.id);const y=plateY(map,d.floor)+d.y;
  if(!v){const obj=itemModel(DEVICE_KINDS[d.kind].model);if(!obj)continue;obj.name='device-'+d.id;group(d.floor).add(obj);
-  const ring=new T.Mesh(new T.RingGeometry(.3,.34,32),new T.MeshBasicMaterial({color:'#f2c14e',transparent:true,opacity:.8,depthWrite:false,side:T.DoubleSide}));ring.position.set(d.x+Math.sin(d.heading)*.12,y+.12,d.z+Math.cos(d.heading)*.12);ring.rotation.y=d.heading;group(d.floor).add(ring);v={obj,ring};deviceViews.set(d.id,v);
+  const ring=new T.Mesh(new T.RingGeometry(.3,.34,32),new T.MeshBasicMaterial({color:'#f2c14e',transparent:true,opacity:.8,depthWrite:false,side:T.DoubleSide}));ring.position.set(d.x+Math.sin(d.heading)*.12,y+.12,d.z+Math.cos(d.heading)*.12);ring.rotation.y=d.heading;group(d.floor).add(ring);v={obj,ring,lever:obj.getObjectByName('FAUCET_LEVER')};deviceViews.set(d.id,v);
   const outlet=obj.getObjectByName('WATER_OUTLET'),drain=obj.getObjectByName('DRAIN');
   if(outlet&&drain){
    const a=obj.worldToLocal(outlet.getWorldPosition(new T.Vector3())),b=obj.worldToLocal(drain.getWorldPosition(new T.Vector3()));
@@ -647,7 +647,7 @@ function renderDevices(now:number){for(const d of devices.devices){let v=deviceV
  }
  // Where it is now (a vacuum cleaner is carried about).
  v.obj.position.set(d.x,y,d.z);v.obj.rotation.y=d.heading;v.ring.position.set(d.x+Math.sin(d.heading)*.12,y+.12,d.z+Math.cos(d.heading)*.12);v.ring.rotation.y=d.heading;
- const on=devices.on.has(d.id),k=now/700%1;v.ring.visible=on&&d.kind!=='sink';if(v.stream)v.stream.visible=on;if(v.spill)v.spill.visible=devices.overflowing.has(d.id);if(on){v.ring.scale.setScalar(1+k*1.6);(v.ring.material as T.MeshBasicMaterial).opacity=.8*(1-k);}}
+ const on=devices.on.has(d.id),k=now/700%1;v.ring.visible=on&&d.kind!=='sink';if(v.lever)v.lever.rotation.y=on?Math.PI/5:0;if(v.stream)v.stream.visible=on;if(v.spill)v.spill.visible=devices.overflowing.has(d.id);if(on){v.ring.scale.setScalar(1+k*1.6);(v.ring.material as T.MeshBasicMaterial).opacity=.8*(1-k);}}
  // Blood and water remain on the floor until they are cleaned.
  const live=new Set(chores.messes.map(m=>m.id));for(const [id,mesh] of messViews)if(!live.has(id)){mesh.removeFromParent();mesh.geometry.dispose();(mesh.material as T.Material).dispose();messViews.delete(id);}
  for(const m of chores.messes){let mesh=messViews.get(m.id);if(!mesh){mesh=new T.Mesh(new T.CircleGeometry(.5,20),new T.MeshBasicMaterial({color:m.kind==='water'?'#6ea9c0':'#5a0d0d',transparent:true,depthWrite:false}));mesh.rotation.x=-Math.PI/2;mesh.scale.set(1,m.kind==='water'?1.22:.75,1);mesh.position.set(m.pos.x,m.pos.y+.02,m.pos.z);mesh.renderOrder=1;mesh.name=m.kind+'-'+m.id;scene.add(mesh);messViews.set(m.id,mesh);}
