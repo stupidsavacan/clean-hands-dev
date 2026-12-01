@@ -170,7 +170,7 @@ export class M3System{
  discover(){for(const body of this.director.npcs){if(body.life==='active'||body.bodyMode!=='ground'||body.fall<1)continue;
    for(const n of this.director.npcs){if(!n.active||n.busy||n===body||!n.guard&&n.witnessCooldown>0||!this.sees(n,body))continue;if(n.guard)this.rescue.request(body);const key=body.id+':'+body.life;let known=this.discovered.get(key);if(!known){known=new Set();this.discovered.set(key,known);}if(known.has(n.id))continue;known.add(n.id);
     const incident=this.director.incidents.identify(body,'body',key);
-    n.learn({eventType:'body',estimatedOrigin:{...body.pos},confirmedActor:false,confidence:1,observedAt:this.elapsed,incidentId:incident.id});
+    n.learn({eventType:'body',estimatedOrigin:{...body.pos},confirmedActor:false,confidence:1,observedAt:this.elapsed,incidentId:incident.id,sense:'sight'});
     this.director.incidents.write(incident,'noticed',body.pos,n.id,'sight');
     // E13 (2026-12-01): a guard who finds someone out cold asks for the rescue (the board credits whoever takes it to them).
     if(n.guard)this.rescue.request(body,n);
@@ -191,7 +191,7 @@ export class M3System{
     // (a floor apart counts as BACKUP_FLOOR_M metres), instead of everyone within a flat radio radius.
     if(n.guard)for(const g of this.backup(n,body.pos,BODY_BACKUP,incident.id)){
      g.radio(body.pos,this.director.rules,{eventType:'report',estimatedOrigin:{...body.pos},confirmedActor:false,confidence:.8,
-      observedAt:this.elapsed,sourceNpcId:n.id,incidentId:incident.id});
+      observedAt:this.elapsed,sourceNpcId:n.id,incidentId:incident.id,sense:'radio'});
      this.director.incidents.write(incident,'reported',body.pos,g.id,'radio',n.id);
     }
    }}}
