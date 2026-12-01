@@ -3906,6 +3906,97 @@
   }
  },
  "schedulePlaces": {
+  "guest_01_seat": {
+   "x": 5.65,
+   "y": 0,
+   "z": 16.56,
+   "heading": 1.5707963267948966,
+   "label": "ラウンジの席",
+   "outdoor": false,
+   "seat": {
+    "furniture": "sofa-lounge-west",
+    "height": 0.45,
+    "back": 0.54
+   }
+  },
+  "guest_02_seat": {
+   "x": 5.65,
+   "y": 0,
+   "z": 17.28,
+   "heading": 1.5707963267948966,
+   "label": "ラウンジの席",
+   "outdoor": false,
+   "seat": {
+    "furniture": "sofa-lounge-west",
+    "height": 0.45,
+    "back": 0.54
+   }
+  },
+  "guest_03_seat": {
+   "x": 5.65,
+   "y": 0,
+   "z": 18,
+   "heading": 1.5707963267948966,
+   "label": "ラウンジの席",
+   "outdoor": false,
+   "seat": {
+    "furniture": "sofa-lounge-west",
+    "height": 0.45,
+    "back": 0.54
+   }
+  },
+  "guest_04_seat": {
+   "x": 5.65,
+   "y": 0,
+   "z": 18.72,
+   "heading": 1.5707963267948966,
+   "label": "ラウンジの席",
+   "outdoor": false,
+   "seat": {
+    "furniture": "sofa-lounge-west",
+    "height": 0.45,
+    "back": 0.54
+   }
+  },
+  "guest_05_seat": {
+   "x": 5.65,
+   "y": 0,
+   "z": 19.44,
+   "heading": 1.5707963267948966,
+   "label": "ラウンジの席",
+   "outdoor": false,
+   "seat": {
+    "furniture": "sofa-lounge-west",
+    "height": 0.45,
+    "back": 0.54
+   }
+  },
+  "guest_06_seat": {
+   "x": 8.56,
+   "y": 0,
+   "z": 28.55,
+   "heading": 3.141592653589793,
+   "label": "ラウンジの席",
+   "outdoor": false,
+   "seat": {
+    "furniture": "sofa-lounge-north",
+    "height": 0.45,
+    "back": 0.54
+   }
+  },
+  "guest_10_seat": {
+   "x": 11.44,
+   "y": 0,
+   "z": 28.55,
+   "heading": 3.141592653589793,
+   "label": "ラウンジの席",
+   "outdoor": false,
+   "seat": {
+    "furniture": "sofa-lounge-north",
+    "height": 0.45,
+    "back": 0.54
+   }
+  },
   "guest_01_0": {
    "x": 17,
    "y": 0,

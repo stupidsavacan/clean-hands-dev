@@ -130,7 +130,7 @@ def sink_ring(half_width, back, front, height, corner):
     ]]
 
 
-def build_sink():
+def build_sink(root, material):
     # Floor-centred vanity, cabinet doors and user approach on +Z in glTF.
     m = Mesh()
     m.box((-.35, -.188, 0), (.35, .258, .12), GRAPHITE)                       # recessed toe kick
@@ -189,9 +189,21 @@ def build_sink():
     m.tube(fz(.014, 1.013), outlet, .014, 10, GRAPHITE)
 
     m.tube(fz(-.217, .893, .13), fz(-.217, .937, .13), .029, 10, METAL)     # mixer base
-    m.box((.112, .145, .93), (.148, .231, .949), STEELBLUE)                    # lever towards the bowl
-    return m, {'HANDLE': fz(-.153, .949, .13), 'WATER_OUTLET': outlet,
+    body = m.build('sink_mesh', material)
+    body.parent = root
+    pivot = fz(-.217, .937, .13)
+    lever = Mesh()
+    lever.box((-.018, -.072, -.007), (.018, .014, .012), STEELBLUE)
+    moving = lever.build('FAUCET_LEVER', material)
+    moving.parent = root
+    moving.location = pivot
+    empty('HANDLE', fz(.064, .012), moving)
+    anchors = {'HANDLE': fz(-.153, .949, .13), 'WATER_OUTLET': outlet,
                'DRAIN': drain, 'STAND': fz(.64, 0)}
+    for name, point in anchors.items():
+        if name != 'HANDLE':
+            empty(name, point, root)
+    return m.v + [tuple(a + b for a, b in zip(v, pivot)) for v in lever.v], anchors
 
 
 def build_moving_head(root, material):
@@ -377,7 +389,7 @@ def make(aid):
     kind, fn, label = PROPS[aid]
     bpy.ops.wm.read_factory_settings(use_empty=True)
     root = bpy.data.objects.new(aid, None); bpy.context.collection.objects.link(root)
-    if aid == 'moving_head':
+    if aid in ('moving_head', 'sink'):
         vertices, anchors = fn(root, base.palette_material())
     else:
         mesh, anchors = fn()

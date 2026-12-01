@@ -2,9 +2,10 @@ import type {Director,Npc} from './ai.ts';
 import type {MissionEvents} from './events.ts';
 import {floorOf,type Position} from './world.ts';
 import {expandSchedule,type ScheduleSource} from './engine/routines.ts';
+import {ScheduledSeats,SEAT_ARRIVAL,type Seat} from './engine/scheduled-seats.ts';
 
 export type ScheduleRules={loop:number;indoorTimeout:number;outdoorTimeout:number;arrival:number;fastForward:number;movementSpeed:number};
-export type SchedulePlace=Position&{label:string;outdoor:boolean;heading:number};
+export type SchedulePlace=Position&{label:string;outdoor:boolean;heading:number;seat?:Seat};
 export type PlanEntry={from:number;to:number;place:string;do:string;with?:string;event?:string};
 // standOff: where the escort stands instead while the leader does a given thing (bodyguards step back from the speech).
 export type ActorPlan={plan:PlanEntry[];follow?:string;offset?:number[];standOff?:Record<string,number[]>};
@@ -35,6 +36,7 @@ export function validateSchedule(data:ScheduleData,places:Record<string,Schedule
 
 export class ScheduleSystem{
  readonly states=new Map<string,ActorState>();
+ readonly seats=new ScheduledSeats();
  private readonly actors=new Map<string,Npc>();
  readonly data:ScheduleData;readonly places:Record<string,SchedulePlace>;readonly director:Director;readonly clock:MissionClock;readonly events:MissionEvents;
  // `data` may describe actors by routine (engine/routines.ts); they get their plans here, before anything reads them.
@@ -51,15 +53,17 @@ export class ScheduleSystem{
   const s:ActorState=changed?{id,slot,cycle:this.clock.cycle,place:entry.place,action:actor.follow?'escort':entry.do,phase:'moving',travel:0,limit:this.places[entry.place].outdoor||this.director.outdoorAt(n.pos)?this.clock.rules.outdoorTimeout:this.clock.rules.indoorTimeout,timedOut:false}:old;
   this.states.set(id,s);n.scheduleAction='';n.scheduleTarget=null;n.scheduleHeading=null;
   n.scheduledAway=entry.do==='absent'&&n.life==='active';if(changed&&n.scheduledAway){n.pos={x:this.places[entry.place].x,y:this.places[entry.place].y,z:this.places[entry.place].z};n.speed=0;}
-  if(!n.active){s.phase=n.scheduledAway?'away':'inactive';n.speed=0;continue;}
-  if(n.busy||n.state!=='patrol'){s.phase='paused';continue;}
+  if(!n.active){this.seats.step(n,undefined,dt);s.phase=n.scheduledAway?'away':'inactive';n.speed=0;continue;}
+  if(n.busy||n.state!=='patrol'){this.seats.step(n,undefined,dt);s.phase='paused';continue;}
   if(!changed&&old?.phase==='paused'){s.travel=0;s.limit=this.places[entry.place].outdoor||this.director.outdoorAt(n.pos)?this.clock.rules.outdoorTimeout:this.clock.rules.indoorTimeout;s.timedOut=false;s.phase='moving';}
   let goal:Position=n.scriptedGoal??this.places[entry.place];
   // A scripted errand (a chance, a safe room, an evacuation) takes the escort off their leader too.
   if(actor.follow&&!n.scriptedGoal){const leader=this.actors.get(actor.follow)!;if(!leader.active){s.phase='paused';n.speed=0;continue;}goal={...leader.pos};const usual=actor.offset??[1,1],aside=actor.standOff?.[leader.scheduleAction];
    // The stood-back spot if it is open, else the usual one; never onto the leader herself unless both are blocked.
    if(floorOf(n.pos.y)===floorOf(goal.y))for(const o of aside?[aside,usual]:[usual]){const candidate={x:goal.x+o[0],y:goal.y,z:goal.z+o[1]};if(this.director.nav.clear(goal,candidate)){goal=candidate;break;}}}
-  const arrived=Math.hypot(n.pos.x-goal.x,n.pos.z-goal.z)<=this.clock.rules.arrival&&Math.abs(n.pos.y-goal.y)<.3;
+  const place=this.places[entry.place],seat=s.action==='sit'&&!n.scriptedGoal&&place.seat?place:undefined;
+  const arrived=Math.hypot(n.pos.x-goal.x,n.pos.z-goal.z)<=(seat?SEAT_ARRIVAL:this.clock.rules.arrival)&&Math.abs(n.pos.y-goal.y)<.3;
+  if(this.seats.step(n,arrived?seat:undefined,dt)){s.phase='moving';continue;}
   if(!arrived&&(!s.timedOut||n.scriptedGoal)){s.travel+=dt;const timeout=s.limit;
    if(s.travel>=timeout&&!actor.follow&&!n.scriptedGoal)s.timedOut=true;else{n.scheduleTarget=goal;s.phase='moving';continue;}}
   s.phase='acting';n.scheduleAction=n.scriptedGoal?n.scriptedAction:s.action;n.scheduleHeading=n.scriptedGoal?n.scriptedHeading??this.places[entry.place].heading:this.places[entry.place].heading;

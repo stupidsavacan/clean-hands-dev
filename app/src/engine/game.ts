@@ -1,5 +1,7 @@
 import {carriedPoints} from '../carry-sight';
 import {DoorSystem,type DoorDef} from '../doors';
+import {DoorMotion} from './door-motion';
+import {TerrainFall} from './terrain-fall';
 // The shared game engine (2026-11-04). Every map runs this file: club/main.ts, and any map made from now on, passes its
 // data and its few map-only pieces (engine/types.ts GameDef) to runGame. Fix or add a system here, or in the modules it
 // uses, and every map gets it. Do not copy this file for a new map. (The hotel src/main.ts and the party
@@ -8,6 +10,7 @@ import * as T from 'three';
 import {LandedCoinPickups} from '../coin-pickup.ts';
 import {coinMesh,renderHeldCoins} from '../coin-pickup-pose.ts';
 import {applyTraversalPose,traversalContacts} from '../traversal-pose.ts';
+import {sampleContactTraversal,traversalSupport} from '../traversal-contact.ts';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -70,6 +73,7 @@ import scoringData from '../data/scoring.json';
 import type partyMap from '../data/party.json';
 import type partyMission from '../data/party-mission.json';
 import type {EngineSchedule,GameDef,MissionScript,TrainingDef} from './types';
+import type {SchedulePlace} from '../schedule';
 import {Ambience,type AmbienceData} from './ambience';
 import '../style.css';
 export type {GameDef,MissionScript} from './types';
@@ -171,7 +175,16 @@ const coverIds=coveredIds(map.blockers as Block[]);
 type Prefab='safe'|'bookshelf'|'cabinet'|'locker'|'none';
 const prefabOf=(b:Block&{prefab?:string}):Prefab|undefined=>b.prefab as Prefab|undefined??(b.id.startsWith('shelf-')?'cabinet':undefined);
 const drawnBySystem=new Set([...(map.hides as {id:string}[]).map(h=>h.id),...(rawMap.devices??(missionData as {devices?:DeviceDef[]}).devices??[]).map(d=>d.id)]);
+const sofaSeats=new Map(Object.values(map.schedulePlaces as Record<string,SchedulePlace>).flatMap(p=>p.seat?[[p.seat.furniture,p] as const]:[]));
 for(const b of map.blockers){const prefab=prefabOf(b);if(prefab==='none'||prefab==='locker'||drawnBySystem.has(b.id)||def.decoratedBlockers?.has(b.id)||seeThrough(b.id)||coverIds.has(b.id))continue;const color=PROP.find(([k])=>b.id.startsWith(k))?.[1]??'#8b9c88',parent=group(b.floor??0);
+ const seat=sofaSeats.get(b.id);
+ if(seat?.seat){
+  const nx=Math.round(Math.sin(seat.heading)),nz=Math.round(Math.cos(seat.heading));
+  const back=.21;
+  box('COL_'+b.id,b.x,b.y,b.z,b.w,seat.seat.height,b.d,color,parent);
+  box(b.id+'-back',b.x-nx*(b.w-back)/2,b.y+seat.seat.height,b.z-nz*(b.d-back)/2,nx?back:b.w,b.h-seat.seat.height,nz?back:b.d,color,parent);
+  continue;
+ }
  if(prefab==='safe'){
   const t=.06,shelf=.42,color='#303840';
   for(const sign of [-1,1])box('safe-side',b.x+sign*(b.w-t)/2,b.y,b.z,t,b.h,b.d,color,parent);
@@ -250,6 +263,7 @@ let activeCover:PlayerCover|undefined;
 // People who start on the raised stage stand on its boards, not 28 cm inside it.
 function onStage(d:Director){for(const n of d.npcs){const y=world.surface(n.pos.x,n.pos.z,n.pos.y);if(y!==null)n.pos.y=y;}return d;}
 const world=new CollisionWorld(map);const mission=map as unknown as Mission,rules=rulesData as Rules,nav=new NavGrid(world),boxes=sightBoxes({...map,walls:map.walls.filter(w=>!rawMap.collisionOnlyIds?.includes(w.id))});const doors=new DoorSystem(world,boxes,rawMap.doors??[]);
+let doorMotion:DoorMotion|undefined;
 const doorViews=doors.doors.map(state=>{
  const d=state.def,leaf=box('door-leaf-'+d.id,d.x,d.y,d.z,d.w,d.h,d.d,'#625844',group(d.floor??0));
  leaf.matrixAutoUpdate=true;leaf.visible=state.closed;
@@ -340,6 +354,7 @@ function setView(mode:ViewMode){viewMode=mode;camera.fov=mode==='overhead'?30:mo
 function reset(){window.dispatchEvent(new Event('clean-hands:before-reset'));restartHold.clear();training=false;m4Training=false;enteredStaff=false;position={...map.spawn,y:0};previous={...position};currentFloor=0;guideIndex=-1;heading=previousHeading=targetHeading=camYaw=map.spawnHeading;turnRate=0;velocity={x:0,z:0};slope=forwardAccel=gaitSpeed=0;locomotion.reset();crouched=false;crouchBlend=0;travelled=0;sawFade=false;visitedUpper=false;returned=false;guideTrace.length=0;keys.clear();actionPresses.clear();startMission();snapCamera();}
 function startMission(){activeCover=undefined;shoulder.reset();padAimGun='';padFire=false;padUse=false;doors.reset();for(const v of doorViews)v.offset=v.state.closed?0:1;director=onStage(new Director(mission,world,nav,boxes,rules));trace=new ClubTrace(director);crowd=new ClubCrowd(director,crowdData,crowdMultiplier);crowdView?.sync(crowd);events=new MissionEvents();clock=new MissionClock(rulesData.schedule,events);schedule=makeSchedule(clock,events);dialogue=new DialogueSystem(dialogueData,map.schedulePlaces,director,clock,rulesData.dialogue,events);lastAlert=0;$<HTMLSelectElement>('#time-rate').value='1';m3=new M3System(director,hides,rulesData.m3);m3.venue=def.text.venue??m3.venue;m3.heldItem=()=>detection.held;m3.canHide=canHide;m4=new M4System(director,map.checkpoints as Checkpoint[],rulesData.m4,hides);m53=withScriptDefaults(def.createScript({director,m3,m4,clock,events,chances:chancesData,schedule}));m53.onTargetDown=(at,t)=>crowd.gasp(at,t);crowd.onPanic=at=>m53.alarm?.(at,'scream');crowd.evacuation=m53.evacuation??null;m57=newM57();
  flow=new MissionFlow(missionData.targets,director,events);ledger=new ScoreLedger(events,id=>{const n=director.npcs.find(n=>n.id===id);return n&&{role:n.role,target:n.target};});lastResult=null;
+ doorMotion=undefined;
  director.onSpotted=n=>events.emit({type:'player.spotted',time:clock.elapsed,id:n.id});m3.onFound=(body,witness)=>{m53.bodyFound?.(body,witness);events.emit({type:'body.found',time:clock.elapsed,id:body.id,life:body.life==='dead'?'dead':'unconscious',judgement:body.deathKind});
  // A body found in its underwear tells security whose uniform the intruder wears (Hitman 2: Silent Assassin; playtest
  // 2026-11-03: a stripped manager was found and the manager's suit still passed). Only guards learn it (compromisedBy).
@@ -383,13 +398,12 @@ function keyDown(e:KeyboardEvent){if(creatorOpen||prepOpen||(e.target instanceof
  if(e.code==='KeyU'&&!training){const put=detection.putDown(position);if(put)toast(`${put}を置いた。`);return;}
  if(e.code==='KeyE'&&!training&&!m3.body(position)&&!m3.dragged&&!m3.locked&&!m53.locked&&!m53.prompt(playerView())&&!m57.locked&&!m57.prompt(playerView())){
   if(detection.blend){detection.stopBlend();toast('溶け込みをやめた。');return;}
+  if(doorMotion)return;
   const door=doors.near(position);
   if(door){
-   const action=doors.action(door,detection.held,m4.inventory());
-   const occupants=director.npcs.filter(n=>n.bodyMode==='ground'||n.active&&!n.scheduledAway).map(n=>n.pos);
-   const result=doors.use(door,detection.held,m4.inventory(),[position,...occupants]);
-   if(result.opened&&action==='バールでこじ開ける')events.emit({type:'item.used',time:clock.elapsed,id:'crowbar'});
-   toast(result.message);return;
+   if(!doors.action(door,detection.held,m4.inventory())){finishDoorUse(door);return;}
+   doorMotion=new DoorMotion(door,position,combat.hand||detection.held&&detection.held!=='crowbar'?'l':'r');
+   return;
   }
   const cover=coverAt(rawMap.playerCover??[],nav,position);
   if(cover){
@@ -489,9 +503,17 @@ setView('third');
 const fadeRay=new T.Raycaster();let faded=0,moving=0,currentSpeed=0,lastUi=0,frameCost=0,frameMs=16.7;
 function finishGuide(){guideIndex=-1;const result={passed:travelled>5&&sawFade&&visitedUpper&&returned,walkedMetres:Math.round(travelled*10)/10,wallFade:sawFade,upperFloor:visitedUpper,returnedToGround:returned,collisionEnabled:true,modelReady,seconds:+((performance.now()-guideStarted)/1000).toFixed(1),trace:guideTrace};$('#qa-result').textContent=JSON.stringify(result,null,2);toast(result.passed?'案内ルート完了。透過と上下階の切替を確認しました。':'案内ルート完了。動作記録を確認してください。');}
 const angleDelta=(a:number,b:number)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
+function finishDoorUse(door:DoorMotion['door']){
+ const action=doors.action(door,detection.held,m4.inventory());
+ const occupants=director.npcs.filter(n=>n.bodyMode==='ground'||n.active&&!n.scheduledAway).map(n=>n.pos);
+ const result=doors.use(door,detection.held,m4.inventory(),[position,...occupants]);
+ if(result.opened&&action==='バールでこじ開ける')events.emit({type:'item.used',time:clock.elapsed,id:'crowbar'});
+ toast(result.message);
+}
 function fixedUpdate(dt:number){if(restartHold.step(dt/(training?1:clock.rate),keys.has('KeyR'),!!combat.hand)){reset();toast('最初からやり直します。');return;}stepThrown(dt);previous={...position};previousHeading=heading;let direction={x:0,z:0};for(const v of npcViews)v.snapshot();
  const killsBefore=m3.stats.kills;
  const actionKeys=new Set([...keys,...actionPresses]);if(padUse)actionKeys.add('KeyE');actionPresses.clear();if(!m4.hasWire&&!isWireVariant(detection.held))actionKeys.delete('KeyX');
+ if(doorMotion)actionKeys.delete('KeyE');
  const e53=!training&&m53.step(dt,playerView(),actionKeys,m3.locked||m4.locked||!!m3.dragged||m3View.transferBusy||m57.locked),e57=!training&&m57.step(dt,playerView(),actionKeys,m3.locked||m4.locked||!!m3.dragged||m3View.transferBusy||m53.locked||e53),fieldE=e53||e57;
  const m3Keys=fieldE?new Set([...actionKeys].filter(k=>k!=='KeyE')):actionKeys;
  const usedE=m3.step(dt,playerView(),heading,m3Keys,m3View.transferBusy||m4.locked||m53.locked);
@@ -510,23 +532,28 @@ function fixedUpdate(dt:number){if(restartHold.step(dt/(training?1:clock.rate),k
  if(activeCover&&(direction.x||direction.z))activeCover=undefined;
  const tx=direction.x*speed,tz=direction.z*speed,dvx=tx-velocity.x,dvz=tz-velocity.z,dv=Math.hypot(dvx,dvz),oldSpeed=Math.hypot(velocity.x,velocity.z);
  const rate=(Math.hypot(tx,tz)>oldSpeed+.01?15:22)*dt;if(dv>rate){velocity.x+=dvx/dv*rate;velocity.z+=dvz/dv*rate;}else velocity={x:tx,z:tz};
+ const doorTouch=doorMotion?.advance(dt/(training?1:clock.rate));
+ const doorStep=doorMotion?.displacement(position);
  const collisionStart=performance.now();
- const stepped=m3.constrainMove(position,world.move(position,(m3.locked||m3View.transferBusy||m4.locked||m53.locked||m57.locked)?0:velocity.x*dt,(m3.locked||m3View.transferBusy||m4.locked||m53.locked||m57.locked)?0:velocity.z*dt,crouched?1.45:1.8),heading);frameCollisionMs+=performance.now()-collisionStart;const transfer=m57.takeTransfer();const next=transfer??(guideIndex<0?m4.constrain(position,stepped):stepped),mx=next.x-position.x,mz=next.z-position.z;moving=Math.hypot(mx,mz);if(detection.blend&&moving>1e-3){detection.stopBlend();toast('溶け込みをやめた。');}
+ const stepped=m3.constrainMove(position,world.move(position,(m3.locked||m3View.transferBusy||m4.locked||m53.locked||m57.locked)?0:doorStep?.x??velocity.x*dt,(m3.locked||m3View.transferBusy||m4.locked||m53.locked||m57.locked)?0:doorStep?.z??velocity.z*dt,crouched?1.45:1.8),heading);frameCollisionMs+=performance.now()-collisionStart;const transfer=m57.takeTransfer();const next=transfer??(guideIndex<0?m4.constrain(position,stepped):stepped),mx=next.x-position.x,mz=next.z-position.z;moving=Math.hypot(mx,mz);if(detection.blend&&moving>1e-3){detection.stopBlend();toast('溶け込みをやめた。');}
  // Keep only the velocity the collider allowed, so pushing into a wall does not store speed.
  if(!transfer)for(const gate of map.uniformGates??[]){if(Math.abs(position.y-gate.y)<.3&&position.z<=gate.z&&next.z>gate.z&&Math.abs(next.x-gate.x)<gate.width/2&&permission(rules,m4.disguise,map.zones.find(z=>z.id===gate.zone) as any)!=='allow'){next.x=position.x;next.y=position.y;next.z=position.z;}}velocity=transfer?{x:0,z:0}:{x:mx/dt,z:mz/dt};currentSpeed=transfer?0:moving/dt;travelled+=moving;
  // NPC bodies are solid: the agent is pushed out of them rather than walking through.
  if(guideIndex<0&&!transfer)for(const n of director.npcs){if(!n.active||n.busy)continue;const dx=next.x-n.pos.x,dz=next.z-n.pos.z,d=Math.hypot(dx,dz);if(d>1e-3&&d<.55&&Math.abs(n.pos.y-next.y)<1){const q=world.move(next,dx/d*(.55-d),dz/d*(.55-d),crouched?1.45:1.8);next.x=q.x;next.y=q.y;next.z=q.z;}}
  forwardAccel=T.MathUtils.damp(forwardAccel,(currentSpeed-oldSpeed)/dt,8,dt);slope=T.MathUtils.damp(slope,moving>1e-4?(next.y-position.y)/moving:slope,10,dt);position=transfer?next:m4.constrain(position,next);
+ if(doorTouch&&doorMotion?.canCommit(position)&&doors.near(position)===doorMotion.door)finishDoorUse(doorMotion.door);
+ if(doorMotion?.done)doorMotion=undefined;
  if(guideIndex>=0){guideStall=moving<.002?guideStall+dt:0;if(guideStall>2.5){guideIndex=-1;toast('案内ルートが進めませんでした。');}}
  const oldFloor=currentFloor;currentFloor=floorAt(position.y,currentFloor);if(currentFloor!==oldFloor)toast(currentFloor===1?'2F 回廊 · 上階の表示を切り替えました。':currentFloor===0?'1F · 上階の表示を切り替えました。':`${floorLabel(currentFloor)} · 表示を切り替えました。`);if(currentFloor===1)visitedUpper=true;if(visitedUpper&&currentFloor===0)returned=true;
  // Face the direction of travel (first person: the view); in overhead the cursor turns the agent only while standing.
- if(m3.dragged&&!m3.action)targetHeading=Math.atan2(m3.dragged.pos.x-position.x,m3.dragged.pos.z-position.z);
+ if(doorMotion)targetHeading=doorMotion.heading;
+ else if(m3.dragged&&!m3.action)targetHeading=Math.atan2(m3.dragged.pos.x-position.x,m3.dragged.pos.z-position.z);
  else if((viewMode==='first'||viewMode==='third'&&!!combat.hand)&&guideIndex<0)targetHeading=camYaw;
  else if(currentSpeed>.35)targetHeading=Math.atan2(velocity.x,velocity.z);
  else if(viewMode==='overhead'&&guideIndex<0&&performance.now()-lastPointer<=1600&&cursorPoint){const dx=cursorPoint.x-position.x,dz=cursorPoint.z-position.z;if(Math.hypot(dx,dz)>.35)targetHeading=Math.atan2(dx,dz);}
  const turn=angleDelta(heading,targetHeading),step=viewMode==='first'&&guideIndex<0?turn:Math.sign(turn)*Math.min(Math.abs(turn),Math.min(11*dt,Math.abs(turn)*(1-Math.exp(-(currentSpeed>.35?13:9)*dt))+.6*dt));heading=angleDelta(0,heading+step);
  // On a ladder, window or ledge the body faces where the traversal turns it, and keeps that heading when it ends.
- const traversalFrame=m57.frame();if(traversalFrame){heading=targetHeading=angleDelta(0,traversalFrame.heading);}
+ const traversalFrame=playerTraversalFrame();if(traversalFrame){heading=targetHeading=angleDelta(0,traversalFrame.heading);}
  turnRate=T.MathUtils.damp(turnRate,step/dt,12,dt);
  if(m4.stats.frisks&&currentFloor===1)enteredStaff=true;
  if(guideIndex<0)stepAi(dt);
@@ -672,11 +699,11 @@ function devicePose(n:Npc){
  return obj&&device.kind!=='breaker'?deviceControl(obj,device.kind,seconds,visualGround):undefined;
 }
 // Each device's model on its surface, and, while it plays, rings going out from its front.
-const deviceViews=new Map<string,{obj:T.Object3D;ring:T.Mesh;stream?:T.Mesh;spill?:T.Mesh}>();
+const deviceViews=new Map<string,{obj:T.Object3D;ring:T.Mesh;stream?:T.Mesh;spill?:T.Mesh;lever?:T.Object3D}>();
 function renderDevices(now:number){for(const d of devices.devices){let v=deviceViews.get(d.id);const y=plateY(map,d.floor)+d.y;
  if(d.kind==='breaker')continue;
  if(!v){const obj=itemModel(DEVICE_KINDS[d.kind].model);if(!obj)continue;obj.name='device-'+d.id;group(d.floor).add(obj);
-  const ring=new T.Mesh(new T.RingGeometry(.3,.34,32),new T.MeshBasicMaterial({color:'#f2c14e',transparent:true,opacity:.8,depthWrite:false,side:T.DoubleSide}));ring.position.set(d.x+Math.sin(d.heading)*.12,y+.12,d.z+Math.cos(d.heading)*.12);ring.rotation.y=d.heading;group(d.floor).add(ring);v={obj,ring};deviceViews.set(d.id,v);
+  const ring=new T.Mesh(new T.RingGeometry(.3,.34,32),new T.MeshBasicMaterial({color:'#f2c14e',transparent:true,opacity:.8,depthWrite:false,side:T.DoubleSide}));ring.position.set(d.x+Math.sin(d.heading)*.12,y+.12,d.z+Math.cos(d.heading)*.12);ring.rotation.y=d.heading;group(d.floor).add(ring);v={obj,ring,lever:obj.getObjectByName('FAUCET_LEVER')};deviceViews.set(d.id,v);
   const outlet=obj.getObjectByName('WATER_OUTLET'),drain=obj.getObjectByName('DRAIN');
   if(outlet&&drain){
    const a=obj.worldToLocal(outlet.getWorldPosition(new T.Vector3())),b=obj.worldToLocal(drain.getWorldPosition(new T.Vector3()));
@@ -688,7 +715,7 @@ function renderDevices(now:number){for(const d of devices.devices){let v=deviceV
  }
  // Where it is now (a vacuum cleaner is carried about).
  v.obj.position.set(d.x,y,d.z);v.obj.rotation.y=d.heading;v.ring.position.set(d.x+Math.sin(d.heading)*.12,y+.12,d.z+Math.cos(d.heading)*.12);v.ring.rotation.y=d.heading;
- const on=devices.on.has(d.id),k=now/700%1;v.ring.visible=on&&d.kind!=='sink';if(v.stream)v.stream.visible=on;if(v.spill)v.spill.visible=devices.overflowing.has(d.id);if(on){v.ring.scale.setScalar(1+k*1.6);(v.ring.material as T.MeshBasicMaterial).opacity=.8*(1-k);}}
+ const on=devices.on.has(d.id),k=now/700%1;v.ring.visible=on&&d.kind!=='sink';if(v.lever)v.lever.rotation.y=on?Math.PI/5:0;if(v.stream)v.stream.visible=on;if(v.spill)v.spill.visible=devices.overflowing.has(d.id);if(on){v.ring.scale.setScalar(1+k*1.6);(v.ring.material as T.MeshBasicMaterial).opacity=.8*(1-k);}}
  // Blood and water remain on the floor until they are cleaned.
  const live=new Set(chores.messes.map(m=>m.id));for(const [id,mesh] of messViews)if(!live.has(id)){mesh.removeFromParent();mesh.geometry.dispose();(mesh.material as T.Material).dispose();messViews.delete(id);}
  for(const m of chores.messes){let mesh=messViews.get(m.id);if(!mesh){mesh=new T.Mesh(new T.CircleGeometry(.5,20),new T.MeshBasicMaterial({color:m.kind==='water'?'#6ea9c0':'#5a0d0d',transparent:true,depthWrite:false}));mesh.rotation.x=-Math.PI/2;mesh.scale.set(1,m.kind==='water'?1.22:.75,1);mesh.position.set(m.pos.x,m.pos.y+.02,m.pos.z);mesh.renderOrder=1;mesh.name=m.kind+'-'+m.id;scene.add(mesh);messViews.set(m.id,mesh);}
@@ -719,7 +746,7 @@ function throwHeld(){const item=detection.held,m=meleeOf(item);if(!m?.throwable|
  trace.instant(clock.elapsed,playerView(),'throw',item);return true;}
 function landCoin(mesh:T.Mesh){const at=mesh.position;director.lastThrowSeen=false;const n=director.noise({x:at.x,y:at.y,z:at.z},playerView());coinPickups.watch(mesh,n);toast(n&&director.lastThrowSeen?`${n.label}に投げるところを見られた。`:n&&n.holdsPost&&!n.goal?`コインの音。${n.label}は持ち場から振り向いただけ。`:n?`コインの音。${n.label}が確かめに行く。`:'コインの音。誰にも聞こえなかった。');const ring=new T.Mesh(new T.RingGeometry(.2,.28,32),new T.MeshBasicMaterial({color:'#f2c14e',transparent:true,opacity:.9,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.set(at.x,at.y+.03,at.z);ring.userData.age=0;scene.add(ring);ripples.push(ring);}
 // Initialize before LOD or a paused frame can skip the first pose. Simulation time is unchanged.
-function primeNpc(v:NpcView){const time=v.npc.actionTime,off=v.offscreen,culled=v.culled;v.offscreen=false;v.culled=false;for(let i=0;i<8;i++)v.render(1/60,1,visualGround);v.npc.actionTime=time;v.offscreen=off;v.culled=culled;}
+function primeNpc(v:NpcView){v.terrainFall=new TerrainFall();const time=v.npc.actionTime,off=v.offscreen,culled=v.culled;v.offscreen=false;v.culled=false;for(let i=0;i<8;i++)v.render(1/60,1,visualGround);v.npc.actionTime=time;v.offscreen=off;v.culled=culled;}
 let renderPrev:{x:number;z:number}|null=null;
 // Visual ground under a foot: the collider is a smooth ramp, but the feet should land on the drawn treads.
 function visualGround(x:number,z:number,baseY:number){for(const st of map.stairs){if(!inside(st,x,z))continue;const k=Math.min(STAIR_STEPS-1,Math.floor(stairProgress(st,x,z)*STAIR_STEPS)),y=st.low+(k+1)*(st.high-st.low)/STAIR_STEPS;if(Math.abs(y-baseY)<1.2)return y;}
@@ -742,9 +769,15 @@ function animateActor(dt:number){crouchBlend=T.MathUtils.damp(crouchBlend,crouch
  // Whole-body lean pivots at the feet: forward under acceleration, inward through turns.
  leanGroup.rotation.x=T.MathUtils.damp(leanGroup.rotation.x,T.MathUtils.clamp(forwardAccel*.018,-.1,.12),10,dt);leanGroup.rotation.z=T.MathUtils.damp(leanGroup.rotation.z,T.MathUtils.clamp(-turnRate*gaitSpeed*.022,-.16,.16),10,dt);}
 function finishItems(){for(const o of detectionView.root.children){if(o.name!=='item-poison_lethal'||o.userData.finished)continue;for(const c of [...o.children]){o.remove(c);const m=c as T.Mesh;m.geometry?.dispose();if(m.material&&!Array.isArray(m.material))m.material.dispose();}const vial=new T.Mesh(new T.CylinderGeometry(.045,.045,.14,8),material('#5d8176'));vial.position.y=.08;const cap=new T.Mesh(new T.CylinderGeometry(.025,.025,.035,8),material('#b4a277'));cap.position.y=.1675;o.add(vial,cap);o.userData.finished=true;}}
-let renderedTraversal:ReturnType<PartyTraversal['frame']>;
+const supports=new Map<string,ReturnType<typeof traversalSupport>>();
+for(const link of map.traversals)supports.set(link.id,traversalSupport(link,rawMap.doors??[],map.floors));
+function playerTraversalFrame(){
+ const a=m57.action,support=a&&supports.get(a.link.id);
+ return a&&support?sampleContactTraversal(a.link,a.reverse,m57.progress,support):m57.frame();
+}
+let renderedTraversal:ReturnType<typeof playerTraversalFrame>;
 function poseTraversal(){
- renderedTraversal=m57.frame();
+ renderedTraversal=playerTraversalFrame();
  if(renderedTraversal&&rig)applyTraversalPose(rig,avatar,leanGroup,renderedTraversal);
 }
 
@@ -835,7 +868,7 @@ function tick(now:number){lastNow=now;const start=performance.now(),elapsed=Math
  perf.simulationMs=T.MathUtils.lerp(perf.simulationMs,performance.now()-start,.08);
  perf.aiMs=T.MathUtils.lerp(perf.aiMs,frameAiMs,.08);
  perf.playerCollisionMs=T.MathUtils.lerp(perf.playerCollisionMs,frameCollisionMs,.08);
- const blend=accumulator/dt;avatar.position.set(T.MathUtils.lerp(previous.x,position.x,blend),T.MathUtils.lerp(previous.y,position.y,blend)-.025,T.MathUtils.lerp(previous.z,position.z,blend));avatar.rotation.y=frozen?heading:previousHeading+angleDelta(previousHeading,heading)*blend;animateActor(frozen?0:elapsed);for(const v of npcViews){const n=v.npc,o=n.fallOrigin,t=n.fall;const px=o&&t<1?T.MathUtils.lerp(o.x,n.pos.x,t):n.pos.x,py=o&&t<1?T.MathUtils.lerp(o.y,n.pos.y,t):n.pos.y,pz=o&&t<1?T.MathUtils.lerp(o.z,n.pos.z,t):n.pos.z;npcSphere.center.set(px,py+.9,pz);v.offscreen=!frustum.intersectsSphere(npcSphere);npcShadowSphere.center.copy(npcSphere.center);v.culled=!frustum.intersectsSphere(npcShadowSphere)||viewMode==='overhead'&&!npcLayerVisible(map,o&&t<1?{x:px,y:py,z:pz}:n.pos,currentFloor,camera.position,npcSphere.radius,rulesData.render.npcOcclusionMargin);v.render(frozen?0:elapsed*(training?1:clock.rate),frozen?1:blend,visualGround,training?undefined:devicePose(n));}m3View.render(m3,rig,avatar,playerScene,npcViews,visualGround);if(!training){combatView.render(combat,clock.elapsed,npcViews);if(!training)detectionView.render(detection,m4.disguise,scene,rig,performance.now(),avatar);renderDevices(performance.now());renderDoors(frozen?0:elapsed);if(m53.locked&&rig){rig.rotate('upperarmr',-.75,0,1.1);rig.rotate('forearmr',0,1.4);}}if(playerScene&&rig){m4View.refresh(playerScene,rig,m4,agentLook,npcTemplates);m4View.bodies(m4,npcViews,npcTemplates);m4View.render(m4,rig,npcViews);}poseTraversal();finishItems();renderHeldCoins(coinPickups.held,npcViews);if(!frozen){animateProps(elapsed);deco.step?.(now/1000,elapsed,lightsOut,clock.elapsed);}
+ const blend=accumulator/dt;avatar.position.set(T.MathUtils.lerp(previous.x,position.x,blend),T.MathUtils.lerp(previous.y,position.y,blend)-.025,T.MathUtils.lerp(previous.z,position.z,blend));avatar.rotation.y=frozen?heading:previousHeading+angleDelta(previousHeading,heading)*blend;animateActor(frozen?0:elapsed);for(const v of npcViews){const n=v.npc,o=n.fallOrigin,t=n.fall;const px=o&&t<1?T.MathUtils.lerp(o.x,n.pos.x,t):n.pos.x,py=o&&t<1?T.MathUtils.lerp(o.y,n.pos.y,t):n.pos.y,pz=o&&t<1?T.MathUtils.lerp(o.z,n.pos.z,t):n.pos.z;npcSphere.center.set(px,py+.9,pz);v.offscreen=!frustum.intersectsSphere(npcSphere);npcShadowSphere.center.copy(npcSphere.center);v.culled=!frustum.intersectsSphere(npcShadowSphere)||viewMode==='overhead'&&!npcLayerVisible(map,o&&t<1?{x:px,y:py,z:pz}:n.pos,currentFloor,camera.position,npcSphere.radius,rulesData.render.npcOcclusionMargin);v.render(frozen?0:elapsed*(training?1:clock.rate),frozen?1:blend,visualGround,training?undefined:devicePose(n),training?undefined:schedule.seats.get(n.id));}m3View.render(m3,rig,avatar,playerScene,npcViews,visualGround);if(!training){combatView.render(combat,clock.elapsed,npcViews);if(!training)detectionView.render(detection,m4.disguise,scene,rig,performance.now(),avatar);renderDevices(performance.now());renderDoors(frozen?0:elapsed);if(m53.locked&&rig){rig.rotate('upperarmr',-.75,0,1.1);rig.rotate('forearmr',0,1.4);}}if(playerScene&&rig){m4View.refresh(playerScene,rig,m4,agentLook,npcTemplates);m4View.bodies(m4,npcViews,npcTemplates);m4View.render(m4,rig,npcViews);}poseTraversal();if(doorMotion&&rig&&!renderedTraversal)doorMotion.pose(rig,avatar);finishItems();renderHeldCoins(coinPickups.held,npcViews);if(!frozen){animateProps(elapsed);deco.step?.(now/1000,elapsed,lightsOut,clock.elapsed);}
  if(viewMode==='overhead'){for(const [f,g] of floorGroups)g.visible=f<=Math.max(0,currentFloor);const desiredTarget=new T.Vector3(avatar.position.x+(zoom===0?3:0),avatar.position.y+.8,avatar.position.z-(zoom===0?1:0));camTarget.lerp(desiredTarget,1-Math.exp(-9*elapsed));camDesired.copy(camTarget).add(offset(distanceForZoom()));camera.position.lerp(camDesired,1-Math.exp(-9*elapsed));camera.lookAt(camTarget);camera.updateMatrixWorld();}
  else{for(const g of floorGroups.values())g.visible=true;if(guideIndex>=0&&viewMode==='third'&&!frozen)camYaw+=angleDelta(camYaw,heading)*(1-Math.exp(-2.5*elapsed));placeViewCamera(frozen?0:elapsed);}
  // In first person the head collapses so the eye camera can sit inside it while the body stays visible.
