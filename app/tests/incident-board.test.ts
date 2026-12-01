@@ -198,3 +198,18 @@ test('B13/E05: a guard who has looked at a reported spot ignores a late report o
  first.radio(at,director.rules,{...report(6),incidentId:other.id});
  assert.equal(first.state,'investigate','a new incident at the same spot is looked at');
 });
+
+test('15-15: the trace’s NPC decision rows name the incident job and where the newest knowledge came from',async()=>{
+ const {ClubTrace}=await import('../src/engine/trace.ts');
+ const {director,m3,first,until}=rescueScene();
+ const trace=new ClubTrace(director);trace.drain(true);
+ director.incidents.onEvent=e=>trace.incident(director.time,e);
+ until(()=>m3.rescue.playing.length>0);
+ trace.schedule(director.time,new Map());
+ const rows=trace.drain() as {kind:string;id?:string;incident?:number;incidentKind?:string;learned?:{incident?:number;sense?:string};phase?:string;incidentId?:number}[];
+ const row=rows.find(r=>r.kind==='npc-decision'&&r.id===first.id)!;
+ const id=director.board.jobOf(first.id)!.id;
+ assert.equal(row.incident,id);assert.equal(row.incidentKind,'body');
+ assert.equal(row.learned?.incident,id);
+ assert.ok(rows.some(r=>r.kind==='incident'&&r.incidentId===id&&r.phase==='assigned'));
+});
