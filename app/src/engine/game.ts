@@ -9,6 +9,7 @@ import * as T from 'three';
 import {LandedCoinPickups} from '../coin-pickup.ts';
 import {coinMesh,renderHeldCoins} from '../coin-pickup-pose.ts';
 import {applyTraversalPose,traversalContacts} from '../traversal-pose.ts';
+import {sampleContactTraversal,traversalSupport} from '../traversal-contact.ts';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -511,7 +512,7 @@ function fixedUpdate(dt:number){if(restartHold.step(dt/(training?1:clock.rate),k
  else if(viewMode==='overhead'&&guideIndex<0&&performance.now()-lastPointer<=1600&&cursorPoint){const dx=cursorPoint.x-position.x,dz=cursorPoint.z-position.z;if(Math.hypot(dx,dz)>.35)targetHeading=Math.atan2(dx,dz);}
  const turn=angleDelta(heading,targetHeading),step=viewMode==='first'&&guideIndex<0?turn:Math.sign(turn)*Math.min(Math.abs(turn),Math.min(11*dt,Math.abs(turn)*(1-Math.exp(-(currentSpeed>.35?13:9)*dt))+.6*dt));heading=angleDelta(0,heading+step);
  // On a ladder, window or ledge the body faces where the traversal turns it, and keeps that heading when it ends.
- const traversalFrame=m57.frame();if(traversalFrame){heading=targetHeading=angleDelta(0,traversalFrame.heading);}
+ const traversalFrame=playerTraversalFrame();if(traversalFrame){heading=targetHeading=angleDelta(0,traversalFrame.heading);}
  turnRate=T.MathUtils.damp(turnRate,step/dt,12,dt);
  if(m4.stats.frisks&&currentFloor===1)enteredStaff=true;
  if(guideIndex<0)stepAi(dt);
@@ -724,9 +725,15 @@ function animateActor(dt:number){crouchBlend=T.MathUtils.damp(crouchBlend,crouch
  // Whole-body lean pivots at the feet: forward under acceleration, inward through turns.
  leanGroup.rotation.x=T.MathUtils.damp(leanGroup.rotation.x,T.MathUtils.clamp(forwardAccel*.018,-.1,.12),10,dt);leanGroup.rotation.z=T.MathUtils.damp(leanGroup.rotation.z,T.MathUtils.clamp(-turnRate*gaitSpeed*.022,-.16,.16),10,dt);}
 function finishItems(){for(const o of detectionView.root.children){if(o.name!=='item-poison_lethal'||o.userData.finished)continue;for(const c of [...o.children]){o.remove(c);const m=c as T.Mesh;m.geometry?.dispose();if(m.material&&!Array.isArray(m.material))m.material.dispose();}const vial=new T.Mesh(new T.CylinderGeometry(.045,.045,.14,8),material('#5d8176'));vial.position.y=.08;const cap=new T.Mesh(new T.CylinderGeometry(.025,.025,.035,8),material('#b4a277'));cap.position.y=.1675;o.add(vial,cap);o.userData.finished=true;}}
-let renderedTraversal:ReturnType<PartyTraversal['frame']>;
+const supports=new Map<string,ReturnType<typeof traversalSupport>>();
+for(const link of map.traversals)supports.set(link.id,traversalSupport(link,rawMap.doors??[],map.floors));
+function playerTraversalFrame(){
+ const a=m57.action,support=a&&supports.get(a.link.id);
+ return a&&support?sampleContactTraversal(a.link,a.reverse,m57.progress,support):m57.frame();
+}
+let renderedTraversal:ReturnType<typeof playerTraversalFrame>;
 function poseTraversal(){
- renderedTraversal=m57.frame();
+ renderedTraversal=playerTraversalFrame();
  if(renderedTraversal&&rig)applyTraversalPose(rig,avatar,leanGroup,renderedTraversal);
 }
 

@@ -2,6 +2,7 @@ import {FLASH_THROW_SECONDS} from '../flash-motion.ts';
 import party from '../data/party.json' with {type:'json'};
 import {ladderOf,traversalParts,traversalSeconds,type Traversal} from '../party/traversal.ts';
 import type {LadderMove} from '../ladder-motion.ts';
+import type {TraversalSupport} from '../traversal-contact.ts';
 import {WALK_SPEED,RUN_SPEED,CROUCH_SPEED} from '../locomotion.ts';
 import type {MotionKind} from '../motion.ts';
 import {PICKUP_SECONDS} from '../motion-runtime.ts';
@@ -25,7 +26,7 @@ export type Clip={id:string;group:string;label:string;seconds:number;loop:boolea
  loco?:{speed:number;crouch:number};gesture?:string;m3?:MotionKind;combat?:CombatKind;
  // A tool in the right hand (hold-pose.ts), with the walk in `loco`.
  item?:string;
- flashThrow?:'stand'|'walk'|'cover';coinPickup?:true;weaponPickup?:true;traversal?:{link:Traversal;reverse:boolean;from:number};
+ flashThrow?:'stand'|'walk'|'cover';coinPickup?:true;weaponPickup?:true;traversal?:{link:Traversal;reverse:boolean;from:number;support?:TraversalSupport};
  // 2026-11-06: one swing or stab with the item (hold-pose.ts strikePose, melee.ts), as the game plays it.
  strike?:'blunt'|'blade';
  // 2026-11-08 (M06): hands up for a fake surrender (hold-pose.ts surrenderPose), as the game plays it.
@@ -37,6 +38,10 @@ const M3:[MotionKind,string,number][]=[['ko','気絶させる',2],['kill','ワ�
 const COMBAT:[CombatKind,string][]=[['draw','銃を出す'],['holster','しまう'],['aim','構える'],['fire','撃つ'],['reload','弾を込める'],['hit','撃たれる'],['cover','隠れる'],['coverAim','隠れて構える'],['flee','逃げる'],['duck','伏せる']];
 // A ladder that belongs to no map: 3.5 m from a floor up through a hatch, the landing behind the climber.
 export const SAMPLE_LADDER:Traversal={id:'sample',a:'',b:'',kind:'ladder',start:{x:0,y:0,z:0},via:[{x:0,y:3.5,z:0}],end:{x:0,y:3.5,z:-1.4}};
+export const CONTACT_FIXTURES:{link:Traversal;support:TraversalSupport}[]=[
+ {link:{id:'window',a:'',b:'',kind:'window',seconds:1.8,start:{x:0,y:0,z:-1.55},via:[{x:0,y:.95,z:-.2},{x:0,y:.95,z:.2}],end:{x:0,y:0,z:1.55}},support:{point:{x:0,y:.9,z:0},depth:.16}},
+ {link:{id:'ledge',a:'',b:'',kind:'ledge',seconds:2,start:{x:0,y:0,z:-.55},via:[{x:0,y:.9,z:-.2}],end:{x:0,y:.9,z:.6}},support:{point:{x:0,y:.9,z:0},depth:0}},
+];
 const LADDER_CLIPS:[string,string,boolean,LadderMove|null][]=[
  ['mount','取り付く（下から）',false,'mount'],['climb','登る',false,'climb'],['exit-top','上で降りる',false,'exit-top'],
  ['mount-top','取り付く（上から）',true,'mount-top'],['descend','降りる',true,'descend'],['exit-bottom','下で離れる',true,'exit-bottom'],
@@ -74,7 +79,12 @@ export const CLIPS:Clip[]=[
   return {id:'ladder-'+id,group:'はしご',label,seconds:p?p.seconds:traversalSeconds(SAMPLE_LADDER),loop:part==='climb'||part==='descend',
    traversal:{link:SAMPLE_LADDER,reverse,from:p?p.start:0}};
  }),
- // Windows and ledges still follow each map's path.
+ ...CONTACT_FIXTURES.flatMap(({link,support})=>[false,true].map(reverse=>({
+  id:'traversal-sample-'+link.id+(reverse?'-reverse':''),group:'窓・縁',
+  label:(link.kind==='window'?'窓の手足':'縁の手足')+(reverse?'（逆方向）':''),
+  seconds:traversalSeconds(link),loop:false,traversal:{link,reverse,from:0,support},
+ }))),
+ // Windows and ledges in the archived venue keep their own path.
  ...[['party','パーティー',party.traversals]].flatMap(([map,label,links])=>
   (links as Traversal[]).filter(link=>!ladderOf(link)).flatMap(link=>[false,true].map(reverse=>({
    id:'traversal-'+map+'-'+link.id+(reverse?'-reverse':''),group:'窓・縁',

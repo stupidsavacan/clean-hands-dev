@@ -1,5 +1,5 @@
 import {flashMesh,placeHeldFlash,poseFlashThrow} from '../flash-motion.ts';
-import {sampleTraversal} from '../party/traversal.ts';
+import {sampleContactTraversal} from '../traversal-contact.ts';
 import {deviceControl,poseDeviceContact} from '../device-contact-pose.ts';
 import {DEVICE_KINDS,type DeviceKind} from '../devices.ts';
 import {poseSeat} from '../seat-pose.ts';
@@ -95,7 +95,7 @@ export function poseMotionPreview<A extends PreviewActor>(
   return;
  }
  if(clip.traversal){
-  const {link,reverse}=clip.traversal,frame=sampleTraversal(link,reverse,clipTraversalProgress(clip,t)),p=frame.position;
+  const {link,reverse,support}=clip.traversal,frame=sampleContactTraversal(link,reverse,clipTraversalProgress(clip,t),support),p=frame.position;
   const offset=group.position.x;
   group.position.set(offset,-.025,0);
   const local=(point:{x:number;y:number;z:number})=>({x:point.x-p.x+offset,y:point.y-p.y,z:point.z-p.z});

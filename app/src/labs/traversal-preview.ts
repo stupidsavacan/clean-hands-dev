@@ -1,7 +1,8 @@
 import {traversalContacts} from '../traversal-pose.ts';
 import * as T from 'three';
-import {ladderGeometry,sampleTraversal,traversalPoints,traversalSill,type TraversalPhase} from '../party/traversal.ts';
+import {ladderGeometry,traversalPoints,traversalSill,type TraversalPhase} from '../party/traversal.ts';
 import {clipTraversalProgress,type Clip} from './motion-clips.ts';
+import {sampleContactTraversal} from '../traversal-contact.ts';
 import type {PreviewActor} from './motion-preview.ts';
 
 const labels:Record<TraversalPhase,string>={
@@ -28,7 +29,7 @@ export function traversalPreview(scene:T.Scene,panel:HTMLElement,seek:(seconds:n
   for(const child of [...fixture.children]){(child as T.Line).geometry.dispose();fixture.remove(child);}
   buttons.replaceChildren();
   if(!active)return;
-  const {link,reverse}=active,points=traversalPoints(link);
+  const {link,reverse,support}=active,points=traversalPoints(link);
   const add=(vertices:T.Vector3[])=>fixture.add(new T.Line(new T.BufferGeometry().setFromPoints(vertices),material));
   add(points.map(point));
   for(const [i,b] of points.slice(1).entries()){
@@ -40,15 +41,15 @@ export function traversalPreview(scene:T.Scene,panel:HTMLElement,seek:(seconds:n
   }
   const ladder=ladderGeometry(link);
   for(const [a,b] of [...ladder?.rails??[],...ladder?.rungs??[]])add([point(a),point(b)]);
-  if(link.kind==='window'){
-   const sill=point(traversalSill(link));
+  if(link.kind==='window'||support){
+   const sill=point(support?.point??traversalSill(link));
    const delta=point(link.end).sub(point(link.start)).setY(0).normalize();
    const width=new T.Vector3(delta.z,0,-delta.x).multiplyScalar(.5);
    add([sill.clone().sub(width),sill.clone().add(width)]);
   }
   const seen=new Set<TraversalPhase>();
   for(let frame=0;frame<=Math.ceil(clip.seconds*30);frame++){
-   const t=Math.min(clip.seconds,frame/30),{phase}=sampleTraversal(link,reverse,clipTraversalProgress(clip,t));
+   const t=Math.min(clip.seconds,frame/30),{phase}=sampleContactTraversal(link,reverse,clipTraversalProgress(clip,t),support);
    if(seen.has(phase))continue;
    seen.add(phase);
    const button=document.createElement('button');button.type='button';button.textContent=labels[phase];button.onclick=()=>seek(t);
@@ -59,7 +60,7 @@ export function traversalPreview(scene:T.Scene,panel:HTMLElement,seek:(seconds:n
   if(active!==clip.traversal)select(clip);
   root.visible=!!active;debug.visible=false;for(const m of markers)m.visible=false;
   if(!active)return;
-  const frame=sampleTraversal(active.link,active.reverse,clipTraversalProgress(clip,t)),p=frame.position;
+  const frame=sampleContactTraversal(active.link,active.reverse,clipTraversalProgress(clip,t),active.support),p=frame.position;
   const offset=actor?.group.position.x??0;
   root.position.set(offset-p.x,-p.y,-p.z);
   phase.textContent=labels[frame.phase]+' · 手 '+Math.round(frame.hands*100)+'% · 足 '+Math.round(frame.feet*100)+'%';
