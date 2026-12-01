@@ -1808,5 +1808,17 @@
     "extras": "なし",
     "template": "suit",
     "recipe": "assets/characters/recipes/club_guest_moss.json"
+  },
+  {
+    "id": "club_guest_ochre",
+    "label": "黄土色の上着",
+    "group": "クラブ",
+    "top": "濃色のシャツ",
+    "jacket": "黄土色の上着",
+    "bottom": "スラックス",
+    "shoes": "茶の革靴",
+    "extras": "なし",
+    "template": "suit",
+    "recipe": "assets/characters/recipes/club_guest_ochre.json"
   }
 ]
