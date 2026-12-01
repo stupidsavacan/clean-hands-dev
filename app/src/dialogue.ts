@@ -4,18 +4,27 @@ import type {MissionClock,SchedulePlace} from './schedule.ts';
 import {segmentClear} from './sight.ts';
 import {floorOf,type Position} from './world.ts';
 export type DialogueRules={indoorRadius:number;outdoorRadius:number;repeat:number;lineSeconds:number;speakerRadius:number;startNear?:boolean};
-export type DialogueDef={place:string;speakers:string[];lines:string[][];trigger?:boolean;window?:number[];broadcastZone?:string};
+// 2026-12-01 (A18, 05-07): `if` plays the conversation only while the map script's condition holds; `variants` are
+// other lines for the same people, the first whose `if` holds when it starts (what they say follows what happened).
+// The conditions are the map script's (engine/data-script.ts); the engine hands its test to DialogueSystem.test.
+export type DialogueVariant={if:object;lines:string[][]};
+export type DialogueDef={place:string;speakers:string[];lines:string[][];trigger?:boolean;window?:number[];broadcastZone?:string;if?:object;variants?:DialogueVariant[]};
 export type DialogueData=Record<string,DialogueDef>;
-type Playback={next:number;elapsed:number;playing:boolean;eligible:boolean;cycle:number};
+type Playback={next:number;elapsed:number;playing:boolean;eligible:boolean;cycle:number;lines?:string[][]};
 export type Subtitle={id:string;speaker:string;text:string;line:number;total:number;radius:number;trigger:boolean};
 export function validateDialogue(data:DialogueData,places:Record<string,SchedulePlace>,director:Director){const errors:string[]=[];for(const [id,d] of Object.entries(data)){
  if(!places[d.place])errors.push(`会話の場所がありません: ${id}`);if(!d.lines.length)errors.push(`会話が空です: ${id}`);
  for(const s of d.speakers)if(!director.npcs.some(n=>n.id===s))errors.push(`話者がありません: ${id} ${s}`);
- for(const line of d.lines)if(line.length!==2||!d.speakers.includes(line[0])||typeof line[1]!=='string'||[...line[1]].length>30)errors.push(`字幕の話者・30文字制限: ${id}`);
+ for(const line of [d.lines,...(d.variants??[]).map(v=>v.lines)].flat())if(line.length!==2||!d.speakers.includes(line[0])||typeof line[1]!=='string'||[...line[1]].length>30)errors.push(`字幕の話者・30文字制限: ${id}`);
+ for(const v of d.variants??[])if(!v.lines.length)errors.push(`会話が空です: ${id}`);
  if(d.window&&(d.window.length!==2||d.window[0]<0||d.window[0]>=d.window[1]))errors.push(`会話の時間窓: ${id}`);
  }return errors;}
 export class DialogueSystem{
  readonly heard=new Set<string>();readonly playback=new Map<string,Playback>();subtitle:Subtitle|null=null;
+ /** The map script's conditions (`if`, `variants`); without a script every condition holds. */
+ test:(c:object)=>boolean=()=>true;
+ /** The lines a conversation plays now (its variant, chosen when it started). */
+ linesOf(id:string){const d=this.data[id];return this.playback.get(id)?.lines??d.lines;}
  readonly data:DialogueData;readonly places:Record<string,SchedulePlace>;readonly director:Director;readonly clock:MissionClock;readonly rules:DialogueRules;readonly events:MissionEvents;
  constructor(data:DialogueData,places:Record<string,SchedulePlace>,director:Director,clock:MissionClock,rules:DialogueRules,events:MissionEvents){
   this.data=data;this.places=places;this.director=director;this.clock=clock;this.rules=rules;this.events=events;
@@ -29,7 +38,7 @@ export class DialogueSystem{
   for(const [id,d]of Object.entries(this.data)){const p=this.playback.get(id)!,place=this.places[d.place];
    if(p.cycle!==this.clock.cycle){p.cycle=this.clock.cycle;p.playing=false;p.next=this.clock.elapsed;p.eligible=false;}
    const speakers=d.speakers.map(s=>this.director.npcs.find(n=>n.id===s)!);
-   const ready=alert<2&&(!d.window||this.clock.time>=d.window[0]&&this.clock.time<d.window[1])&&speakers.every(n=>n.active&&!n.busy&&!n.scheduleTarget&&n.state==='patrol'&&Math.abs(n.pos.y-place.y)<.3&&Math.hypot(n.pos.x-place.x,n.pos.z-place.z)<=this.rules.speakerRadius);
+   const ready=alert<2&&(!d.if||this.test(d.if))&&(!d.window||this.clock.time>=d.window[0]&&this.clock.time<d.window[1])&&speakers.every(n=>n.active&&!n.busy&&!n.scheduleTarget&&n.state==='patrol'&&Math.abs(n.pos.y-place.y)<.3&&Math.hypot(n.pos.x-place.x,n.pos.z-place.z)<=this.rules.speakerRadius);
    // A clue cut off (a speaker taking a last step as it starts) waits `repeat` seconds before starting again; with
    // startNear it starts again as soon as both stand and the agent is near (it stood silent 90 s next to the agent).
    if(!ready||d.trigger&&this.heard.has(id)){if(p.playing)p.next=this.clock.elapsed+(this.rules.startNear&&d.trigger?0:this.rules.repeat);p.playing=false;p.eligible=false;continue;}
@@ -42,18 +51,19 @@ export class DialogueSystem{
    // startNear (HITMAN's overheard conversations): a clue begins when the agent is within earshot, and begins again
    // from its first line if they leave before the end, so arriving in the middle never loses it.
    if(this.rules.startNear&&d.trigger){const near=hears(speakers[0]).clear;if(!p.playing&&!near)continue;if(p.playing&&!near){p.playing=false;p.eligible=false;p.next=this.clock.elapsed;continue;}}
-   if(!p.playing&&this.clock.elapsed>=p.next){p.playing=true;p.elapsed=0;p.eligible=true;}
+   if(!p.playing&&this.clock.elapsed>=p.next){p.playing=true;p.elapsed=0;p.eligible=true;p.lines=d.variants?.find(v=>this.test(v.if))?.lines??d.lines;}
    if(!p.playing)continue;
-   const line=Math.min(d.lines.length-1,Math.floor(p.elapsed/this.rules.lineSeconds)),speaker=this.director.npcs.find(n=>n.id===d.lines[line][0])!;speaker.talking=true;
+   const lines=p.lines??d.lines;
+   const line=Math.min(lines.length-1,Math.floor(p.elapsed/this.rules.lineSeconds)),speaker=this.director.npcs.find(n=>n.id===lines[line][0])!;speaker.talking=true;
    const {distance,clear}=hears(speaker);
    audible.push({id,distance,radius,clear});
   }
   const selected=audible.filter(a=>a.clear).sort((a,b)=>a.distance-b.distance)[0];
-  for(const a of audible){const p=this.playback.get(a.id)!,d=this.data[a.id],line=Math.min(d.lines.length-1,Math.floor(p.elapsed/this.rules.lineSeconds));
-   if(selected?.id===a.id){const [speaker,text]=d.lines[line];this.subtitle={id:a.id,speaker:this.director.npcs.find(n=>n.id===speaker)!.label,text,line,total:d.lines.length,radius:a.radius,trigger:!!d.trigger};}
+  for(const a of audible){const p=this.playback.get(a.id)!,d=this.data[a.id],lines=p.lines??d.lines,line=Math.min(lines.length-1,Math.floor(p.elapsed/this.rules.lineSeconds));
+   if(selected?.id===a.id){const [speaker,text]=lines[line];this.subtitle={id:a.id,speaker:this.director.npcs.find(n=>n.id===speaker)!.label,text,line,total:lines.length,radius:a.radius,trigger:!!d.trigger};}
    else p.eligible=false;
    p.elapsed+=dt;
-   if(p.elapsed>=d.lines.length*this.rules.lineSeconds){if(p.eligible&&!this.heard.has(a.id)){this.heard.add(a.id);this.events.emit({type:'dialogue.heard',time:this.clock.elapsed,id:a.id});}p.playing=false;p.eligible=false;p.next=d.trigger?this.clock.elapsed+Math.max(0,this.rules.repeat-d.lines.length*this.rules.lineSeconds):Infinity;}
+   if(p.elapsed>=lines.length*this.rules.lineSeconds){if(p.eligible&&!this.heard.has(a.id)){this.heard.add(a.id);this.events.emit({type:'dialogue.heard',time:this.clock.elapsed,id:a.id});}p.playing=false;p.eligible=false;p.next=d.trigger||d.variants?this.clock.elapsed+Math.max(0,this.rules.repeat-lines.length*this.rules.lineSeconds):Infinity;}
   }
  }
  snapshot(){return {heard:[...this.heard],subtitle:this.subtitle,playing:[...this.playback].filter(([,p])=>p.playing).map(([id,p])=>({id,...p}))};}

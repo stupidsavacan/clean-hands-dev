@@ -1,0 +1,70 @@
+{
+ "toast_talk": {
+  "place": "host_lobby",
+  "speakers": [
+   "host",
+   "bodyguard"
+  ],
+  "if": {
+   "scene": "toast",
+   "stageAtLeast": 1
+  },
+  "lines": [
+   [
+    "host",
+    "今夜は静かでいい"
+   ],
+   [
+    "bodyguard",
+    "外も落ち着いています"
+   ]
+  ],
+  "variants": [
+   {
+    "if": {
+     "happened": "body.found"
+    },
+    "lines": [
+     [
+      "host",
+      "倒れた人がいたと聞いた"
+     ],
+     [
+      "bodyguard",
+      "離れないでください"
+     ]
+    ]
+   },
+   {
+    "if": {
+     "flag": "fix_breaker_done"
+    },
+    "lines": [
+     [
+      "host",
+      "さっきの停電は何だった？"
+     ],
+     [
+      "bodyguard",
+      "係が直しました"
+     ]
+    ]
+   },
+   {
+    "if": {
+     "flag": "breaker"
+    },
+    "lines": [
+     [
+      "host",
+      "作業場が暗いままだ"
+     ],
+     [
+      "bodyguard",
+      "係を呼んであります"
+     ]
+    ]
+   }
+  ]
+ }
+}

@@ -10,6 +10,7 @@
    "gunshotLoud": 30,
    "screamRadius": 14,
    "holdSeconds": 60,
+   "extendSeconds": 30,
    "rooms": [
     {
      "id": "back",
@@ -53,6 +54,33 @@
   "searchEnforcers": {
    "enabled": false,
    "seconds": 0
+  },
+  "_waits": "2026-12-01：主催者が奥の部屋にいる間、護衛は入口の外で待つ（A13）。見回りは主催者の左後ろを歩く（A15）。護衛は主催者が20秒見えないと探しに行く（A14）。",
+  "waits": [
+   {
+    "place": "host_back",
+    "at": {
+     "x": 6,
+     "y": 0,
+     "z": 10.6
+    },
+    "heading": 0
+   }
+  ],
+  "formation": {
+   "guards": [
+    "warden"
+   ],
+   "offsets": [
+    [
+     -1.3,
+     -1.1
+    ]
+   ]
+  },
+  "missing": {
+   "seconds": 20,
+   "radius": 14
   }
  },
  "acts": [
@@ -64,7 +92,8 @@
     "y": 0,
     "z": 14
    },
-   "seconds": 3
+   "seconds": 3,
+   "repeat": true
   }
  ],
  "_note": "2026-12-01：engine/data-script.ts が読む。ブレーカーを落とすと作業場が暗いまま（darkWhile）。",
@@ -87,8 +116,145 @@
    },
    "zone": "works",
    "scale": 0.45
+  },
+  {
+   "if": {
+    "between": [
+     1500,
+     1800
+    ]
+   },
+   "zone": "lobby",
+   "scale": 0.7
   }
  ],
+ "_jobs": "2026-12-01（engine/jobs.ts）：ブレーカーが落ちると、6秒後に照明係が上の通路から降りて直しに来る（10秒）。照明係が倒れていれば事務員が代わりに来る（見回りは主催者の隊形から離れない）。誰も来られない時に技術係の服を着ていると、主催者に頼まれる。直ると明かりが戻る。",
+ "jobs": {
+  "fix_breaker": {
+   "when": {
+    "flag": "breaker"
+   },
+   "by": [
+    "rigger",
+    "clerk"
+   ],
+   "to": {
+    "x": 28.5,
+    "y": 0,
+    "z": 15
+   },
+   "do": "work",
+   "heading": 3.14,
+   "after": 6,
+   "seconds": 10,
+   "say": "{label}がブレーカーを直しに行く。",
+   "done": [
+    {
+     "unflag": "breaker"
+    },
+    {
+     "notice": "作業場の明かりが戻った。"
+    }
+   ],
+   "orPlayer": {
+    "disguise": [
+     "technician"
+    ],
+    "say": "主催者「技術の人、作業場の明かりを見てくれないか」"
+   }
+  }
+ },
+ "_scenes": "2026-12-01：10:00と25:00に主催者がロビーで乾杯する。作業場が暗いと60秒ずつ（2回まで）遅れる。",
+ "scenes": {
+  "toast": {
+   "starts": [
+    {
+     "every": [
+      600,
+      1500
+     ],
+     "lead": 40,
+     "grace": 10,
+     "delayIf": {
+      "flag": "breaker"
+     },
+     "delayBy": 60,
+     "maxDelays": 2,
+     "onDelayed": [
+      {
+       "say": "主催者「明かりが戻るまで乾杯は待とう」"
+      }
+     ]
+    }
+   ],
+   "stages": [
+    {
+     "enter": [
+      {
+       "order": {
+        "npc": "host",
+        "to": "host_lobby",
+        "do": "chat",
+        "heading": 0
+       }
+      }
+     ],
+     "next": {
+      "arrived": "host",
+      "due": 0
+     },
+     "stop": [
+      {
+       "if": {
+        "late": 20
+       }
+      }
+     ]
+    },
+    {
+     "enter": [
+      {
+       "flag": "toast"
+      },
+      {
+       "crowd": {
+        "look": "host_lobby",
+        "seconds": 8
+       }
+      },
+      {
+       "if": {
+        "flag": "fix_breaker_done"
+       },
+       "then": [
+        {
+         "say": "主催者「明かりも戻った。乾杯！」"
+        }
+       ],
+       "else": [
+        {
+         "say": "主催者「乾杯！」"
+        }
+       ]
+      }
+     ],
+     "stop": [
+      {
+       "if": {
+        "sinceStage": 25
+       }
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "standIns": {
+  "host": [
+   "clerk"
+  ]
+ },
+ "_darkWhile": "2026-12-01：25:00から30:00まで、ロビーの照明を落とす（時間による変化、between）。",
  "saySeconds": 6,
  "gatherText": "{label}が倒れた。周りの人が駆け寄る。"
 }

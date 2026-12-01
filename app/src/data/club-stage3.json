@@ -368,6 +368,14 @@
        "say": "DJ「ドロップ！」"
       },
       {
+       "_note": "2026-12-01（01-13）：ドロップでフロアの客がDJブースを振り向く。",
+       "crowd": {
+        "look": "dropButton",
+        "seconds": 8,
+        "radius": 16
+       }
+      },
+      {
        "if": {
         "flag": "drop_lights"
        },
@@ -656,7 +664,7 @@
   "escort": "escort",
   "_note": "HITMANの要人警備（2016年版の講演 Bodyguards and VIPs と三部作の Target Lockdown）。enabled を false にすると、その仕組みだけ止まる。",
   "lockdown": {
-   "_note": "要人の避難。投資家が近くの銃声・群衆の悲鳴・倒れた人に気づくと、近くの警備（最大guards人）が囲み、安全な部屋へ連れて行く。holdSeconds守ったあと元の予定へ戻る。",
+   "_note": "要人の避難。投資家が近くの銃声・群衆の悲鳴・倒れた人に気づくと、近くの警備（最大guards人）が囲み、安全な部屋へ連れて行く。holdSeconds守ったあと元の予定へ戻る。2026-12-01：避難中に部屋の relocateRadius m 以内で騒ぎがあると、もう一方の部屋へ移る（maxMoves 回まで）。ほかの騒ぎは extendSeconds 秒だけ避難を延ばす。",
    "enabled": true,
    "guards": 4,
    "guardRadius": 30,
@@ -664,6 +672,9 @@
    "gunshotLoud": 30,
    "screamRadius": 14,
    "holdSeconds": 90,
+   "relocateRadius": 8,
+   "maxMoves": 1,
+   "extendSeconds": 45,
    "rooms": [
     {
      "id": "office",
@@ -752,6 +763,40 @@
    "enabled": true,
    "seconds": 120
   }
+ },
+ "evacuation": {
+  "_note": "2026-12-01（engine/evacuation.ts）：銃声で逃げる客と群衆の行き先。道のり・撃った場所の近くを通るか・すでに向かっている人数で、正門前・入口の西・入口の東に分かれる。",
+  "exits": [
+   {
+    "id": "front",
+    "label": "正門前",
+    "at": {
+     "x": 22,
+     "y": 0,
+     "z": 2.5
+    }
+   },
+   {
+    "id": "hall_west",
+    "label": "入口の西",
+    "at": {
+     "x": 8,
+     "y": 0,
+     "z": 3
+    }
+   },
+   {
+    "id": "hall_east",
+    "label": "入口の東",
+    "at": {
+     "x": 40,
+     "y": 0,
+     "z": 3
+    }
+   }
+  ],
+  "congestion": 1.5,
+  "avoid": 5
  },
  "exits": [
   {

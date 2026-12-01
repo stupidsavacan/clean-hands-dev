@@ -415,8 +415,10 @@ export class Director{
  // holding a post goes to look only when the post stays covered: a partner is still at it (two-man checkpoint; the
  // last one stays), or, alone, the agent is not near it (rules.noise.postLeave m). Otherwise they only turn.
  // radius: how far it is heard (a coin by default; a loud machine further, devices.ts).
+ /** Every noise made (2026-12-01: the crowd turns to look, engine/crowd.ts glance). */
+ onNoise?:(point:Position,radius:number)=>void;
  // kind (2026-12-01, 06-13): what was heard, for the listener's estimate of where (hearing.ts).
- noise(point:Position,p?:PlayerView,radius=this.rules.noise.coin,eligible?:(n:Npc)=>boolean,incident?:IncidentRef,kind:SoundKind='coin'){let turned:Npc|undefined;
+ noise(point:Position,p?:PlayerView,radius=this.rules.noise.coin,eligible?:(n:Npc)=>boolean,incident?:IncidentRef,kind:SoundKind='coin'){let turned:Npc|undefined;this.onNoise?.(point,radius);
   for(const n of this.npcs.filter(n=>n.active&&!n.busy&&Math.abs(n.pos.y-point.y)<1.5&&flat(n.pos,point)<=radius&&(!eligible||eligible(n))&&this.soundClear?.(point,n.pos)!==false).sort((a,b)=>flat(a.pos,point)-flat(b.pos,point))){
    if(p&&n.visibility>0&&['patrol','curious','distracted'].includes(n.state)){this.sawThrow(n,p,incident??this.incidents.identify(point,'noise'));return n;}
    const go=this.mayLeavePost(n,p);if(!n.hear(point,this.rules,false,go))continue;

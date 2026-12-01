@@ -49,6 +49,11 @@ export function checkScenario(input:ScenarioInput):ScenarioIssue[]{
  // --- Names the script uses ---
  const pointOf=(p:string|Position):Position|null=>typeof p==='string'?script.points?.[p]??places[p]??null:p;
  const flagsSet=new Set<string>([...(script.acts??[]).map(a=>a.id)]);
+ // Flags the engine sets itself (2026-12-01): jobs, put-off scenes, stand-ins, minders, the VIP rules.
+ for(const id of Object.keys(script.jobs??{}))for(const end of ['_started','_done','_handover','_asked'])flagsSet.add(id+end);
+ for(const [id,s] of Object.entries(scenes))if(s.starts?.some(x=>x.delayIf))flagsSet.add(id+'_delayed');
+ for(const f of ['stand_in','minder_missing','minder_found','vip_lockdown','vip_lockdown_end','vip_relocate','vip_hold_extended','vip_check','vip_search','search_enforcers','target_fleeing','target_escaped'])flagsSet.add(f);
+ const jobs=script.jobs??{};
  const flagsRead=new Map<string,string>();
  const discovered=new Set<string>();
  const npc=(id:string|undefined,where:string)=>{if(id!==undefined&&!npcIds.has(id))add('error','台本',`${where}：人物がいません: ${id}`);};
@@ -57,7 +62,12 @@ export function checkScenario(input:ScenarioInput):ScenarioIssue[]{
   if(c.is&&!script.conds?.[c.is])add('error','台本',`${where}：条件がありません: ${c.is}`);
   for(const id of [c.active,c.calm,c.busy,c.state?.npc])npc(id,where);
   if(c.scene&&!scenes[c.scene])add('error','台本',`${where}：場面がありません: ${c.scene}`);
+  npc(c.down,where);
+  if(c.job&&!jobs[c.job])add('error','台本',`${where}：仕事がありません: ${c.job}`);
+  if(c.between&&(c.between.length!==2||c.between.some(t=>t<0||t>rules.loop)))add('error','台本',`${where}：between は一巡の中の [始まり, 終わり] 秒`);
+  if(c.heard&&!(c.heard in dialogue)&&!discovered.has(c.heard))heardRead.set(c.heard,where);
  };
+ const heardRead=new Map<string,string>();
  const effect=(where:string)=>(e:Effect)=>{
   for(const o of e.order?[e.order].flat():[]){npc(o.npc,where);if(!pointOf(o.to))add('error','台本',`${where}：場所がありません: ${String(o.to)}`);}
   npc(e.release,where);npc(e.act?.npc,where);npc(e.kill?.npc,where);
@@ -65,6 +75,7 @@ export function checkScenario(input:ScenarioInput):ScenarioIssue[]{
   if(e.discover)discovered.add(e.discover);
   if(typeof e.dark==='string'&&!script.darkness?.[e.dark])add('error','台本',`${where}：暗さの設定がありません: ${e.dark}`);
   if(e.start&&!scenes[e.start.scene])add('error','台本',`${where}：場面がありません: ${e.start.scene}`);
+  if(e.crowd&&!pointOf(e.crowd.look))add('error','台本',`${where}：場所がありません: ${String(e.crowd.look)}`);
  };
  const effects=(list:Effect[]|undefined,where:string)=>walkEffects(list,effect(where),cond(where));
  for(const [name,c] of Object.entries(script.conds??{}))walkConds(c,cond(`条件 ${name}`));
@@ -84,6 +95,7 @@ export function checkScenario(input:ScenarioInput):ScenarioIssue[]{
    if(st.every===undefined&&st.once===undefined)add('error','台本',`場面 ${id}：始まりに every か once が要ります`);
    for(const t of st.every??(st.once!==undefined?[st.once]:[]))if(t<0||t>=rules.loop)add('error','台本',`場面 ${id}：${t} 秒は一巡（${rules.loop} 秒）の外です`);
    walkConds(st.if,cond(`場面 ${id}`));walkConds(st.blockedIf,cond(`場面 ${id}`));effects(st.onBlocked,`場面 ${id}`);
+   walkConds(st.delayIf,cond(`場面 ${id}`));effects(st.onDelayed,`場面 ${id}`);
   }
   s.stages.forEach((st,i)=>{
    const where=`場面 ${id} の段階 ${i}`;
@@ -99,6 +111,24 @@ export function checkScenario(input:ScenarioInput):ScenarioIssue[]{
  }
  for(const d of script.darkWhile??[])walkConds(d.if,cond('暗さ'));
  npc(script.vip?.target,'要人');npc(script.vip?.escort,'要人');for(const id of script.watch??[])npc(id,'見張り');
+ for(const id of script.vip?.formation?.guards??[])npc(id,'要人の隊形');
+ if(script.vip?.formation&&!script.vip.formation.offsets.length)add('error','台本','要人の隊形：offsets が空です');
+ for(const w of script.vip?.waits??[])if(!places[w.place])add('error','台本',`要人の待ち場所：予定の場所がありません: ${w.place}`);
+ for(const m of script.minders??[]){npc(m.who,'見守り');npc(m.of,'見守り');}
+ for(const [id,list] of Object.entries(script.standIns??{})){npc(id,'代役');for(const s of list)npc(s,`代役 ${id}`);}
+ for(const [id,j] of Object.entries(jobs)){
+  const where=`仕事 ${id}`;
+  if(!j.by.length)add('error','台本',`${where}：by に人がいません`);
+  for(const n of j.by)npc(n,where);
+  if(!pointOf(j.to))add('error','台本',`${where}：場所がありません: ${String(j.to)}`);
+  if(!(j.seconds>0))add('error','台本',`${where}：seconds は0より大きく`);
+  walkConds(j.when as Cond,cond(where));effects(j.done as Effect[],where);
+ }
+ // Conversations that depend on the script's conditions (dialogue `if` and `variants`).
+ for(const [id,d] of Object.entries(dialogue as Record<string,{if?:Cond;variants?:{if:Cond}[]}>)){
+  walkConds(d.if,cond(`会話 ${id}`));for(const v of d.variants??[])walkConds(v.if,cond(`会話 ${id}`));
+ }
+ for(const [h,where] of heardRead)if(!(h in dialogue)&&!discovered.has(h))add('warning','台本',`${where}：会話 ${h} がありません（誰も話さない）`);
  for(const [flag,where] of flagsRead)if(!flagsSet.has(flag))add('warning','台本',`${where}：フラグ ${flag} を立てるものがありません`);
 
  // --- Chances ---

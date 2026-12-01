@@ -32,6 +32,8 @@ function bakedGeometry(template:T.Object3D,pose:string){
   lean:[.36,.24,.35,.31,-.15,.45,-.16,-.09],
   sit:[-.2,.14,.46,-.21,-.12,.41,.11,0],
   crouch:[-1.9,.45,1.55,-1.9,-.45,1.55,.44,0],
+  // Running from trouble (2026-12-01): forearms up by the head, leaning forward, mid-stride.
+  flee:[-1.35,.42,1.95,-1.2,-.38,1.9,.3,0],
  };
  const [rSwing,rLift,rBend,lSwing,lLift,lBend,spine,twist]=poses[pose];
  rig.rotate('spine',spine);rig.rotate('chest',0,twist);
@@ -49,6 +51,10 @@ function bakedGeometry(template:T.Object3D,pose:string){
  }
  if(pose==='sit')for(const side of ['l','r']){
   rig.rotate('thigh'+side,-1.15);rig.rotate('shin'+side,1.2);
+ }
+ if(pose==='flee'){
+  rig.rotate('thighl',-.62);rig.rotate('shinl',.55);
+  rig.rotate('thighr',.38);rig.rotate('shinr',.7);rig.rotate('footr',.25);
  }
  if(pose==='crouch'){
   rig.rotate('head',.21);
@@ -100,14 +106,18 @@ function bakedGeometry(template:T.Object3D,pose:string){
  return mergeVertices(geometry);
 }
 
-type Batch={indices:number[];mesh:T.InstancedMesh;panic:boolean};
+// calm: the person's own pose; crouch: ducking from trouble; run: running to an exit or a guard (2026-12-01).
+type Mode='calm'|'crouch'|'run';
+type Batch={indices:number[];mesh:T.InstancedMesh;mode:Mode};
+const modeOf=(n:Extra):Mode=>n.crouch?'crouch':n.run?'run':'calm';
+type Snapshot={x:number;z:number;heading:number;energy:number;mode:Mode};
 export class CrowdView {
  readonly root=new T.Group();
  private readonly time={value:0};
  private readonly material=new T.MeshLambertMaterial({vertexColors:true});
  private readonly panicMaterial=new T.MeshLambertMaterial({vertexColors:true});
  private batches:Batch[]=[];
- private snapshots:Pick<Extra,'x'|'z'|'crouch'>[]=[];
+ private snapshots:Snapshot[]=[];
  private readonly matrix=new T.Matrix4();
  private readonly position=new T.Vector3();
  private readonly scale=new T.Vector3();
@@ -149,31 +159,40 @@ export class CrowdView {
    geom.setAttribute('crowdMotion',new T.InstancedBufferAttribute(new Float32Array(g.indices.length*4),4).setUsage(T.DynamicDrawUsage));
    const mesh=new T.InstancedMesh(geom,this.material,g.indices.length);
    mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
-   this.root.add(mesh);this.batches.push({mesh,indices:g.indices,panic:false});
+   this.root.add(mesh);this.batches.push({mesh,indices:g.indices,mode:'calm'});
   }
   for(const [model,indices] of panicGroups){
    const mesh=new T.InstancedMesh(bakedGeometry(models.get(model)!,'crouch'),this.panicMaterial,indices.length);
    mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
-   this.root.add(mesh);this.batches.push({mesh,indices,panic:true});
+   this.root.add(mesh);this.batches.push({mesh,indices,mode:'crouch'});
+   // Runners bob with the same shader as the dancers.
+   const run=bakedGeometry(models.get(model)!,'flee');
+   run.setAttribute('crowdMotion',new T.InstancedBufferAttribute(new Float32Array(indices.length*4),4).setUsage(T.DynamicDrawUsage));
+   const runners=new T.InstancedMesh(run,this.material,indices.length);
+   runners.instanceMatrix.setUsage(T.DynamicDrawUsage);runners.count=0;runners.visible=false;
+   this.root.add(runners);this.batches.push({mesh:runners,indices,mode:'run'});
   }
   this.sync(crowd);
  }
  sync(crowd:ClubCrowd){
-  for(const {mesh,indices,panic} of this.batches){
+  for(const {mesh,indices,mode} of this.batches){
+   // Redrawn when someone in it changed: where they stand, which way they face, how they move, or which pose.
    if(!indices.some(i=>{
-    const n=crowd.people[i],previous=this.snapshots[i];
-    return !previous||n.crouch!==previous.crouch||n.crouch===panic&&(n.x!==previous.x||n.z!==previous.z);
+    const n=crowd.people[i],previous=this.snapshots[i],now=modeOf(n);
+    return !previous||now!==previous.mode||now===mode&&(n.x!==previous.x||n.z!==previous.z||n.heading!==previous.heading||n.energy!==previous.energy);
    }))continue;
    let count=0;
    const motion=mesh.geometry.getAttribute('crowdMotion') as T.InstancedBufferAttribute|undefined;
    for(const i of indices){
     const n=crowd.people[i];
-    if(n.crouch!==panic)continue;
+    if(modeOf(n)!==mode)continue;
     mesh.setMatrixAt(count,this.transform(n,i));
-    if(motion){
-     const dancing=['bounce','twist','raise','jump'].includes(n.pose),jumping=n.pose==='jump';
+    if(motion&&mode==='run')motion.setXYZW(count,n.phase,11,.06,.07);
+    else if(motion){
+     const dancing=['bounce','twist','raise','jump'].includes(n.pose),jumping=n.pose==='jump',e=n.energy;
      // Jumpers leave the floor by up to 28 cm on the beat (two jumps a second); the others bob and sway as before.
-     motion.setXYZW(count,n.phase,jumping?6.5:n.speed*(dancing?4.3:1.2),jumping?.05:n.pose==='twist'?.28:dancing?.12:.045,jumping?.28:n.pose==='bounce'?.065:dancing?.027:.006);
+     // energy: a talker gestures more, a listener less (crowd-life.ts).
+     motion.setXYZW(count,n.phase,jumping?6.5:n.speed*(dancing?4.3:1.2)*(e>1?1.4:1),(jumping?.05:n.pose==='twist'?.28:dancing?.12:.045)*e,(jumping?.28:n.pose==='bounce'?.065:dancing?.027:.006)*e);
     }
     count++;
    }
@@ -185,11 +204,11 @@ export class CrowdView {
     mesh.computeBoundingSphere();mesh.boundingSphere!.radius+=.18;
    }
   }
-  this.snapshots=crowd.people.map(({x,z,crouch})=>({x,z,crouch}));
+  this.snapshots=crowd.people.map(n=>({x:n.x,z:n.z,heading:n.heading,energy:n.energy,mode:modeOf(n)}));
   crowd.changed=false;
  }
  private transform(n:Extra,i:number){
-  const seated=n.seat&&!n.crouch;
+  const seated=n.seat&&!n.crouch&&!n.run&&n.life.phase==='home';
   this.position.set(n.x-(seated?.67:0),n.y+(seated?.31:0),n.z);
   const build=.95+((i*13)%17)*.006;
   this.scale.set(build,n.height,build);

@@ -44,6 +44,7 @@
 | チャンスの手順と HUD の文 | `<舞台>-chances.json`（手順は `flag` や `killed` で進む） | `app/src/chances.ts` |
 
 - 場面（scene）は「始まり（毎回の時刻か1回だけ）→ 段階（誰をどこへ・着いたら次へ・止める条件）」。始まりの `lead` 秒前に動き出す。1度に1つの場面だけが動く。場面が終わると、送られた人は自分の予定に戻る。
+- 2026-12-01 に足した台本データ：`jobs`（状態が出す仕事と代役の順、`engine/jobs.ts`）、`standIns`（場面の命令の代役）、場面の `delayIf`/`delayBy`（遅れ）、条件 `between`・`heard`・`happened`・`down`・`job`、効果 `unflag`・`crowd`、`evacuation`（避難先、`engine/evacuation.ts`）、`minders` と `vip.waits`・`vip.formation`・`vip.missing`（`engine/escort.ts`）。会話は `if` と `variants` で台本の条件に従う。群衆データは `relay`・`reporters`・`stay`・`glance`・`chatter`・`wander`（`engine/crowd-life.ts`）。
 - 長押しの場所は `acts`。使えない理由は `holds.<id>.blocked`（上から順に最初に当てはまる文）、終えた時のことは `holds.<id>.done`。
 - 検査：`npm run scenario:check`。予定の抜け・重なり、無い人物・場所・条件、誰も立てないフラグ、誰も話さない手がかり、開始地点から行けない長押しの場所、場面に間に合わない標的を出す。新しい舞台は `app/scripts/scenario-check.ts` の `SCENARIO_MAPS` に足す。
 - マップ編集の「予定の表」（T キー）で予定を時間の表で見て直せる。境目をドラッグ、バーをクリックで場所・動作。ルーティンの人は縞模様で、手書きの予定に書き出す・引き直すもできる。保存すると `club-schedule.json` にも書く。Claude からは `window.__mapLab.timeline()`・`scheduleIssues()`・`schedule('moveBoundary', 人物, 行, 秒)` など。
