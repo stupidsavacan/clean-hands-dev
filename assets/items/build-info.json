@@ -1,5 +1,24 @@
 [
   {
+    "id": "wire",
+    "kind": "melee",
+    "label": "ワイヤー",
+    "triangles": 204,
+    "bytes": 17720,
+    "size_m": [
+      0.067,
+      0.017,
+      0.069
+    ],
+    "anchors": {
+      "GRIP_R": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  {
     "id": "cellar_key",
     "kind": "tool",
     "label": "セラーの鍵",

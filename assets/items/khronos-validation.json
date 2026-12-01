@@ -154,6 +154,14 @@
         "2 NODE_EMPTY /nodes/1"
       ]
     },
+    "wire": {
+      "errors": 0,
+      "warnings": 0,
+      "infos": 1,
+      "messages": [
+        "2 NODE_EMPTY /nodes/0"
+      ]
+    },
     "wire_earphones": {
       "errors": 0,
       "warnings": 0,

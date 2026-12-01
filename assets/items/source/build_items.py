@@ -205,8 +205,21 @@ def build_cellar_key():
     return m, {'GRIP_R': (0, 0, 0), 'TIP': fz(.055, 0)}
 
 
+def build_wire():
+    m = Mesh()
+    # A compact coil in the carry state; no deployed shape.
+    for radius in (.025, .032):
+        for i in range(8):
+            a, b = i * math.tau / 8, (i + 1) * math.tau / 8
+            point = lambda t: (radius * math.cos(t), radius * math.sin(t), .003)
+            m.tube(point(a), point(b), .002, 4, METAL)
+    m.box((-.012, -.036, -.005), (.012, -.023, .012), GRAPHITE)
+    return m, {'GRIP_R': (0, 0, 0)}
+
+
 # id: (kind, builder, label). kind: tool (carried, may be suspicious), melee (a weapon in hand), throw (thrown only).
 ITEMS = {
+    'wire': ('melee', build_wire, 'ワイヤー'),
     'cellar_key': ('tool', build_cellar_key, 'セラーの鍵'),
     'lockpick': ('tool', build_lockpick, '鍵開け具'),
     'poison_lethal': ('tool', build_poison_lethal, '致死毒'),
