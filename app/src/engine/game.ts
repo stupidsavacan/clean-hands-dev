@@ -69,6 +69,7 @@ import scoringData from '../data/scoring.json';
 import type partyMap from '../data/party.json';
 import type partyMission from '../data/party-mission.json';
 import type {EngineSchedule,GameDef,MissionScript,TrainingDef} from './types';
+import type {SchedulePlace} from '../schedule';
 import {Ambience,type AmbienceData} from './ambience';
 import '../style.css';
 export type {GameDef,MissionScript} from './types';
@@ -170,7 +171,16 @@ const coverIds=coveredIds(map.blockers as Block[]);
 type Prefab='safe'|'bookshelf'|'cabinet'|'locker'|'none';
 const prefabOf=(b:Block&{prefab?:string}):Prefab|undefined=>b.prefab as Prefab|undefined??(b.id.startsWith('shelf-')?'cabinet':undefined);
 const drawnBySystem=new Set([...(map.hides as {id:string}[]).map(h=>h.id),...(rawMap.devices??(missionData as {devices?:DeviceDef[]}).devices??[]).map(d=>d.id)]);
+const sofaSeats=new Map(Object.values(map.schedulePlaces as Record<string,SchedulePlace>).flatMap(p=>p.seat?[[p.seat.furniture,p] as const]:[]));
 for(const b of map.blockers){const prefab=prefabOf(b);if(prefab==='none'||prefab==='locker'||drawnBySystem.has(b.id)||def.decoratedBlockers?.has(b.id)||seeThrough(b.id)||coverIds.has(b.id))continue;const color=PROP.find(([k])=>b.id.startsWith(k))?.[1]??'#8b9c88',parent=group(b.floor??0);
+ const seat=sofaSeats.get(b.id);
+ if(seat?.seat){
+  const nx=Math.round(Math.sin(seat.heading)),nz=Math.round(Math.cos(seat.heading));
+  const back=.21;
+  box('COL_'+b.id,b.x,b.y,b.z,b.w,seat.seat.height,b.d,color,parent);
+  box(b.id+'-back',b.x-nx*(b.w-back)/2,b.y+seat.seat.height,b.z-nz*(b.d-back)/2,nx?back:b.w,b.h-seat.seat.height,nz?back:b.d,color,parent);
+  continue;
+ }
  if(prefab==='safe'){
   const t=.06,shelf=.42,color='#303840';
   for(const sign of [-1,1])box('safe-side',b.x+sign*(b.w-t)/2,b.y,b.z,t,b.h,b.d,color,parent);
@@ -807,7 +817,7 @@ function tick(now:number){lastNow=now;const start=performance.now(),elapsed=Math
  perf.simulationMs=T.MathUtils.lerp(perf.simulationMs,performance.now()-start,.08);
  perf.aiMs=T.MathUtils.lerp(perf.aiMs,frameAiMs,.08);
  perf.playerCollisionMs=T.MathUtils.lerp(perf.playerCollisionMs,frameCollisionMs,.08);
- const blend=accumulator/dt;avatar.position.set(T.MathUtils.lerp(previous.x,position.x,blend),T.MathUtils.lerp(previous.y,position.y,blend)-.025,T.MathUtils.lerp(previous.z,position.z,blend));avatar.rotation.y=frozen?heading:previousHeading+angleDelta(previousHeading,heading)*blend;animateActor(frozen?0:elapsed);for(const v of npcViews){const n=v.npc,o=n.fallOrigin,t=n.fall;const px=o&&t<1?T.MathUtils.lerp(o.x,n.pos.x,t):n.pos.x,py=o&&t<1?T.MathUtils.lerp(o.y,n.pos.y,t):n.pos.y,pz=o&&t<1?T.MathUtils.lerp(o.z,n.pos.z,t):n.pos.z;npcSphere.center.set(px,py+.9,pz);v.offscreen=!frustum.intersectsSphere(npcSphere);npcShadowSphere.center.copy(npcSphere.center);v.culled=!frustum.intersectsSphere(npcShadowSphere)||viewMode==='overhead'&&!npcLayerVisible(map,o&&t<1?{x:px,y:py,z:pz}:n.pos,currentFloor,camera.position,npcSphere.radius,rulesData.render.npcOcclusionMargin);v.render(frozen?0:elapsed*(training?1:clock.rate),frozen?1:blend,visualGround,training?undefined:devicePose(n));}m3View.render(m3,rig,avatar,playerScene,npcViews,visualGround);if(!training){combatView.render(combat,clock.elapsed,npcViews);if(!training)detectionView.render(detection,m4.disguise,scene,rig,performance.now(),avatar);renderDevices(performance.now());renderDoors(frozen?0:elapsed);if(m53.locked&&rig){rig.rotate('upperarmr',-.75,0,1.1);rig.rotate('forearmr',0,1.4);}}if(playerScene&&rig){m4View.refresh(playerScene,rig,m4,agentLook,npcTemplates);m4View.bodies(m4,npcViews,npcTemplates);m4View.render(m4,rig,npcViews);}poseTraversal();if(doorMotion&&rig&&!renderedTraversal)doorMotion.pose(rig,avatar);finishItems();renderHeldCoins(coinPickups.held,npcViews);if(!frozen){animateProps(elapsed);deco.step?.(now/1000,elapsed,lightsOut,clock.elapsed);}
+ const blend=accumulator/dt;avatar.position.set(T.MathUtils.lerp(previous.x,position.x,blend),T.MathUtils.lerp(previous.y,position.y,blend)-.025,T.MathUtils.lerp(previous.z,position.z,blend));avatar.rotation.y=frozen?heading:previousHeading+angleDelta(previousHeading,heading)*blend;animateActor(frozen?0:elapsed);for(const v of npcViews){const n=v.npc,o=n.fallOrigin,t=n.fall;const px=o&&t<1?T.MathUtils.lerp(o.x,n.pos.x,t):n.pos.x,py=o&&t<1?T.MathUtils.lerp(o.y,n.pos.y,t):n.pos.y,pz=o&&t<1?T.MathUtils.lerp(o.z,n.pos.z,t):n.pos.z;npcSphere.center.set(px,py+.9,pz);v.offscreen=!frustum.intersectsSphere(npcSphere);npcShadowSphere.center.copy(npcSphere.center);v.culled=!frustum.intersectsSphere(npcShadowSphere)||viewMode==='overhead'&&!npcLayerVisible(map,o&&t<1?{x:px,y:py,z:pz}:n.pos,currentFloor,camera.position,npcSphere.radius,rulesData.render.npcOcclusionMargin);v.render(frozen?0:elapsed*(training?1:clock.rate),frozen?1:blend,visualGround,training?undefined:devicePose(n),training?undefined:schedule.seats.get(n.id));}m3View.render(m3,rig,avatar,playerScene,npcViews,visualGround);if(!training){combatView.render(combat,clock.elapsed,npcViews);if(!training)detectionView.render(detection,m4.disguise,scene,rig,performance.now(),avatar);renderDevices(performance.now());renderDoors(frozen?0:elapsed);if(m53.locked&&rig){rig.rotate('upperarmr',-.75,0,1.1);rig.rotate('forearmr',0,1.4);}}if(playerScene&&rig){m4View.refresh(playerScene,rig,m4,agentLook,npcTemplates);m4View.bodies(m4,npcViews,npcTemplates);m4View.render(m4,rig,npcViews);}poseTraversal();if(doorMotion&&rig&&!renderedTraversal)doorMotion.pose(rig,avatar);finishItems();renderHeldCoins(coinPickups.held,npcViews);if(!frozen){animateProps(elapsed);deco.step?.(now/1000,elapsed,lightsOut,clock.elapsed);}
  if(viewMode==='overhead'){for(const [f,g] of floorGroups)g.visible=f<=Math.max(0,currentFloor);const desiredTarget=new T.Vector3(avatar.position.x+(zoom===0?3:0),avatar.position.y+.8,avatar.position.z-(zoom===0?1:0));camTarget.lerp(desiredTarget,1-Math.exp(-9*elapsed));camDesired.copy(camTarget).add(offset(distanceForZoom()));camera.position.lerp(camDesired,1-Math.exp(-9*elapsed));camera.lookAt(camTarget);camera.updateMatrixWorld();}
  else{for(const g of floorGroups.values())g.visible=true;if(guideIndex>=0&&viewMode==='third'&&!frozen)camYaw+=angleDelta(camYaw,heading)*(1-Math.exp(-2.5*elapsed));placeViewCamera(frozen?0:elapsed);}
  // In first person the head collapses so the eye camera can sit inside it while the body stays visible.
