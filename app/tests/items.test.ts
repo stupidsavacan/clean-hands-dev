@@ -3,6 +3,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import layout from '../src/data/test-stage-layout.json' with {type:'json'};
+import {buildGameMap,type MapLayout} from '../src/map-layout.ts';
+import {CollisionWorld,plateY} from '../src/world.ts';
+import {segmentClear,sightBoxes} from '../src/sight.ts';
 import {itemRows,itemProblems,placementProblems,canReach,ITEM_EXCEPTIONS,MAPS,itemsMarkdown} from '../scripts/spec-items.ts';
 
 test('every hand-held item has its model, its hold, and a rule on each map that places it',()=>{
@@ -27,3 +31,16 @@ test('the reach check itself catches a spot inside a solid block',()=>{
 test('docs/items.md is generated from the tables and current',()=>{
  const doc=readFileSync(new URL('../../docs/items.md',import.meta.url),'utf8').replace(/\r\n/g,'\n');
  assert.equal(doc,itemsMarkdown(),'run: node --experimental-strip-types --no-warnings scripts/spec-docs.ts');});
+
+test('the new item models have reachable pickup spots in the test-stage lobby',()=>{
+ const map=buildGameMap(layout as unknown as MapLayout&Record<string,unknown>);
+ const world=new CollisionWorld(map),boxes=sightBoxes(map),rows=itemRows();
+ for(const id of ['poison_lethal','lockpick','cellar_key','wire']){
+  const item=layout.worldItems.find(w=>w.item===id);
+  assert.ok(item,id);
+  assert.ok(rows.some(r=>r.id===id&&r.model&&r.hold&&r.rules.club),id);
+  const {x,z,floor}=item,y=plateY(map,floor),approachZ=z-.65;
+  assert.equal(world.blocked(x,y,approachZ),false,id);
+  assert.ok(segmentClear(boxes,{x,y:y+.6,z:approachZ},{x,y:y+.35,z}),id+' can be picked up from the lobby');
+ }
+});

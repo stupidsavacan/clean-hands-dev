@@ -1,5 +1,37 @@
 [
   {
+    "id": "storage_crate",
+    "kind": "furniture",
+    "label": "保管箱",
+    "triangles": 120,
+    "bytes": 11816,
+    "size_m": [
+      0.63,
+      0.435,
+      0.48
+    ],
+    "anchors": {}
+  },
+  {
+    "id": "body_bag",
+    "kind": "furniture",
+    "label": "遺体袋",
+    "triangles": 232,
+    "bytes": 19084,
+    "size_m": [
+      0.6,
+      0.291,
+      1.876
+    ],
+    "anchors": {
+      "HANDLE": [
+        0.0,
+        0.083,
+        0.951
+      ]
+    }
+  },
+  {
     "id": "phone",
     "kind": "hand",
     "label": "スマートフォン",

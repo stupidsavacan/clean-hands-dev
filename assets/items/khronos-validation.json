@@ -37,6 +37,15 @@
         "2 NODE_EMPTY /nodes/2"
       ]
     },
+    "cellar_key": {
+      "errors": 0,
+      "warnings": 0,
+      "infos": 2,
+      "messages": [
+        "2 NODE_EMPTY /nodes/1",
+        "2 NODE_EMPTY /nodes/2"
+      ]
+    },
     "coin": {
       "errors": 0,
       "warnings": 0,
@@ -83,6 +92,14 @@
         "2 NODE_EMPTY /nodes/3"
       ]
     },
+    "keycard": {
+      "errors": 0,
+      "warnings": 0,
+      "infos": 1,
+      "messages": [
+        "2 NODE_EMPTY /nodes/0"
+      ]
+    },
     "kitchen_knife": {
       "errors": 0,
       "warnings": 0,
@@ -92,7 +109,25 @@
         "2 NODE_EMPTY /nodes/2"
       ]
     },
+    "lockpick": {
+      "errors": 0,
+      "warnings": 0,
+      "infos": 2,
+      "messages": [
+        "2 NODE_EMPTY /nodes/0",
+        "2 NODE_EMPTY /nodes/2"
+      ]
+    },
     "mop": {
+      "errors": 0,
+      "warnings": 0,
+      "infos": 2,
+      "messages": [
+        "2 NODE_EMPTY /nodes/0",
+        "2 NODE_EMPTY /nodes/2"
+      ]
+    },
+    "poison_lethal": {
       "errors": 0,
       "warnings": 0,
       "infos": 2,
@@ -117,6 +152,30 @@
       "messages": [
         "2 NODE_EMPTY /nodes/0",
         "2 NODE_EMPTY /nodes/1"
+      ]
+    },
+    "wire": {
+      "errors": 0,
+      "warnings": 0,
+      "infos": 1,
+      "messages": [
+        "2 NODE_EMPTY /nodes/0"
+      ]
+    },
+    "wire_earphones": {
+      "errors": 0,
+      "warnings": 0,
+      "infos": 1,
+      "messages": [
+        "2 NODE_EMPTY /nodes/0"
+      ]
+    },
+    "wire_tape": {
+      "errors": 0,
+      "warnings": 0,
+      "infos": 1,
+      "messages": [
+        "2 NODE_EMPTY /nodes/0"
       ]
     },
     "wrench": {

@@ -1,5 +1,96 @@
 [
   {
+    "id": "wire",
+    "kind": "melee",
+    "label": "ワイヤー",
+    "triangles": 204,
+    "bytes": 17720,
+    "size_m": [
+      0.067,
+      0.017,
+      0.069
+    ],
+    "anchors": {
+      "GRIP_R": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "id": "cellar_key",
+    "kind": "tool",
+    "label": "セラーの鍵",
+    "triangles": 80,
+    "bytes": 8856,
+    "size_m": [
+      0.034,
+      0.034,
+      0.078
+    ],
+    "anchors": {
+      "GRIP_R": [
+        0,
+        0,
+        0
+      ],
+      "TIP": [
+        0.0,
+        0,
+        0.055
+      ]
+    }
+  },
+  {
+    "id": "lockpick",
+    "kind": "tool",
+    "label": "鍵開け具",
+    "triangles": 36,
+    "bytes": 6016,
+    "size_m": [
+      0.03,
+      0.021,
+      0.073
+    ],
+    "anchors": {
+      "GRIP_R": [
+        0,
+        0,
+        0
+      ],
+      "TIP": [
+        0.0,
+        0,
+        0.04
+      ]
+    }
+  },
+  {
+    "id": "poison_lethal",
+    "kind": "tool",
+    "label": "致死毒",
+    "triangles": 112,
+    "bytes": 10848,
+    "size_m": [
+      0.036,
+      0.037,
+      0.08
+    ],
+    "anchors": {
+      "GRIP_R": [
+        0,
+        0,
+        0
+      ],
+      "TIP": [
+        0.0,
+        0,
+        0.041
+      ]
+    }
+  },
+  {
     "id": "keycard",
     "kind": "tool",
     "label": "カードキー",

@@ -4,12 +4,12 @@
 // so nothing is carried there. Both are points on a floor a guard can walk to (tests/body-recovery.test.ts checks it).
 import {plateY,type Level,type Position} from './world.ts';
 
-export type StoragePoint={id:string;label:string;x:number;z:number;floor:number};
+export type StoragePoint={id:string;label:string;x:number;z:number;floor:number;marker?:{x:number;z:number;heading?:number}};
 export type StageStorage={itemStorage?:StoragePoint;bodyStorage?:StoragePoint};
-export type StoragePlace=Position&{id:string;label:string};
+export type StoragePlace=Position&{id:string;label:string;marker?:StoragePoint['marker']};
 
 /** The stage's storage places as positions (undefined where the stage names none). */
 export function stageStorage(level:Level&StageStorage):{item?:StoragePlace;body?:StoragePlace}{
- const at=(s?:StoragePoint)=>s&&{id:s.id,label:s.label,x:s.x,y:plateY(level,s.floor),z:s.z};
+ const at=(s?:StoragePoint)=>s&&{id:s.id,label:s.label,x:s.x,y:plateY(level,s.floor),z:s.z,marker:s.marker};
  return {item:at(level.itemStorage),body:at(level.bodyStorage)};
 }

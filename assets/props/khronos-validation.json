@@ -1,6 +1,14 @@
 {
   "version": "2.0.0-dev.3.10",
   "models": {
+    "body_bag": {
+      "errors": 0,
+      "warnings": 0,
+      "infos": 1,
+      "messages": [
+        "2 NODE_EMPTY /nodes/1"
+      ]
+    },
     "boombox": {
       "errors": 0,
       "warnings": 0,
@@ -61,9 +69,15 @@
       "messages": [
         "2 NODE_EMPTY /nodes/0",
         "2 NODE_EMPTY /nodes/1",
-        "2 NODE_EMPTY /nodes/3",
-        "2 NODE_EMPTY /nodes/4"
+        "2 NODE_EMPTY /nodes/4",
+        "2 NODE_EMPTY /nodes/5"
       ]
+    },
+    "storage_crate": {
+      "errors": 0,
+      "warnings": 0,
+      "infos": 0,
+      "messages": []
     },
     "tv": {
       "errors": 0,
