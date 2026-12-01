@@ -114,3 +114,33 @@ test('claiming a running vacuum for work releases its responder and permits fres
  s.toggle(point);s.step(.1);
  assert.equal(s.responders.get(vacuum.id),n);
 });
+
+test('C03/G09: the responder takes the final step, reaches before shutdown, then withdraws',()=>{
+ const {d,n}=setup(),def={...radio,contactOffset:{x:0,z:.55}},s=new DeviceSystem(d,[def],()=>0);
+ const dt=1/60,frames=[];
+ s.toggle(s.spot(def));
+ for(let i=0;i<1200;i++){
+  d.step(dt,far);s.step(dt);
+  const contact=s.contact(n);
+  if(contact)frames.push({seconds:contact.seconds,on:s.on.has(def.id),z:n.pos.z});
+ }
+ assert.ok(frames.some(f=>f.on&&f.seconds<-.4),'the reach starts before switch-off');
+ const off=frames.find(f=>!f.on);
+ assert.ok(off);
+ assert.equal(off.seconds,0);
+ assert.ok(Math.abs(off.z-(def.z+def.contactOffset.z))<.02,'the feet reach the interaction mark');
+ assert.ok(frames.some(f=>!f.on&&f.seconds>.2),'the reach withdraws after switching off');
+ assert.equal(s.contact(n),undefined);
+ assert.equal(n.state,'patrol');
+});
+
+test('G09: a new investigation removes the reach without switching off the equipment',()=>{
+ const {d,n}=setup(),def={...radio,contactOffset:{x:0,z:.55}},s=new DeviceSystem(d,[def],()=>0);
+ s.toggle(s.spot(def));
+ for(let i=0;i<1200&&!s.contact(n);i++){d.step(1/60,far);s.step(1/60);}
+ assert.ok(s.contact(n));
+ n.hear({x:-2,y:0,z:8},d.rules);
+ assert.equal(s.contact(n),undefined);
+ s.step(1/60);
+ assert.ok(s.on.has(def.id));
+});

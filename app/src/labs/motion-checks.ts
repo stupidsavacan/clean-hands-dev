@@ -18,7 +18,9 @@ import {holdPose,strikePose,surrenderPose} from '../hold-pose.ts';
 import {GESTURES,gesturePose} from '../gestures.ts';
 import {CLIPS} from './motion-clips.ts';
 import {GUNS} from './motion-guns.ts';
-import {poseMotionPreview,type PreviewActor} from './motion-preview.ts';
+import {placeDevicePreview,poseMotionPreview,type PreviewActor} from './motion-preview.ts';
+import {DEVICE_KINDS} from '../devices.ts';
+import {PROP_MODELS} from '../prop-data.ts';
 
 type ElbowSample={motion:string;left:number;right:number};
 
@@ -186,6 +188,13 @@ export async function runSolvedClipChecks(afterClip?:(checked:number,total:numbe
  const actors=entries.map(({actor})=>actor),issues:ClipIssue[]=[],clips:string[]=[];
  let frames=0;
  for(const clip of CLIPS){
+  const fixtures=new Map<PreviewActor,T.Object3D>();
+  if(clip.device){
+   const model=await load(PROP_MODELS[DEVICE_KINDS[clip.device].model as keyof typeof PROP_MODELS]);
+   for(const actor of actors){
+    const fixture=model.clone(true);placeDevicePreview(fixture,clip.device);actor.group.add(fixture);fixtures.set(actor,fixture);
+   }
+  }
   const found=new Set<ClipIssue['kind']>();
   const record=(kind:ClipIssue['kind'],where:string,detail:string,target:Pick<ClipIssue,'frame'|'seconds'|'actorId'|'gunId'|'role'>)=>{
    if(found.has(kind))return;
@@ -201,7 +210,7 @@ export async function runSolvedClipChecks(afterClip?:(checked:number,total:numbe
     frames++;
     const target={frame,seconds:t,gunId:clip.combat?gun.id:undefined,role:clip.m3?role:undefined};
     for(const {actor,label} of entries){
-     const miss=poseMotionPreview(actor,actors,clip,t,{role,gun,variant:'F'});
+     const miss=poseMotionPreview(actor,actors,clip,t,{role,gun,variant:'F',deviceFixture:fixtures.get(actor)});
      const where=context+label+' · '+frame+'コマ目';
      if(miss!==undefined){
       if(!Number.isFinite(miss))record('geometry',where,'手の目標位置が無効',{...target,actorId:actor.def.id});
@@ -215,6 +224,7 @@ export async function runSolvedClipChecks(afterClip?:(checked:number,total:numbe
     }
    }
   }
+  for(const fixture of fixtures.values())fixture.removeFromParent();
   clips.push(clip.id);
   await afterClip?.(clips.length,CLIPS.length);
  }

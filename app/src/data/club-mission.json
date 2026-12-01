@@ -101,13 +101,14 @@
    "y": 0,
    "floor": 0,
    "heading": 3.141592653589793,
-   "approach": {"x": 10.55, "z": 34.55}
+   "approach": {"x": 10.55, "z": 34.55},
+   "contactOffset": {"x": -0.1, "z": 0.61}
   },
   {
    "id": "radio-loading",
    "kind": "radio",
    "label": "ラジカセ",
-   "x": 3.3,
+   "x": 3.56,
    "z": 38.0,
    "y": 1.2,
    "floor": 0,
@@ -115,7 +116,8 @@
    "approach": {
     "x": 4.5,
     "z": 38.0
-   }
+   },
+   "contactOffset": {"x": -0.12, "z": 0.66}
   },
   {
    "id": "tv-office",
@@ -129,7 +131,8 @@
    "approach": {
     "x": 16.0,
     "z": 32.2
-   }
+   },
+   "contactOffset": {"x": 0.24, "z": 0.73}
   },
   {
    "id": "vacuum-corridor",
@@ -143,7 +146,8 @@
    "approach": {
     "x": 30.0,
     "z": 34.7
-   }
+   },
+   "contactOffset": {"x": 0, "z": 0.45}
   }
  ]
 }

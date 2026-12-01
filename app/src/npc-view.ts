@@ -8,6 +8,7 @@ import { neutral, applyMotion, groundBody } from './motion-runtime.ts';
 import { sampleMotion } from './motion.ts';
 import {poseCoinPickup} from './coin-pickup-pose.ts';
 import {GesturePlayer} from './gestures.ts';
+import {poseDeviceContact,type DevicePose} from './device-contact-pose.ts';
 import {applyTraversalPose} from './traversal-pose.ts';
 // Each NPC is a clone of its own character GLB (Astra's cast on the agent's 22-bone rig), so the procedural gait drives them unchanged.
 // Face morphs calm / curious / alert follow the AI state.
@@ -34,7 +35,7 @@ export class NpcView{
  bind(npc:Npc){this.npc=npc;this.body.rotation.set(0,0,0);this.body.position.set(0,0,0);this.group.visible=true;neutral(this.rig);this.prev={...npc.pos,h:npc.heading};this.last={x:npc.pos.x,z:npc.pos.z};this.loco.reset();this.group.position.set(npc.pos.x,npc.pos.y-.025,npc.pos.z);this.group.rotation.y=npc.heading;}
  // Called before each fixed AI step so rendering can interpolate between steps.
  snapshot(){const n=this.npc;this.prev={x:n.pos.x,y:n.pos.y,z:n.pos.z,h:n.heading};}
- render(dt:number,blend:number,ground:(x:number,z:number,baseY:number)=>number){const n=this.npc,p=this.prev,g=this.group;
+ render(dt:number,blend:number,ground:(x:number,z:number,baseY:number)=>number,contact?:DevicePose){const n=this.npc,p=this.prev,g=this.group;
   g.visible=n.bodyMode!=='hidden'&&!n.scheduledAway&&!this.culled;if(!g.visible){if(n.active)g.position.set(n.pos.x,n.pos.y-.025,n.pos.z);return;}if(!n.active){this.gestures.reset(this.rig,this.body.parent!);const o=n.fallOrigin,t=n.fall;g.position.set(o?T.MathUtils.lerp(o.x,n.pos.x,t):n.pos.x,(o?T.MathUtils.lerp(o.y,n.pos.y,t):n.pos.y)+.03,o?T.MathUtils.lerp(o.z,n.pos.z,t):n.pos.z);g.rotation.y=n.heading;const pose=sampleMotion('fall','receiver',n.fall);const along=(t:number)=>ground(n.pos.x+Math.sin(n.heading)*t,n.pos.z+Math.cos(n.heading)*t,n.pos.y),incline=(along(.6)-along(-.6))/1.2;pose.root.pitch-=Math.atan(incline)*n.fall;pose.root.y-=.8*incline*n.fall;applyMotion(this.rig,this.body,pose);if(!n.fallOrigin||n.fall>=1)groundBody(this.body,ground(n.pos.x,n.pos.z,n.pos.y),T.MathUtils.smoothstep(n.fall,.65,1));return;}
   this.body.rotation.set(0,0,0);this.body.position.set(0,0,0);
   // The receiver rests face-up on the existing massage table, beside their navigation anchor.
@@ -46,7 +47,7 @@ export class NpcView{
    poseCoinPickup({rig:this.rig,model:this.body,group:g},n.coinPickup,ground);
    return;
   }
-  if(dt<=0&&this.pose){this.rig.apply(this.pose);this.gestures.apply(this.rig,this.body.parent!);return;}
+  if(dt<=0&&this.pose){this.rig.apply(this.pose);this.gestures.apply(this.rig,this.body.parent!);if(contact)poseDeviceContact(this.rig,g,this.pose,contact);return;}
   // A person never posed yet is posed now, paused or far away (they used to keep the rest pose, arms straight out,
   // until their turn in the skipping below came: the far T-poses in the paused stage-2 pictures).
   const first=!this.pose;if(dt<=0)dt=1/60;
@@ -60,6 +61,6 @@ export class NpcView{
   // Curious or alarmed people turn their head toward what they noticed.
   if(n.lastSeen&&n.state!=='patrol'&&n.state!=='distracted'){const want=Math.atan2(n.lastSeen.x-x,n.lastSeen.z-z),off=T.MathUtils.clamp(Math.atan2(Math.sin(want-h),Math.cos(want-h)),-1,1);this.pose.headYaw+=off*.8;}
   // The hands go to the gesture's targets after the body is posed; the props follow them.
-  this.rig.apply(this.pose);this.gestures.apply(this.rig,this.body.parent!);if(n.traversal)applyTraversalPose(this.rig,g,this.body.parent!,n.traversal);else this.body.parent!.rotation.x=0;this.onPosed?.(this,dt);
+  this.rig.apply(this.pose);this.gestures.apply(this.rig,this.body.parent!);if(n.traversal)applyTraversalPose(this.rig,g,this.body.parent!,n.traversal);else this.body.parent!.rotation.x=0;if(contact&&!n.traversal)poseDeviceContact(this.rig,g,this.pose,contact);this.onPosed?.(this,dt);
   if(this.face){const want=EXPRESSION[n.state]??0,w=this.face.morphTargetInfluences!;for(let k=0;k<3;k++)w[k]=T.MathUtils.damp(w[k],k===want?1:0,6,dt);}}
 }
