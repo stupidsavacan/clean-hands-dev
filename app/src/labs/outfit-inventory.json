@@ -1832,5 +1832,17 @@
     "extras": "なし",
     "template": "suit",
     "recipe": "assets/characters/recipes/club_guest_plum.json"
+  },
+  {
+    "id": "club_guest_sand",
+    "label": "砂色のブラウス",
+    "group": "クラブ",
+    "top": "砂色のブラウス",
+    "jacket": "なし",
+    "bottom": "茶のスラックス",
+    "shoes": "黒い靴",
+    "extras": "なし",
+    "template": "suit",
+    "recipe": "assets/characters/recipes/club_guest_sand.json"
   }
 ]
