@@ -298,10 +298,10 @@
    "decision": "align",
    "by": "claude",
    "date": "2026-12-01",
-   "status": "todo",
+   "status": "done",
    "reason": "利用者の指示（2026-12-01「決めが要ることは基本 HITMAN に合わせて、それ以外はよりよい方に」）で claude が決めた。根拠は investigation/hitman-research-20261201.md。",
    "tests": [
-    "tests/decisions-20261201.test.ts"
+    "tests/body-recovery.test.ts"
    ]
   },
   {
@@ -324,10 +324,10 @@
    "decision": "align",
    "by": "claude",
    "date": "2026-12-01",
-   "status": "todo",
+   "status": "done",
    "reason": "利用者の指示（2026-12-01「決めが要ることは基本 HITMAN に合わせて、それ以外はよりよい方に」）で claude が決めた。根拠は investigation/hitman-research-20261201.md。",
    "tests": [
-    "tests/decisions-20261201.test.ts"
+    "tests/lost-property.test.ts"
    ]
   },
   {
@@ -342,10 +342,11 @@
    "decision": "align",
    "by": "claude",
    "date": "2026-12-01",
-   "status": "todo",
+   "status": "done",
    "reason": "利用者の指示（2026-12-01「決めが要ることは基本 HITMAN に合わせて、それ以外はよりよい方に」）で claude が決めた。根拠は investigation/hitman-research-20261201.md。",
    "tests": [
-    "tests/decisions-20261201.test.ts"
+    "tests/body-recovery.test.ts",
+    "tests/lost-property.test.ts"
    ]
   },
   {
@@ -360,10 +361,10 @@
    "decision": "align",
    "by": "claude",
    "date": "2026-12-01",
-   "status": "todo",
+   "status": "done",
    "reason": "利用者の指示（2026-12-01「決めが要ることは基本 HITMAN に合わせて、それ以外はよりよい方に」）で claude が決めた。根拠は investigation/hitman-research-20261201.md。",
    "tests": [
-    "tests/decisions-20261201.test.ts"
+    "tests/trespass-escort.test.ts"
    ]
   },
   {
@@ -383,10 +384,10 @@
    "decision": "align",
    "by": "claude",
    "date": "2026-12-01",
-   "status": "todo",
+   "status": "done",
    "reason": "利用者の指示（2026-12-01「決めが要ることは基本 HITMAN に合わせて、それ以外はよりよい方に」）で claude が決めた。根拠は investigation/hitman-research-20261201.md。",
    "tests": [
-    "tests/decisions-20261201.test.ts"
+    "tests/duties.test.ts"
    ]
   },
   {
@@ -404,10 +405,10 @@
    "decision": "align",
    "by": "claude",
    "date": "2026-12-01",
-   "status": "todo",
+   "status": "done",
    "reason": "利用者の指示（2026-12-01「決めが要ることは基本 HITMAN に合わせて、それ以外はよりよい方に」）で claude が決めた。根拠は investigation/hitman-research-20261201.md。",
    "tests": [
-    "tests/decisions-20261201.test.ts"
+    "tests/incident-priority.test.ts"
    ]
   },
   {
@@ -425,10 +426,11 @@
    "decision": "align",
    "by": "claude",
    "date": "2026-12-01",
-   "status": "todo",
+   "status": "done",
    "reason": "利用者の指示（2026-12-01「決めが要ることは基本 HITMAN に合わせて、それ以外はよりよい方に」）で claude が決めた。根拠は investigation/hitman-research-20261201.md。",
    "tests": [
-    "tests/decisions-20261201.test.ts"
+    "tests/devices.test.ts",
+    "tests/script-life.test.ts"
    ]
   },
   {
@@ -446,10 +448,10 @@
    "decision": "align",
    "by": "claude",
    "date": "2026-12-01",
-   "status": "todo",
+   "status": "done",
    "reason": "利用者の指示（2026-12-01「決めが要ることは基本 HITMAN に合わせて、それ以外はよりよい方に」）で claude が決めた。根拠は investigation/hitman-research-20261201.md。",
    "tests": [
-    "tests/decisions-20261201.test.ts"
+    "tests/talk-lead.test.ts"
    ]
   },
   {
@@ -467,10 +469,10 @@
    "decision": "align",
    "by": "claude",
    "date": "2026-12-01",
-   "status": "todo",
+   "status": "done",
    "reason": "利用者の指示（2026-12-01「決めが要ることは基本 HITMAN に合わせて、それ以外はよりよい方に」）で claude が決めた。根拠は investigation/hitman-research-20261201.md。",
    "tests": [
-    "tests/decisions-20261201.test.ts"
+    "tests/world-traversal.test.ts"
    ]
   },
   {
@@ -485,10 +487,10 @@
    "decision": "align",
    "by": "claude",
    "date": "2026-12-01",
-   "status": "todo",
+   "status": "done",
    "reason": "利用者の指示（2026-12-01「決めが要ることは基本 HITMAN に合わせて、それ以外はよりよい方に」）で claude が決めた。根拠は investigation/hitman-research-20261201.md。",
    "tests": [
-    "tests/decisions-20261201.test.ts"
+    "tests/world-input.test.ts"
    ]
   },
   {
@@ -504,10 +506,10 @@
    "decision": "align",
    "by": "claude",
    "date": "2026-12-01",
-   "status": "todo",
+   "status": "done",
    "reason": "利用者の指示（2026-12-01「決めが要ることは基本 HITMAN に合わせて、それ以外はよりよい方に」）で claude が決めた。根拠は investigation/hitman-research-20261201.md。",
    "tests": [
-    "tests/decisions-20261201.test.ts"
+    "tests/world-input.test.ts"
    ]
   },
   {
@@ -530,9 +532,7 @@
    "date": "2026-12-01",
    "status": "todo",
    "reason": "利用者の指示（2026-12-01「決めが要ることは基本 HITMAN に合わせて、それ以外はよりよい方に」）で claude が決めた。根拠は investigation/hitman-research-20261201.md。 舞台が1〜2つではモードが成り立たないため。",
-   "tests": [
-    "tests/decisions-20261201.test.ts"
-   ],
+   "tests": [],
    "kind": "policy"
   },
   {
@@ -546,10 +546,10 @@
    "decision": "align",
    "by": "claude",
    "date": "2026-12-01",
-   "status": "todo",
+   "status": "done",
    "reason": "利用者の指示（2026-12-01「決めが要ることは基本 HITMAN に合わせて、それ以外はよりよい方に」）で claude が決めた。根拠は investigation/hitman-research-20261201.md。",
    "tests": [
-    "tests/decisions-20261201.test.ts"
+    "tests/incident-priority.test.ts"
    ]
   },
   {
@@ -563,10 +563,10 @@
    "decision": "align",
    "by": "claude",
    "date": "2026-12-01",
-   "status": "todo",
+   "status": "done",
    "reason": "利用者の指示（2026-12-01「決めが要ることは基本 HITMAN に合わせて、それ以外はよりよい方に」）で claude が決めた。根拠は investigation/hitman-research-20261201.md。",
    "tests": [
-    "tests/decisions-20261201.test.ts"
+    "tests/incident-priority.test.ts"
    ]
   },
   {
@@ -581,10 +581,10 @@
    "decision": "align",
    "by": "claude",
    "date": "2026-12-01",
-   "status": "todo",
+   "status": "done",
    "reason": "利用者の指示（2026-12-01「決めが要ることは基本 HITMAN に合わせて、それ以外はよりよい方に」）で claude が決めた。根拠は investigation/hitman-research-20261201.md。",
    "tests": [
-    "tests/decisions-20261201.test.ts"
+    "tests/club-escort.test.ts"
    ]
   },
   {
@@ -598,10 +598,10 @@
    "decision": "align",
    "by": "claude",
    "date": "2026-12-01",
-   "status": "todo",
+   "status": "done",
    "reason": "利用者の指示（2026-12-01「決めが要ることは基本 HITMAN に合わせて、それ以外はよりよい方に」）で claude が決めた。根拠は investigation/hitman-research-20261201.md。",
    "tests": [
-    "tests/decisions-20261201.test.ts"
+    "tests/crowd-stand-in.test.ts"
    ]
   }
  ]

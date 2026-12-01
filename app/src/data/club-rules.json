@@ -428,5 +428,18 @@
  "controls": {
   "restartHoldSeconds": 1.5
  },
- "compromisedBy": "guards"
+ "compromisedBy": "guards",
+ "incidents": {
+  "_note": "事件の扱いの時間（秒）。HITMAN の資料に数字がないので1回目の値のまま。resumeSeconds：短い中断で手放した仕事を同じ人のために空けておく時間。checkedSeconds：調べ終えた現場を同じ事件について覚えておく時間。toldDelaySeconds（HD22）：事件について無線で知らされたことが届くまでの遅れ。toldForgetSeconds（HD22）：知らされただけの記憶を忘れるまでの時間。この2つは Claude の仮の値。",
+  "resumeSeconds": 8,
+  "checkedSeconds": 60,
+  "toldDelaySeconds": 1,
+  "toldForgetSeconds": 120
+ },
+ "escortOut": {
+  "_note": "HD20 立入禁止からの連れ出し。警告の後に警備が出口（地図の escortPoints）まで先に歩く。followRange m 以内でついて来れば元に戻る。走る・離れたまま leaveSeconds 秒で取り押さえへ。arriveRadius：出口に着いたとみなす距離。値は Claude の仮の値。",
+  "followRange": 4,
+  "leaveSeconds": 3,
+  "arriveRadius": 1.5
+ }
 }

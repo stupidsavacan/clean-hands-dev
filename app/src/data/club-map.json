@@ -7378,5 +7378,45 @@
    20,
    15
   ]
+ ],
+ "itemStorage": {
+  "id": "office-shelf",
+  "label": "事務所の保管棚",
+  "x": 16.5,
+  "z": 32.7,
+  "floor": 0
+ },
+ "bodyStorage": {
+  "id": "loading-dock",
+  "label": "搬入口の奥",
+  "x": 7,
+  "z": 40.2,
+  "floor": 0
+ },
+ "escortPoints": [
+  {
+   "x": 20,
+   "z": 10,
+   "floor": 0,
+   "label": "入口・クローク"
+  },
+  {
+   "x": 24,
+   "z": 22,
+   "floor": 0,
+   "label": "フロア"
+  },
+  {
+   "x": 36,
+   "z": 22,
+   "floor": 0,
+   "label": "バー"
+  },
+  {
+   "x": 9,
+   "z": 20,
+   "floor": 0,
+   "label": "ラウンジ"
+  }
  ]
 }

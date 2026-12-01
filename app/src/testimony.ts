@@ -39,8 +39,8 @@ export function recall(n:Pick<Npc,'knowledge'>,now:number){
 }
 
 /** The person has already looked at this spot for this incident, recently enough. */
-export function alreadyChecked(n:Pick<Npc,'knowledge'>,incidentId:number|undefined,at:{x:number;y:number;z:number},now:number){
+export function alreadyChecked(n:Pick<Npc,'knowledge'>,incidentId:number|undefined,at:{x:number;y:number;z:number},now:number,seconds=CHECKED_SECONDS){
  if(incidentId===undefined)return false;
- return n.knowledge.some(k=>k.incidentId===incidentId&&k.checkedAt!==undefined&&now-k.checkedAt<CHECKED_SECONDS&&!!k.estimatedOrigin&&
+ return n.knowledge.some(k=>k.incidentId===incidentId&&k.checkedAt!==undefined&&now-k.checkedAt<seconds&&!!k.estimatedOrigin&&
   Math.hypot(k.estimatedOrigin.x-at.x,k.estimatedOrigin.z-at.z)<1.5&&Math.abs(k.estimatedOrigin.y-at.y)<1);
 }

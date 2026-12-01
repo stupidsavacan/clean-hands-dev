@@ -4,6 +4,8 @@ import { segmentClear } from './sight.ts';
 import {isWireVariant, meleeOf, MELEE_REACH, PUNCH_SECONDS, FINISH_SECONDS, BRAWL_WINDOW, BRAWL_KEYS, keyLabel } from './melee.ts';
 import { BRAWL_FINISH } from './brawl-motion.ts';
 import { BodyRescue } from './body-rescue.ts';
+import { heldOver, mayTake } from './incident-priority.ts';
+import { crimeIncident, reportTaken } from './one-report.ts';
 import { VENUE } from './mission.ts';
 
 export type HideDef={id:string;label:string;x:number;y:number;z:number;heading:number;capacity:number;spareClothes?:boolean;approach:{x:number;z:number};size:{w:number;h:number;d:number}};
@@ -80,7 +82,7 @@ export class M3System{
   if(a.mode==='brawl')return {blows:a.stage!,since:a.elapsed-(a.hitAt??0)};
   if(a.mode==='punch'){const at=PUNCH_SECONDS-BRAWL_FINISH;return a.elapsed<at?{blows:0,since:a.elapsed,single:true}:{blows:3,since:a.elapsed-at,single:true};}return null;}
  target(p:Position){return this.director.npcs.filter(n=>this.canAttack(p,n)).sort((a,b)=>flat(a.pos,p)-flat(b.pos,p))[0];}
- body(p:Position){return this.director.npcs.filter(n=>n.life!=='active'&&n.bodyMode==='ground'&&flat(p,n.pos)<1.3&&Math.abs(p.y-n.pos.y)<.35&&segmentClear(this.director.boxes,{...p,y:p.y+.5},{...n.pos,y:n.pos.y+.2})).sort((a,b)=>flat(a.pos,p)-flat(b.pos,p))[0];}
+ body(p:Position){return this.director.npcs.filter(n=>n.life!=='active'&&n.bodyMode==='ground'&&!n.bagged&&flat(p,n.pos)<1.3&&Math.abs(p.y-n.pos.y)<.35&&segmentClear(this.director.boxes,{...p,y:p.y+.5},{...n.pos,y:n.pos.y+.2})).sort((a,b)=>flat(a.pos,p)-flat(b.pos,p))[0];}
  container(p:Position){return this.hides.find(h=>Math.abs(p.y-h.y)<.35&&flat(p,{x:h.x+h.approach.x,z:h.z+h.approach.z})<this.rules.hideRadius&&segmentClear(this.director.boxes,{...p,y:p.y+.7},{x:h.x+h.approach.x,y:h.y+.7,z:h.z+h.approach.z}));}
  prompt(p:Position){if(this.hiddenIn)return `E ${this.hiddenIn.label}から出る · 隠れている`;if(this.surrendering)return `投降している（ふり） · ${this.surrendering.guard.label}が近づいたら反撃のキーが出る · 動くと手を下ろす`;const a=this.action;if(a){if(a.mode==='brawl')return a.stage!>=BRAWL_KEYS.length?(a.surrender?'反撃：決まった…':'格闘：決まった…'):`${a.surrender?'反撃':'格闘中'}：${keyLabel(BRAWL_KEYS[a.stage!])} を押す（${a.stage!+1}/${BRAWL_KEYS.length}）`;if(a.mode==='finish')return 'X とどめを刺している…';if(a.mode==='punch')return 'F 殴っている…';
    return `${a.kind==='ko'?'F 気絶させている'+(a.item?'':' · X で致死に切り替え'):a.kind==='kill'?'X 排除している':'E 隠している'}…`;}
@@ -161,13 +163,13 @@ export class M3System{
  down(n:Npc,kind:'ko'|'kill',method?:string){const fallHeading=[0,Math.PI/2,-Math.PI/2,Math.PI].map(a=>n.heading+a).find(h=>this.bodyFits(n.pos,h));if(fallHeading!==undefined)n.heading=fallHeading;n.life=kind==='ko'?'unconscious':'dead';if(kind==='kill'&&method)n.deathMethod=method;n.bodyMode='ground';n.busy=false;n.speed=0;n.suspicion=0;n.visibility=0;n.fall=0;n.evidenceGoal=null;n.goal=null;n.state='patrol';n.scheduleTarget=null;n.scheduleAction='';if(kind==='ko')this.stats.knockouts++;else this.stats.kills++;}
  /** A thing thrown at someone (engine/game.ts): they go down, the impact is heard close by and anyone who saw the throw is a witness. */
  thrownHit(n:Npc,p:PlayerView,kind:'ko'|'kill',method:string){this.closeCombatNoise(n.pos,n);this.down(n,kind,method);this.witness(p,'throw-'+(++this.sequence),kind==='kill');}
- witness(p:PlayerView,event:string,violent=this.action?.kind==='kill'){for(const n of this.director.npcs){if(!n.active||n.busy)continue;n.perceive(p,this.director.boxes,this.director.rules);if(!n.visibility)continue;const id=event+':'+n.id;if(this.witnessed.has(id))continue;this.witnessed.add(id);this.stats.witnesses++;this.director.accuse(n,p);if(n.guard&&violent)n.sawViolence=true;
+ witness(p:PlayerView,event:string,violent=this.action?.kind==='kill'){for(const n of this.director.npcs){if(!n.active||n.busy)continue;n.perceive(p,this.director.boxes,this.director.rules);if(!n.visibility)continue;const id=event+':'+n.id;if(this.witnessed.has(id))continue;this.witnessed.add(id);this.stats.witnesses++;this.director.accuse(n,p,'crime',crimeIncident(this.director,event));if(n.guard&&violent)n.sawViolence=true;
    this.onReaction?.(n,n.guard?'alert':'report',event.startsWith('drag')?'carry':this.action?.kind??'crime',p);
    this.notices.push(`${n.label}に${event.startsWith('drag')?'運搬':'犯行'}を見られた！`);}}
  private sees(n:Npc,body:Npc){const v=n.vision(this.director.rules),dx=body.pos.x-n.pos.x,dz=body.pos.z-n.pos.z,d=Math.hypot(dx,dz),angle=Math.abs(Math.atan2(Math.sin(Math.atan2(dx,dz)-n.heading),Math.cos(Math.atan2(dx,dz)-n.heading)))*180/Math.PI;
   if(d>v.range||angle>v.half||Math.abs(n.pos.y-body.pos.y)>2)return false;
   return [-.45,0,.45].some(t=>segmentClear(this.director.boxes,{...n.pos,y:n.pos.y+this.director.rules.vision.eye},{x:body.pos.x+Math.sin(body.heading)*t,y:body.pos.y+.22,z:body.pos.z+Math.cos(body.heading)*t}));}
- discover(){for(const body of this.director.npcs){if(body.life==='active'||body.bodyMode!=='ground'||body.fall<1)continue;
+ discover(){for(const body of this.director.npcs){if(body.life==='active'||body.bodyMode!=='ground'||body.fall<1||body.bagged)continue;
    for(const n of this.director.npcs){if(!n.active||n.busy||n===body||!n.guard&&n.witnessCooldown>0||!this.sees(n,body))continue;if(n.guard)this.rescue.request(body);const key=body.id+':'+body.life;let known=this.discovered.get(key);if(!known){known=new Set();this.discovered.set(key,known);}if(known.has(n.id))continue;known.add(n.id);
     const incident=this.director.incidents.identify(body,'body',key);
     n.learn({eventType:'body',estimatedOrigin:{...body.pos},confirmedActor:false,confidence:1,observedAt:this.elapsed,incidentId:incident.id,sense:'sight'});
@@ -180,9 +182,10 @@ export class M3System{
     if(body.life==='dead'&&body.deathKind==='accident'){if(first){this.notices.push('事故だ！ 警備が現場を立入禁止にする。');this.onAccidentFound?.(body,n);}continue;}
     if(first)this.notices.push(body.life==='dead'?`死体が発見された。${this.venue}警戒度が上がった。`:'気絶した人が発見された。');
     // Evidence alone identifies a location, never the perpetrator.
-    if(n.state!=='alert'&&n.state!=='search'){if(n.guard){if(!this.rescue.assigned(n))n.radio(body.pos,this.director.rules);}else{n.state='report';n.timer=this.director.rules.timers.report;
+    if(n.state!=='alert'&&n.state!=='search'){if(n.guard){if(!this.rescue.assigned(n)&&!heldOver(this.director.board,n.id,'body',key))n.radio(body.pos,this.director.rules);}else{n.state='report';n.timer=this.director.rules.timers.report;
      // E05 (2026-12-01): security already knows (a guard saw it, was told or is on it): the bystander stares but does not run to report.
-     const handled=this.director.board.known(incident.id,id=>this.director.npcs.some(g=>g.guard&&g.id===id));
+     // HD30 (round 2): nor when another bystander is already on the way to tell them.
+     const handled=this.director.board.known(incident.id,id=>this.director.npcs.some(g=>g.guard&&g.id===id))||reportTaken(this.director,incident.id,n);
      if(!handled)this.director.reports++;
      if(!handled&&(body.life==='unconscious'&&!n.witness||body.life==='dead'&&body.deathKind==='murder'))n.witness={what:body.life==='unconscious'?'unconscious':'body',at:{...body.pos},key:body.id,incident};}
      this.onReaction?.(n,n.guard?'investigate':n.witness?'report':'alert',body.life==='dead'?'body':'unconscious_body',body.pos);}
@@ -197,8 +200,9 @@ export class M3System{
    }}}
  /** The guards who answer a body radio call: the nearest free ones, any floor (HD09). */
  // 2026-12-01 (E07/06-21): a guard already on another job (a gun to pick up, a device) keeps it; the next one is called.
+ // HD22 (round 2): unless that job is lighter than this body (a dead body outweighs a gun).
  backup(caller:Npc,at:Position,count=BODY_BACKUP,incidentId?:number){const floorGap=(g:Npc)=>Math.abs(Math.round((g.pos.y-at.y)/3));
-  return this.director.npcs.filter(g=>g.active&&!g.busy&&g.guard&&g!==caller&&!this.rescue.assigned(g)&&this.director.board.free(g.id,incidentId)&&g.state!=='alert'&&g.state!=='search'&&g.state!=='combat')
+  return this.director.npcs.filter(g=>g.active&&!g.busy&&g.guard&&g!==caller&&!this.rescue.assigned(g)&&mayTake(this.director.board,g.id,incidentId)&&g.state!=='alert'&&g.state!=='search'&&g.state!=='combat')
    .map(g=>({g,d:flat(g.pos,at)+floorGap(g)*BACKUP_FLOOR_M})).sort((a,b)=>a.d-b.d).slice(0,count).map(x=>x.g);}
  bodyFits(p:Position,heading:number){for(const t of [-.6,-.3,0,.3,.6]){const x=p.x+Math.sin(heading)*t,z=p.z+Math.cos(heading)*t,y=this.director.world.surface(x,z,p.y);if(y===null||Math.abs(y-p.y)>.3||this.director.world.blocked(x,y,z,.5))return false;}return true;}
  constrainMove(from:Position,to:Position,heading:number):Position{if(!this.dragged)return to;const n=this.dragged,w=this.director.world;

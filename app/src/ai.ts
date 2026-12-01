@@ -10,6 +10,10 @@ import {IncidentBoard} from './incident-board.ts';
 import {alreadyChecked,merge,recall} from './testimony.ts';
 import {hearSound,type SoundKind} from './hearing.ts';
 import type {CoverSpot} from './cover-spots.ts';
+import {incidentRules,type IncidentRules} from './incident-rules.ts';
+import {heldOver,holdTold,tellLate,type ToldLate} from './incident-priority.ts';
+import {reportTaken} from './one-report.ts';
+import {escortExit,escortGoal,escortStep,type Escort,type EscortRules} from './trespass-escort.ts';
 export type Role='guard'|'guest'|'waiter';
 // Guard AI stage 1: 'cover' kneels behind low cover, 'peek' has risen over it to shoot. Standing behind a wall end is 'stand'.
 export type Posture='stand'|'cover'|'peek';
@@ -42,7 +46,11 @@ export type Rules={disguises:Record<string,Record<string,string>>;rates:{run:num
  lod?:Lod;m4?:{enforcerSpeed?:EnforcerSpeed};arrest?:Arrest;
  // Who recognises a reported outfit on sight: everyone (default) or only guards, as in HITMAN, where a guest who saw
  // the agent tells security and not the cook across the building (club playtest 2026-11-03).
- compromisedBy?:'all'|'guards'};
+ compromisedBy?:'all'|'guards';
+ // 2026-12-01 round 2: incident timings (incident-rules.ts).
+ incidents?:IncidentRules;
+ // HD20 (2026-12-01 round 2): walking a trespasser out (trespass-escort.ts).
+ escortOut?:EscortRules};
 // F04 / HITMAN "Found Trespassing": a guard walks up to warnDistance and tells the agent to leave. Doing nothing wrong
 // for complySeconds ends it; still trespassing after warnSeconds within warnRange turns it into an arrest.
 // hostileZones: zone types where guards arrest at once (HITMAN's hostile areas).
@@ -112,9 +120,13 @@ export class Npc{
  witness:{what:'act'|'body'|'suspect'|'unconscious';at:Position;key:string;disguise?:string;incident?:IncidentRef}|null=null;
  // F04: why this guard is after the agent, whether they are detaining (not just warning), and the warning clocks.
  cause:Cause='';arrest=false;warnT=0;complyT=0;now=0;
+ // HD20 (2026-12-01 round 2): walking a trespasser to the exit after the warning, and where that exit is (the Director's).
+ escort:Escort|null=null;escortExit?:(p:PlayerView)=>Position|null;
  /** Seconds this guard has been detaining (M06 hands-up order). */ detainT=0;
  // F06: the last few things this person learned (not a log).
  readonly knowledge:Knowledge[]=[];
+ // HD22 (2026-12-01): radio relays about an incident not yet arrived (incident-priority.ts).
+ readonly toldLate:ToldLate[]=[];
  readonly faction:string;readonly securityRole:string;readonly combatProfile?:string;readonly loadout?:string;readonly disguiseId?:string;
  scheduled=false;scheduledAway=false;scheduleTarget:Position|null=null;scheduleHeading:number|null=null;scheduleAction='';scheduleSpeed=0;talking=false;actionTime=0;
  readonly id:string;readonly role:Role;readonly label:string;readonly route:number[][];readonly look?:number[];
@@ -125,7 +137,9 @@ export class Npc{
  readonly shared:Set<string>;
  // Whether this person learns of reported outfits (Rules.compromisedBy); set by the Director.
  hearsReports=true;
- life:'active'|'unconscious'|'dead'='active';bodyMode:'ground'|'dragged'|'hidden'='ground';busy=false;fall=0;evidenceGoal:Position|null=null;
+ life:'active'|'unconscious'|'dead'='active';bodyMode:'ground'|'dragged'|'hidden'='ground';
+ // HD17 (2026-12-01 round 2): in a body bag (body-recovery.ts): the agent cannot carry it, nobody finds it again.
+ bagged=false;busy=false;fall=0;evidenceGoal:Position|null=null;
  pos:Position;heading:number;state:State='patrol';suspicion=0;visibility=0;distance=Infinity;off=180;lastSeen:Position|null=null;goal:Position|null=null;
  coinPickup:CoinPickup|null=null;
  // On a ladder (or other traversal): the same generic motion as the player (ladder-motion.ts), drawn by NpcView.
@@ -199,13 +213,17 @@ export class Npc{
   if(s)this.now=s.time;const seen=this.visibility>0&&(!['alert','search'].includes(this.state)||known||base>=rules.rates.deny||warning);
   const go=(s:State,goal:Position|null,timer:number)=>{this.state=s;this.goal=goal&&{...goal};this.arrived=false;this.timer=timer;};
   const calm=()=>{this.state='patrol';this.cause='';this.arrest=false;this.warnT=this.complyT=0;out.push('calm');};
+  if(this.escort&&(this.state!=='alert'||this.arrest))this.escort=null;
   if(this.state==='combat'||this.state==='flee'||!this.guard&&this.witnessCooldown>0)return out;
   if(this.evidenceGoal&&base<=0&&this.state==='investigate'){this.goal={...this.evidenceGoal};if(this.arrived&&(this.timer-=dt)<=0){this.checked(this.evidenceGoal);this.evidenceGoal=null;this.state='patrol';this.suspicion=0;out.push('calm');}return out;}
   if(this.state==='alert'||this.state==='search'){
+   // HD20: walked out — following to the exit ends it; breaking away or a crime is the arrest it would have been.
+   if(this.escort){const r=escortStep(this,dt,p,s,rules);if(r==='arrest'){this.escort=null;this.cause=s?.crime?'crime':this.cause;this.detain(p);out.push('arrest');}else if(r==='done'){this.escort=null;this.suspicion=t.curious-1;calm();}return out;}
    // A warning: doing nothing wrong in view for a moment (having left) ends it; staying on after it is an arrest.
    if(warning&&this.visibility>0){if(base<=0){if((this.complyT+=dt)>=a.complySeconds){this.suspicion=t.curious-1;calm();}return out;}
     // A crime in front of them ends the warning at once.
-    this.complyT=0;if(s?.crime||this.distance<=a.warnRange&&(this.warnT+=dt)>=a.warnSeconds){this.cause=s?.crime?'crime':s?.hostile?'hostile':this.cause;this.detain(p);out.push('arrest');}}
+    this.complyT=0;if(s?.crime||this.distance<=a.warnRange&&(this.warnT+=dt)>=a.warnSeconds){const to=!s?.crime&&this.cause==='trespass'?this.escortExit?.(p):null;if(to){this.escort={to,away:0};return out;}
+     this.cause=s?.crime?'crime':s?.hostile?'hostile':this.cause;this.detain(p);out.push('arrest');}}
    if(seen){this.suspicion=100;this.loseT=0;if(this.state==='search'){this.state='alert';out.push(this.arrest?'alert':'warn');}}
    else if(this.state==='alert'){this.loseT+=dt;if(this.loseT>rules.timers.lose){go('search',this.lastSeen,rules.timers.search);out.push('search');}}
    else if(this.arrived&&(this.timer-=dt)<=0){this.suspicion=t.investigate-1;calm();}
@@ -260,9 +278,9 @@ export class Npc{
  // 2026-11-04 (AI report P0-A, AI lab): a guard in a fight keeps fighting (the call is only remembered); the guard
  // walks all the way to the spot and looks round before giving up (the call used to fade in about 5 s, so anything
  // farther than ~7 m was never reached); a second call about the same spot does not restart the errand.
- radio(point:Position,rules:Rules,k?:Knowledge){if(k)this.learn(k);if(!this.guard||this.state==='alert'||this.state==='search'||this.state==='combat')return;
+ radio(point:Position,rules:Rules,k?:Knowledge,arrived=false){if(k&&!arrived&&holdTold(this,point,rules,k))return;if(k)this.learn(k);if(!this.guard||this.state==='alert'||this.state==='search'||this.state==='combat')return;
   // B13 / E05 (2026-12-01): a later report of an incident this guard already looked at, at the same spot, is only remembered.
-  if(k&&alreadyChecked(this,k.incidentId,point,this.now))return;
+  if(k&&alreadyChecked(this,k.incidentId,point,this.now,incidentRules(rules.incidents).checkedSeconds))return;
   if(this.state==='investigate'&&this.evidenceGoal&&flat(this.evidenceGoal,point)<1.5&&Math.abs(this.evidenceGoal.y-point.y)<1)return;
   this.suspicion=Math.max(this.suspicion,75);this.state='investigate';this.goal={...point};this.evidenceGoal={...point};this.arrived=false;
   // Looking round a reported spot takes longer than a glance (P1-C): rules.timers.evidenceLook, default 6 s.
@@ -283,7 +301,7 @@ export class Npc{
    // "I don't know your face": walk up to the agent and stop at arm's length.
    case 'verify':speed=sp.investigate;if(this.lastSeen){if(flat(this.pos,this.lastSeen)>(rules.m4?.enforcerSpeed?.verifyStop??1.4))want=this.lastSeen;else face=toward(this.lastSeen);}break;
    // Detaining: run at the agent. Warning: walk up to speaking distance and face them.
-   case 'alert':{const at=this.visibility>0?{x:p.x,y:p.y,z:p.z}:this.lastSeen;speed=sp.chase;if(!this.arrest&&at&&this.visibility>0){speed=sp.investigate;if(!reached(at,(rules.arrest??ARREST).warnDistance))want=at;else face=toward(at);}else want=at;break;}
+   case 'alert':{if(this.escort){want=escortGoal(this,p,rules);speed=sp.walk;if(!want)face=toward(p);break;}const at=this.visibility>0?{x:p.x,y:p.y,z:p.z}:this.lastSeen;speed=sp.chase;if(!this.arrest&&at&&this.visibility>0){speed=sp.investigate;if(!reached(at,(rules.arrest??ARREST).warnDistance))want=at;else face=toward(at);}else want=at;break;}
    // In a gunfight: run to the chosen spot (cover, or closer), and keep facing the agent.
    case 'combat':speed=sp.chase;if(this.combatGoal&&!reached(this.combatGoal,.4))want=this.combatGoal;else if(this.lastSeen)face=toward(this.lastSeen);break;
    case 'flee':speed=sp.chase*1.1;if(this.goal&&!this.arrived){want=this.goal;if(reached(this.goal,.6))this.arrived=true;}break;
@@ -331,8 +349,8 @@ export class Director{
  // from the hotel-wide level (m3 HotelAlert).
  readonly zoneAlert=new Map<string,number>();
  readonly mission:Mission;readonly world:CollisionWorld;readonly nav:NavGrid;readonly boxes:Aabb[];readonly rules:Rules;
- constructor(mission:Mission,world:CollisionWorld,nav:NavGrid,boxes:Aabb[],rules:Rules){this.mission=mission;this.world=world;this.nav=nav;this.boxes=boxes;this.rules=rules;this.npcs=mission.npcs.map(d=>new Npc(d,mission,this.compromised));for(const n of this.npcs)this.setHearsReports(n);}
- private setHearsReports(n:Npc){n.hearsReports=this.rules.compromisedBy!=='guards'||n.guard;}
+ constructor(mission:Mission,world:CollisionWorld,nav:NavGrid,boxes:Aabb[],rules:Rules){this.mission=mission;this.world=world;this.nav=nav;this.boxes=boxes;this.rules=rules;this.npcs=mission.npcs.map(d=>new Npc(d,mission,this.compromised));for(const n of this.npcs)this.setHearsReports(n);this.board.resumeSeconds=incidentRules(rules.incidents).resumeSeconds;}
+ private setHearsReports(n:Npc){n.hearsReports=this.rules.compromisedBy!=='guards'||n.guard;n.escortExit=p=>escortExit(this,p);}
  // People on another floor are no crowd to blend into (2026-11-03: a guest on 2F above five kitchen staff counted as
  // in a crowd, and a party route passed only through that).
  crowdAt(x:number,z:number,y?:number){return this.npcs.filter(n=>n.active&&!n.guard&&(y===undefined||Math.abs(n.pos.y-y)<1.5)&&Math.hypot(n.pos.x-x,n.pos.z-z)<=this.rules.multipliers.crowdRadius).length;}
@@ -340,6 +358,7 @@ export class Director{
  step(dt:number,p:PlayerView){
   if(this.doors?.hasPendingClosure)this.doors.step(dt,[p,...this.npcs.filter(n=>n.bodyMode==='ground'&&!n.scheduledAway).map(n=>n.pos)]);
   this.nav.frame(this.lod.planMs??4);const events:AiEvent[]=[],zone=this.zone(p),perm=permission(this.rules,p.disguise,zone),stimuli=this.captureStimuli?[] as string[]:undefined,base=baseRate(this.rules,p,p.restricted?'deny':perm,zone?.type,stimuli),crowd=this.crowdAt(p.x,p.z,p.y);this.frame++;this.time+=dt;
+  tellLate(this);
   const trespass=!!p.restricted||perm==='deny',s:Situation={base,trespass,hostile:trespass&&!!zone&&(this.rules.arrest??ARREST).hostileZones.includes(zone.type),crime:!!(p.tampering||p.weaponDrawn||p.illegalVisibleCarry),time:this.time};
   // Perception is tiered by distance and staggered so the NPCs do not all cast rays on the same step.
   this.npcs.forEach((n,i)=>{n.witnessCooldown=Math.max(0,n.witnessCooldown-dt);if(!n.active||n.busy)return;n.tier=this.tier(n,p);n.outdoor=this.outdoorAt(n.pos);const every=n.tier==='mid'?this.lod.midEvery:this.lod.nearEvery;
@@ -395,10 +414,13 @@ export class Director{
  // near: full 10 Hz perception; mid: 2 Hz; far (or another floor): perception stops and the NPC only keeps walking its route.
  tier(n:Npc,p:PlayerView):Tier{if(n.priority)return 'near';const d=flat(n.pos,p);if(d>=this.lod.far||Math.abs(n.pos.y-p.y)>2.6)return 'far';return d>this.lod.near?'mid':'near';}
  // A direct witness identifies the current outfit; anonymous evidence does not.
- accuse(n:Npc,p:PlayerView,cause:Cause='crime'){if(!n.guard&&n.witnessCooldown>0)return;n.evidenceGoal=null;n.now=this.time;n.lastSeen={x:p.x,y:p.y,z:p.z};n.suspicion=100;n.loseT=0;n.cause=cause;
+ // incident (HD30, 2026-12-01 round 2): the crime this is about; a bystander runs to report it only if nobody else is.
+ accuse(n:Npc,p:PlayerView,cause:Cause='crime',incident?:IncidentRef){if(!n.guard&&n.witnessCooldown>0)return;n.evidenceGoal=null;n.now=this.time;n.lastSeen={x:p.x,y:p.y,z:p.z};n.suspicion=100;n.loseT=0;n.cause=cause;
   // D01 (2026-11-06): someone already fighting stays in combat; a witness or face report only adds what they learned.
   const fighting=n.state==='combat';if(!fighting){n.state=n.guard?'alert':'report';n.timer=this.rules.timers.report;}
-  if(n.guard){if(fighting)n.knownDisguises.add(p.disguise);else n.detain(p);this.alerts++;this.compromised.add(p.disguise);this.raiseZone(p,2);}else{n.knownDisguises.add(p.disguise);this.reports++;n.witness={what:'act',at:{x:p.x,y:p.y,z:p.z},key:'act:'+n.id,disguise:p.disguise};}this.onSpotted?.(n);
+  if(n.guard){if(fighting)n.knownDisguises.add(p.disguise);else n.detain(p);this.alerts++;this.compromised.add(p.disguise);this.raiseZone(p,2);}else{n.knownDisguises.add(p.disguise);const at={x:p.x,y:p.y,z:p.z};
+   if(incident)this.incidents.write(incident,'noticed',at,n.id,'sight');
+   if(!incident||!reportTaken(this,incident.id,n)){this.reports++;n.witness={what:'act',at,key:'act:'+(incident?.id??n.id),disguise:p.disguise,incident};}}this.onSpotted?.(n);
   // A guard's radio reaches colleagues at once; a bystander's word only arrives when they reach a guard (M5.6).
   // D13 (2026-12-01): the call is an incident like any other report: who saw, who was told, by radio.
   if(n.guard){const at={x:p.x,y:p.y,z:p.z},incident=this.incidents.identify(at,'report',n.id);this.incidents.write(incident,'noticed',at,n.id,'sight');
@@ -419,7 +441,7 @@ export class Director{
  onNoise?:(point:Position,radius:number)=>void;
  // kind (2026-12-01, 06-13): what was heard, for the listener's estimate of where (hearing.ts).
  noise(point:Position,p?:PlayerView,radius=this.rules.noise.coin,eligible?:(n:Npc)=>boolean,incident?:IncidentRef,kind:SoundKind='coin'){let turned:Npc|undefined;this.onNoise?.(point,radius);
-  for(const n of this.npcs.filter(n=>n.active&&!n.busy&&Math.abs(n.pos.y-point.y)<1.5&&flat(n.pos,point)<=radius&&(!eligible||eligible(n))&&this.soundClear?.(point,n.pos)!==false).sort((a,b)=>flat(a.pos,point)-flat(b.pos,point))){
+  for(const n of this.npcs.filter(n=>n.active&&!n.busy&&Math.abs(n.pos.y-point.y)<1.5&&flat(n.pos,point)<=radius&&(!eligible||eligible(n))&&!heldOver(this.board,n.id,'noise')&&this.soundClear?.(point,n.pos)!==false).sort((a,b)=>flat(a.pos,point)-flat(b.pos,point))){
    if(p&&n.visibility>0&&['patrol','curious','distracted'].includes(n.state)){this.sawThrow(n,p,incident??this.incidents.identify(point,'noise'));return n;}
    const go=this.mayLeavePost(n,p);if(!n.hear(point,this.rules,false,go))continue;
    incident??=this.incidents.identify(point,'noise');
