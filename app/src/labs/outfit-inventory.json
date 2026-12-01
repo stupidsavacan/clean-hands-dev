@@ -1772,5 +1772,17 @@
     "extras": "赤いネクタイ",
     "template": "suit",
     "recipe": "assets/characters/recipes/club_guest_ink.json"
+  },
+  {
+    "id": "club_guest_jade",
+    "label": "翡翠色のドレス",
+    "group": "クラブ",
+    "top": "翡翠色のドレス",
+    "jacket": "なし",
+    "bottom": "翡翠色の裾",
+    "shoes": "黒い靴",
+    "extras": "なし",
+    "template": "suit",
+    "recipe": "assets/characters/recipes/club_guest_jade.json"
   }
 ]

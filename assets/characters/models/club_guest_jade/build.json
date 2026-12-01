@@ -1,0 +1,25 @@
+{
+  "id": "club_guest_jade",
+  "recipe": "recipes/club_guest_jade.json",
+  "output": "models/club_guest_jade/club_guest_jade.glb",
+  "sha256": "90a8b541866f6fa05b7f3d89c1ec44a34813c671d1373f2ad760295291e1cfd7",
+  "blender": "4.2.16 LTS",
+  "meshes": {
+    "Body": {
+      "vertices": 107,
+      "triangles": 162
+    },
+    "Outfit": {
+      "vertices": 236,
+      "triangles": 430
+    },
+    "Hair": {
+      "vertices": 24,
+      "triangles": 22
+    },
+    "Face": {
+      "vertices": 38,
+      "triangles": 24
+    }
+  }
+}
