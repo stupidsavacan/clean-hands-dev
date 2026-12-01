@@ -187,8 +187,18 @@ def build_poison_lethal():
     return m, {'GRIP_R': (0, 0, 0), 'TIP': fz(.041, 0)}
 
 
+def build_lockpick():
+    m = Mesh()
+    # A closed fold-out tool silhouette for the inventory model.
+    m.box((-.015, .033, -.008), (.015, -.04, .008), STEELBLUE)
+    m.box((-.01, .028, .007), (.01, -.034, .011), GRAPHITE)
+    m.box((-.007, -.021, .01), (.007, -.031, .013), METAL)
+    return m, {'GRIP_R': (0, 0, 0), 'TIP': fz(.04, 0)}
+
+
 # id: (kind, builder, label). kind: tool (carried, may be suspicious), melee (a weapon in hand), throw (thrown only).
 ITEMS = {
+    'lockpick': ('tool', build_lockpick, '鍵開け具'),
     'poison_lethal': ('tool', build_poison_lethal, '致死毒'),
     'keycard': ('tool', build_keycard, 'カードキー'),
     'wrench': ('tool', build_wrench, 'スパナ'),
