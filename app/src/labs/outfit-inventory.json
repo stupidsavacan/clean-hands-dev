@@ -121,33 +121,8 @@
       },
       {
         "map": "クラブ",
-        "id": "gate_frisk",
-        "label": "入口の検査役"
-      },
-      {
-        "map": "クラブ",
-        "id": "gate_watch",
-        "label": "列の監視役"
-      },
-      {
-        "map": "クラブ",
         "id": "vip_guard",
         "label": "VIP階段の護衛"
-      },
-      {
-        "map": "クラブ",
-        "id": "patrol",
-        "label": "巡回の用心棒"
-      },
-      {
-        "map": "クラブ",
-        "id": "stage_guard",
-        "label": "舞台前の用心棒"
-      },
-      {
-        "map": "クラブ",
-        "id": "back_patrol",
-        "label": "裏の巡回"
       },
       {
         "map": "夜会",
@@ -173,11 +148,6 @@
         "map": "検証ステージ",
         "id": "bodyguard",
         "label": "主催者の護衛"
-      },
-      {
-        "map": "検証ステージ",
-        "id": "warden",
-        "label": "見回り"
       }
     ],
     "recipe": "assets/characters/recipes/bodyguard.json"
@@ -325,16 +295,6 @@
         "map": "ホテル",
         "id": "mover_2",
         "label": "搬入業者"
-      },
-      {
-        "map": "クラブ",
-        "id": "technician",
-        "label": "技術係"
-      },
-      {
-        "map": "検証ステージ",
-        "id": "rigger",
-        "label": "照明係"
       }
     ],
     "recipe": "assets/characters/recipes/delivery.json"
@@ -685,36 +645,6 @@
         "map": "マリーナ",
         "id": "guest-a",
         "label": "招待客"
-      },
-      {
-        "map": "クラブ",
-        "id": "guest_02",
-        "label": "客 2"
-      },
-      {
-        "map": "クラブ",
-        "id": "guest_08",
-        "label": "客 8"
-      },
-      {
-        "map": "クラブ",
-        "id": "guest_14",
-        "label": "客 14"
-      },
-      {
-        "map": "クラブ",
-        "id": "vip_2",
-        "label": "招待客 2"
-      },
-      {
-        "map": "クラブ",
-        "id": "vip_4",
-        "label": "招待客 4"
-      },
-      {
-        "map": "検証ステージ",
-        "id": "clerk",
-        "label": "事務員"
       }
     ],
     "recipe": "assets/characters/recipes/guest_dress.json"
@@ -814,36 +744,6 @@
         "map": "マリーナ",
         "id": "guest-stroll",
         "label": "招待客"
-      },
-      {
-        "map": "クラブ",
-        "id": "guest_01",
-        "label": "客 1"
-      },
-      {
-        "map": "クラブ",
-        "id": "guest_07",
-        "label": "客 7"
-      },
-      {
-        "map": "クラブ",
-        "id": "guest_13",
-        "label": "客 13"
-      },
-      {
-        "map": "クラブ",
-        "id": "vip_1",
-        "label": "招待客 1"
-      },
-      {
-        "map": "クラブ",
-        "id": "vip_3",
-        "label": "招待客 3"
-      },
-      {
-        "map": "クラブ",
-        "id": "manager",
-        "label": "店長"
       }
     ],
     "recipe": "assets/characters/recipes/guest_suit.json"
@@ -868,11 +768,6 @@
         "map": "クラブ",
         "id": "investor",
         "label": "投資家"
-      },
-      {
-        "map": "検証ステージ",
-        "id": "host",
-        "label": "主催者"
       }
     ],
     "recipe": "assets/characters/recipes/investor.json"
@@ -892,21 +787,6 @@
         "map": "ホテル",
         "id": "lawyer",
         "label": "B 元顧問弁護士"
-      },
-      {
-        "map": "クラブ",
-        "id": "guest_04",
-        "label": "客 4"
-      },
-      {
-        "map": "クラブ",
-        "id": "guest_10",
-        "label": "客 10"
-      },
-      {
-        "map": "クラブ",
-        "id": "guest_16",
-        "label": "客 16"
       }
     ],
     "recipe": "assets/characters/recipes/lawyer.json"
@@ -945,21 +825,6 @@
         "map": "ホテル",
         "id": "photographer",
         "label": "カメラマン"
-      },
-      {
-        "map": "クラブ",
-        "id": "guest_03",
-        "label": "客 3"
-      },
-      {
-        "map": "クラブ",
-        "id": "guest_09",
-        "label": "客 9"
-      },
-      {
-        "map": "クラブ",
-        "id": "guest_15",
-        "label": "客 15"
       }
     ],
     "recipe": "assets/characters/recipes/photographer.json"
@@ -1057,16 +922,6 @@
         "map": "マリーナ",
         "id": "guest-c",
         "label": "招待客"
-      },
-      {
-        "map": "クラブ",
-        "id": "guest_06",
-        "label": "客 6"
-      },
-      {
-        "map": "クラブ",
-        "id": "guest_12",
-        "label": "客 12"
       }
     ],
     "recipe": "assets/characters/recipes/pool_guest_resort.json"
@@ -1225,11 +1080,6 @@
         "map": "ホテル",
         "id": "sommelier",
         "label": "ソムリエ"
-      },
-      {
-        "map": "クラブ",
-        "id": "bottle_server",
-        "label": "ボトル係"
       }
     ],
     "recipe": "assets/characters/recipes/sommelier.json"
@@ -1342,16 +1192,6 @@
         "label": "給仕長"
       },
       {
-        "map": "クラブ",
-        "id": "bartender_1",
-        "label": "バーテンダー 1"
-      },
-      {
-        "map": "クラブ",
-        "id": "bartender_2",
-        "label": "バーテンダー 2"
-      },
-      {
         "map": "夜会",
         "id": "W01",
         "label": "給仕長"
@@ -1424,16 +1264,6 @@
         "map": "ホテル",
         "id": "wine_merchant",
         "label": "A ワイン商"
-      },
-      {
-        "map": "クラブ",
-        "id": "guest_05",
-        "label": "客 5"
-      },
-      {
-        "map": "クラブ",
-        "id": "guest_11",
-        "label": "客 11"
       }
     ],
     "recipe": "assets/characters/recipes/wine_merchant.json"
@@ -1735,6 +1565,18 @@
     "shoes": "革靴",
     "extras": "黒ネクタイ",
     "template": "suit",
+    "cast": [
+      {
+        "map": "クラブ",
+        "id": "bartender_1",
+        "label": "バーテンダー 1"
+      },
+      {
+        "map": "クラブ",
+        "id": "bartender_2",
+        "label": "バーテンダー 2"
+      }
+    ],
     "recipe": "assets/characters/recipes/club_bar_staff.json"
   },
   {
@@ -1747,6 +1589,13 @@
     "shoes": "革靴",
     "extras": "えんじのネクタイ",
     "template": "suit",
+    "cast": [
+      {
+        "map": "クラブ",
+        "id": "bottle_server",
+        "label": "ボトル係"
+      }
+    ],
     "recipe": "assets/characters/recipes/club_bottle_server.json"
   },
   {
@@ -1759,6 +1608,23 @@
     "shoes": "白い靴",
     "extras": "なし",
     "template": "suit",
+    "cast": [
+      {
+        "map": "クラブ",
+        "id": "guest_03",
+        "label": "客 3"
+      },
+      {
+        "map": "クラブ",
+        "id": "guest_07",
+        "label": "客 7"
+      },
+      {
+        "map": "クラブ",
+        "id": "guest_15",
+        "label": "客 15"
+      }
+    ],
     "recipe": "assets/characters/recipes/club_guest_coral.json"
   },
   {
@@ -1771,6 +1637,28 @@
     "shoes": "革靴",
     "extras": "赤いネクタイ",
     "template": "suit",
+    "cast": [
+      {
+        "map": "クラブ",
+        "id": "guest_01",
+        "label": "客 1"
+      },
+      {
+        "map": "クラブ",
+        "id": "guest_10",
+        "label": "客 10"
+      },
+      {
+        "map": "クラブ",
+        "id": "guest_13",
+        "label": "客 13"
+      },
+      {
+        "map": "クラブ",
+        "id": "vip_1",
+        "label": "招待客 1"
+      }
+    ],
     "recipe": "assets/characters/recipes/club_guest_ink.json"
   },
   {
@@ -1783,6 +1671,18 @@
     "shoes": "黒い靴",
     "extras": "なし",
     "template": "suit",
+    "cast": [
+      {
+        "map": "クラブ",
+        "id": "guest_08",
+        "label": "客 8"
+      },
+      {
+        "map": "クラブ",
+        "id": "vip_2",
+        "label": "招待客 2"
+      }
+    ],
     "recipe": "assets/characters/recipes/club_guest_jade.json"
   },
   {
@@ -1795,6 +1695,13 @@
     "shoes": "白い靴",
     "extras": "なし",
     "template": "suit",
+    "cast": [
+      {
+        "map": "クラブ",
+        "id": "guest_14",
+        "label": "客 14"
+      }
+    ],
     "recipe": "assets/characters/recipes/club_guest_lilac.json"
   },
   {
@@ -1807,6 +1714,23 @@
     "shoes": "革靴",
     "extras": "なし",
     "template": "suit",
+    "cast": [
+      {
+        "map": "クラブ",
+        "id": "guest_04",
+        "label": "客 4"
+      },
+      {
+        "map": "クラブ",
+        "id": "guest_11",
+        "label": "客 11"
+      },
+      {
+        "map": "クラブ",
+        "id": "vip_3",
+        "label": "招待客 3"
+      }
+    ],
     "recipe": "assets/characters/recipes/club_guest_moss.json"
   },
   {
@@ -1819,6 +1743,23 @@
     "shoes": "茶の革靴",
     "extras": "なし",
     "template": "suit",
+    "cast": [
+      {
+        "map": "クラブ",
+        "id": "guest_05",
+        "label": "客 5"
+      },
+      {
+        "map": "クラブ",
+        "id": "guest_09",
+        "label": "客 9"
+      },
+      {
+        "map": "クラブ",
+        "id": "guest_16",
+        "label": "客 16"
+      }
+    ],
     "recipe": "assets/characters/recipes/club_guest_ochre.json"
   },
   {
@@ -1831,6 +1772,18 @@
     "shoes": "黒い靴",
     "extras": "なし",
     "template": "suit",
+    "cast": [
+      {
+        "map": "クラブ",
+        "id": "guest_02",
+        "label": "客 2"
+      },
+      {
+        "map": "クラブ",
+        "id": "vip_4",
+        "label": "招待客 4"
+      }
+    ],
     "recipe": "assets/characters/recipes/club_guest_plum.json"
   },
   {
@@ -1843,6 +1796,18 @@
     "shoes": "黒い靴",
     "extras": "なし",
     "template": "suit",
+    "cast": [
+      {
+        "map": "クラブ",
+        "id": "guest_06",
+        "label": "客 6"
+      },
+      {
+        "map": "クラブ",
+        "id": "guest_12",
+        "label": "客 12"
+      }
+    ],
     "recipe": "assets/characters/recipes/club_guest_sand.json"
   },
   {
@@ -1855,6 +1820,13 @@
     "shoes": "革靴",
     "extras": "金色のネクタイ",
     "template": "suit",
+    "cast": [
+      {
+        "map": "クラブ",
+        "id": "manager",
+        "label": "店長"
+      }
+    ],
     "recipe": "assets/characters/recipes/club_manager.json"
   },
   {
@@ -1867,6 +1839,38 @@
     "shoes": "革靴",
     "extras": "帯・胸章・制帽",
     "template": "suit",
+    "cast": [
+      {
+        "map": "クラブ",
+        "id": "gate_frisk",
+        "label": "入口の検査役"
+      },
+      {
+        "map": "クラブ",
+        "id": "gate_watch",
+        "label": "列の監視役"
+      },
+      {
+        "map": "クラブ",
+        "id": "patrol",
+        "label": "巡回の用心棒"
+      },
+      {
+        "map": "クラブ",
+        "id": "stage_guard",
+        "label": "舞台前の用心棒"
+      },
+      {
+        "map": "クラブ",
+        "id": "back_patrol",
+        "label": "裏の巡回"
+      },
+      {
+        "map": "検証ステージ",
+        "id": "warden",
+        "label": "見回り"
+      }
+    ],
     "recipe": "assets/characters/recipes/club_security.json"
   },
   {
@@ -1879,6 +1883,13 @@
     "shoes": "黒い作業靴",
     "extras": "ファスナーと胸・背面の帯",
     "template": "suit",
+    "cast": [
+      {
+        "map": "クラブ",
+        "id": "technician",
+        "label": "技術係"
+      }
+    ],
     "recipe": "assets/characters/recipes/club_technician.json"
   },
   {
@@ -1891,6 +1902,13 @@
     "shoes": "茶の革靴",
     "extras": "青い前立て",
     "template": "suit",
+    "cast": [
+      {
+        "map": "検証ステージ",
+        "id": "clerk",
+        "label": "事務員"
+      }
+    ],
     "recipe": "assets/characters/recipes/test_clerk.json"
   },
   {
@@ -1903,6 +1921,13 @@
     "shoes": "革靴",
     "extras": "金色のネクタイ",
     "template": "suit",
+    "cast": [
+      {
+        "map": "検証ステージ",
+        "id": "host",
+        "label": "主催者"
+      }
+    ],
     "recipe": "assets/characters/recipes/test_host.json"
   },
   {
@@ -1915,6 +1940,13 @@
     "shoes": "黒い作業靴",
     "extras": "ファスナーと背面の二本帯",
     "template": "suit",
+    "cast": [
+      {
+        "map": "検証ステージ",
+        "id": "rigger",
+        "label": "照明係"
+      }
+    ],
     "recipe": "assets/characters/recipes/test_lighting.json"
   }
 ]

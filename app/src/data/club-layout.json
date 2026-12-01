@@ -1821,7 +1821,7 @@
    "label": "客 1",
    "role": "guest",
    "outfit": "suit",
-   "model": "guest_suit",
+   "model": "club_guest_ink",
    "floor": 0,
    "route": [
     [
@@ -1845,7 +1845,7 @@
    "label": "客 2",
    "role": "guest",
    "outfit": "suit",
-   "model": "guest_dress",
+   "model": "club_guest_plum",
    "floor": 0,
    "route": [
     [
@@ -1869,7 +1869,7 @@
    "label": "客 3",
    "role": "guest",
    "outfit": "suit",
-   "model": "photographer",
+   "model": "club_guest_coral",
    "floor": 0,
    "route": [
     [
@@ -1893,7 +1893,7 @@
    "label": "客 4",
    "role": "guest",
    "outfit": "suit",
-   "model": "lawyer",
+   "model": "club_guest_moss",
    "floor": 0,
    "route": [
     [
@@ -1917,7 +1917,7 @@
    "label": "客 5",
    "role": "guest",
    "outfit": "suit",
-   "model": "wine_merchant",
+   "model": "club_guest_ochre",
    "floor": 0,
    "route": [
     [
@@ -1941,7 +1941,7 @@
    "label": "客 6",
    "role": "guest",
    "outfit": "suit",
-   "model": "pool_guest_resort",
+   "model": "club_guest_sand",
    "floor": 0,
    "route": [
     [
@@ -1965,7 +1965,7 @@
    "label": "客 7",
    "role": "guest",
    "outfit": "suit",
-   "model": "guest_suit",
+   "model": "club_guest_coral",
    "floor": 0,
    "route": [
     [
@@ -1989,7 +1989,7 @@
    "label": "客 8",
    "role": "guest",
    "outfit": "suit",
-   "model": "guest_dress",
+   "model": "club_guest_jade",
    "floor": 0,
    "route": [
     [
@@ -2013,7 +2013,7 @@
    "label": "客 9",
    "role": "guest",
    "outfit": "suit",
-   "model": "photographer",
+   "model": "club_guest_ochre",
    "floor": 0,
    "route": [
     [
@@ -2037,7 +2037,7 @@
    "label": "客 10",
    "role": "guest",
    "outfit": "suit",
-   "model": "lawyer",
+   "model": "club_guest_ink",
    "floor": 0,
    "route": [
     [
@@ -2061,7 +2061,7 @@
    "label": "客 11",
    "role": "guest",
    "outfit": "suit",
-   "model": "wine_merchant",
+   "model": "club_guest_moss",
    "floor": 0,
    "route": [
     [
@@ -2085,7 +2085,7 @@
    "label": "客 12",
    "role": "guest",
    "outfit": "suit",
-   "model": "pool_guest_resort",
+   "model": "club_guest_sand",
    "floor": 0,
    "route": [
     [
@@ -2109,7 +2109,7 @@
    "label": "客 13",
    "role": "guest",
    "outfit": "suit",
-   "model": "guest_suit",
+   "model": "club_guest_ink",
    "floor": 0,
    "route": [
     [
@@ -2133,7 +2133,7 @@
    "label": "客 14",
    "role": "guest",
    "outfit": "suit",
-   "model": "guest_dress",
+   "model": "club_guest_lilac",
    "floor": 0,
    "route": [
     [
@@ -2157,7 +2157,7 @@
    "label": "客 15",
    "role": "guest",
    "outfit": "suit",
-   "model": "photographer",
+   "model": "club_guest_coral",
    "floor": 0,
    "route": [
     [
@@ -2181,7 +2181,7 @@
    "label": "客 16",
    "role": "guest",
    "outfit": "suit",
-   "model": "lawyer",
+   "model": "club_guest_ochre",
    "floor": 0,
    "route": [
     [
@@ -2205,7 +2205,7 @@
    "label": "招待客 1",
    "role": "guest",
    "outfit": "vip_guest",
-   "model": "guest_suit",
+   "model": "club_guest_ink",
    "floor": 1,
    "route": [
     [
@@ -2229,7 +2229,7 @@
    "label": "招待客 2",
    "role": "guest",
    "outfit": "vip_guest",
-   "model": "guest_dress",
+   "model": "club_guest_jade",
    "floor": 1,
    "route": [
     [
@@ -2253,7 +2253,7 @@
    "label": "招待客 3",
    "role": "guest",
    "outfit": "vip_guest",
-   "model": "guest_suit",
+   "model": "club_guest_moss",
    "floor": 1,
    "route": [
     [
@@ -2277,7 +2277,7 @@
    "label": "招待客 4",
    "role": "guest",
    "outfit": "vip_guest",
-   "model": "guest_dress",
+   "model": "club_guest_plum",
    "floor": 1,
    "route": [
     [
@@ -2353,7 +2353,7 @@
    "label": "入口の検査役",
    "role": "guard",
    "outfit": "guard",
-   "model": "bodyguard",
+   "model": "club_security",
    "floor": 0,
    "route": [
     [
@@ -2380,7 +2380,7 @@
    "label": "列の監視役",
    "role": "guard",
    "outfit": "guard",
-   "model": "bodyguard",
+   "model": "club_security",
    "floor": 0,
    "route": [
     [
@@ -2430,7 +2430,7 @@
    "label": "巡回の用心棒",
    "role": "guard",
    "outfit": "guard",
-   "model": "bodyguard",
+   "model": "club_security",
    "floor": 0,
    "route": [
     [
@@ -2455,7 +2455,7 @@
    "label": "舞台前の用心棒",
    "role": "guard",
    "outfit": "guard",
-   "model": "bodyguard",
+   "model": "club_security",
    "floor": 0,
    "route": [
     [
@@ -2480,7 +2480,7 @@
    "label": "裏の巡回",
    "role": "guard",
    "outfit": "guard",
-   "model": "bodyguard",
+   "model": "club_security",
    "floor": 0,
    "route": [
     [
@@ -2505,7 +2505,7 @@
    "label": "バーテンダー 1",
    "role": "waiter",
    "outfit": "bartender",
-   "model": "waiter",
+   "model": "club_bar_staff",
    "floor": 0,
    "route": [
     [
@@ -2532,7 +2532,7 @@
    "label": "バーテンダー 2",
    "role": "waiter",
    "outfit": "bartender",
-   "model": "waiter",
+   "model": "club_bar_staff",
    "floor": 0,
    "route": [
     [
@@ -2558,7 +2558,7 @@
    "label": "ボトル係",
    "role": "waiter",
    "outfit": "bottle_server",
-   "model": "sommelier",
+   "model": "club_bottle_server",
    "floor": 0,
    "route": [
     [
@@ -2608,7 +2608,7 @@
    "label": "技術係",
    "role": "waiter",
    "outfit": "technician",
-   "model": "delivery",
+   "model": "club_technician",
    "floor": 0,
    "route": [
     [
@@ -2687,7 +2687,7 @@
    "label": "店長",
    "role": "waiter",
    "outfit": "manager",
-   "model": "guest_suit",
+   "model": "club_manager",
    "floor": 0,
    "route": [
     [
