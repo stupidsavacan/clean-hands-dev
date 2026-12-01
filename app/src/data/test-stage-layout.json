@@ -100,14 +100,17 @@
   },
   {
    "id": "wall-lobby-b",
-   "x": 18.5,
+   "x": 11,
    "z": 12,
-   "w": 23,
+   "w": 8,
    "d": 0.2,
    "h": 3.4,
    "y": 0,
    "floor": 0
   },
+  {"id": "wall-window-right", "x": 23.5, "z": 12, "w": 13, "d": 0.2, "h": 3.4, "y": 0, "floor": 0},
+  {"id": "wall-window-sill", "x": 16, "z": 12, "w": 2, "d": 0.2, "h": 0.9, "y": 0, "floor": 0},
+  {"id": "wall-window-lintel", "x": 16, "z": 12, "w": 2, "d": 0.2, "h": 0.95, "y": 2.45, "floor": 0},
   {
    "id": "wall-back-a",
    "x": 12,
@@ -162,6 +165,7 @@
   }
  ],
  "doors": [
+  {"id": "test-window", "kind": "window", "label": "作業場の窓", "x": 16, "z": 12, "w": 2, "d": 0.16, "h": 1.55, "y": 0.9, "interactionY": 0, "floor": 0, "startsClosed": true},
   {
    "id": "workshop-door",
    "label": "作業場の扉",
@@ -195,7 +199,28 @@
    "floor": 0
   }
  ],
+ "playerCover": [
+  {"id": "reception-cover", "at": {"x": 6.6, "y": 0, "z": 3.1}, "heading": 0}
+ ],
  "traversals": [
+  {
+   "id": "workshop-window", "kind": "window", "a": "lobby", "b": "works", "door": "test-window", "seconds": 1.8,
+   "start": {"x": 16, "y": 0, "z": 10.45},
+   "via": [{"x": 16, "y": 0.95, "z": 11.8}, {"x": 16, "y": 0.95, "z": 12.2}],
+   "end": {"x": 16, "y": 0, "z": 13.55}
+  },
+  {
+   "id": "reception-vault", "kind": "vault", "a": "lobby", "b": "lobby", "seconds": 1.45,
+   "start": {"x": 8.8, "y": 0, "z": 3.05},
+   "via": [{"x": 8.8, "y": 1.12, "z": 3.65}, {"x": 8.8, "y": 1.12, "z": 4.35}],
+   "end": {"x": 8.8, "y": 0, "z": 4.95}
+  },
+  {
+   "id": "lobby-ledge", "kind": "ledge", "a": "lobby", "b": "lobby", "seconds": 2,
+   "start": {"x": 22, "y": 0, "z": 4.45},
+   "via": [{"x": 22, "y": 0.9, "z": 4.8}],
+   "end": {"x": 22, "y": 0.9, "z": 5.6}
+  },
   {
    "id": "L1",
    "a": "works",
@@ -406,7 +431,7 @@
    "y": 0,
    "z": 19.4,
    "heading": 0,
-   "capacity": 1,
+   "capacity": 2,
    "approach": {
     "x": 0,
     "z": -1
@@ -421,7 +446,7 @@
  "markers": [],
  "checkpoints": [],
  "uniformGates": [],
- "platforms": [],
+ "platforms": [{"minX": 21, "maxX": 23, "minZ": 5, "maxZ": 7, "y": 0.9}],
  "exits": [
   {
    "id": "X",

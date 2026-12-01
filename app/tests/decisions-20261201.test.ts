@@ -11,7 +11,6 @@ const todo:[string,string][]=[
  ['HD22','incidents carry a weight and guards take the heavier; told knowledge arrives late and expires'],
  ['HD23','someone comes to look at any broken device'],
  ['HD24','leading by talk only happens in chance scripts'],
- ['HD25','vault, ledge, cover and hiding only at placed points; a hiding place takes two'],
  ['HD29','a guard walks to the true place of a noise heard through a wall'],
  ['HD30','witnesses of one incident make one report'],
  ['HD31','club bodyguards wait at the door and walk in formation'],

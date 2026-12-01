@@ -54,7 +54,7 @@ export class TraversalSchedule extends ScheduleSystem {
   const here = floorOf(n.pos.y), there = floorOf(goal.y);
   let best: { link: NpcTraversal; reverse: boolean } | null = null, dist = Infinity;
   for (const link of this.links) {
-   if (!link.users!.includes(n.id)) continue;
+   if (!link.users!.includes(n.id) || link.door && !this.director.doors?.isOpen(link.door)) continue;
    for (const reverse of [false, true]) {
     const a = reverse ? link.end : link.start, b = reverse ? link.start : link.end;
     if (floorOf(a.y) !== here || floorOf(b.y) !== there) continue;

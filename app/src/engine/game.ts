@@ -34,6 +34,7 @@ import {M4View} from '../m4-view';
 import {MissionEvents} from '../events';
 import {MissionClock} from '../schedule';
 import {GamepadInput,type PadAction} from './gamepad';
+import {coverAt,stageHides,traversalAvailable,type PlayerCover} from './stage-traversal';
 import {TraversalSchedule} from './schedule';
 import {applyDarkZones} from './lighting';
 import {withScriptDefaults} from './script';
@@ -42,7 +43,7 @@ import {ClubCrowd} from './crowd';
 import {CrowdView} from './crowd-view';
 import {ClubWeapons} from './weapons';
 import {ClubTrace} from './trace';
-import {PartyTraversal,ladderGeometry,traversalPoints} from '../party/traversal';
+import {PartyTraversal,ladderGeometry,traversalPoints,type Traversal} from '../party/traversal';
 import {batchScenery} from '../static-batches';
 import {npcLayerVisible} from '../npc-culling';
 import {ScoreLedger,computeResult,type MissionResult} from '../score';
@@ -73,7 +74,7 @@ import {Ambience,type AmbienceData} from './ambience';
 import '../style.css';
 export type {GameDef,MissionScript} from './types';
 export function runGame(def:GameDef){
-const rawMap=def.map as {collisionOnlyIds?:string[];doors?:DoorDef[];devices?:DeviceDef[]};
+const rawMap=def.map as {collisionOnlyIds?:string[];doors?:DoorDef[];devices?:DeviceDef[];playerCover?:PlayerCover[]};
 const hotelData=rawMap as unknown as typeof partyMap;
 const clubLook=def.look,rulesData=def.rules,combatData=def.combat,dialogueData=def.dialogue,chancesData=def.chances,killsData=def.actions,crowdData=def.crowd;
 const scheduleData=def.schedule;
@@ -194,15 +195,15 @@ const exitRings=map.exits.map(e=>{
 });
 // Security cameras (CAM_): a small housing on the wall, turned toward what it watches.
 for(const c of map.cameras){const cam=new T.Group();cam.position.set(c.x,c.y,c.z);cam.rotation.y=c.heading;const body=new T.Mesh(new T.BoxGeometry(.22,.18,.38),material('#2c3034'));body.position.z=.12;body.rotation.x=.35;const lens=new T.Mesh(new T.CylinderGeometry(.05,.05,.04,10),new T.MeshStandardMaterial({color:'#1b4d6b',emissive:'#1b4d6b',emissiveIntensity:.6}));lens.rotation.x=Math.PI/2;lens.position.set(0,-.06,.32);cam.add(body,lens);cam.name=c.id;group(c.floor).add(cam);}
-for(const t of map.traversals){for(const p of [t.start,t.end]){const ring=new T.Mesh(new T.TorusGeometry(.35,.035,5,16),material('#b89e6f'));ring.rotation.x=Math.PI/2;ring.position.set(p.x,p.y+.04,p.z);group(floorOf(p.y)).add(ring);}
+for(const t of map.traversals as Traversal[]){for(const p of [t.start,t.end]){const ring=new T.Mesh(new T.TorusGeometry(.35,.035,5,16),material('#b89e6f'));ring.rotation.x=Math.PI/2;ring.position.set(p.x,p.y+.04,p.z);group(floorOf(p.y)).add(ring);}
  // Ladders and drainpipes: the same rails and rungs as the generic ladder motion (ladder-motion.ts) climbs.
  const ladder=ladderGeometry(t),vec=(p:Position)=>new T.Vector3(p.x,p.y,p.z);
  for(const [a,b] of ladder?.rails??[])cylinder('ladder-rail-'+t.id,vec(a),vec(b),.025,'#b89e6f');
  for(const [a,b] of ladder?.rungs??[])cylinder('rung-'+t.id,vec(a),vec(b),.025,'#b89e6f');
  const points=traversalPoints(t);for(let i=1;i<points.length;i++){const p=points[i-1],q=points[i],a=new T.Vector3(p.x,p.y,p.z),b=new T.Vector3(q.x,q.y,q.z);
- if(t.kind==='window')for(const side of [-.35,.35])cylinder('window-handhold-'+t.id,a.clone().add(new T.Vector3(side,1,0)),b.clone().add(new T.Vector3(side,1,0)),.025,'#b89e6f');
- if(Math.abs(p.y-q.y)<.5)cylinder('route-'+t.id,a,b,.025,'#b89e6f');
- if(Math.abs(p.y-q.y)<.01){const length=a.distanceTo(b),plank=box('traversal-footing-'+t.id,(p.x+q.x)/2,p.y-.08,(p.z+q.z)/2,.8,.08,length,'#8b7554');plank.rotation.y=Math.atan2(q.x-p.x,q.z-p.z);}
+ if(t.kind==='window'&&!t.door)for(const side of [-.35,.35])cylinder('window-handhold-'+t.id,a.clone().add(new T.Vector3(side,1,0)),b.clone().add(new T.Vector3(side,1,0)),.025,'#b89e6f');
+ if(t.kind!=='vault'&&!t.door&&Math.abs(p.y-q.y)<.5)cylinder('route-'+t.id,a,b,.025,'#b89e6f');
+ if(t.kind!=='vault'&&!t.door&&Math.abs(p.y-q.y)<.01){const length=a.distanceTo(b),plank=box('traversal-footing-'+t.id,(p.x+q.x)/2,p.y-.08,(p.z+q.z)/2,.8,.08,length,'#8b7554');plank.rotation.y=Math.atan2(q.x-p.x,q.z-p.z);}
  }}
 // Small props mark existing actions; their low profile does not add invisible collision.
 for(const m of map.markers){const {x,y,z}=m.at,parent=group(floorOf(y));
@@ -244,7 +245,8 @@ const hud=new Hud($<HTMLCanvasElement>('#hud'),map);let agentLook:Look=loadLook(
 
 // Dev aid: ?spawn=x,z starts the agent elsewhere (used to check stairs and corners).
 const spawnParam=new URLSearchParams(location.search).get('spawn')?.split(',').map(Number);if(spawnParam?.length===2&&spawnParam.every(Number.isFinite))map.spawn={x:spawnParam[0],z:spawnParam[1]};
-const hides=map.hides as HideDef[];
+const hides=stageHides(map.hides as HideDef[]);
+let activeCover:PlayerCover|undefined;
 // People who start on the raised stage stand on its boards, not 28 cm inside it.
 function onStage(d:Director){for(const n of d.npcs){const y=world.surface(n.pos.x,n.pos.z,n.pos.y);if(y!==null)n.pos.y=y;}return d;}
 const world=new CollisionWorld(map);const mission=map as unknown as Mission,rules=rulesData as Rules,nav=new NavGrid(world),boxes=sightBoxes({...map,walls:map.walls.filter(w=>!rawMap.collisionOnlyIds?.includes(w.id))});const doors=new DoorSystem(world,boxes,rawMap.doors??[]);
@@ -266,7 +268,7 @@ let lastAlert=0;let exploration=false;
 function toggleExploration(){exploration=!exploration;document.body.classList.toggle('exploration',exploration);$('#explore').textContent=`探索表示 ${exploration?'なし':'あり'} · N`;}
 let m3=new M3System(director,hides,rulesData.m3);m3.venue=def.text.venue??m3.venue;m3.heldItem=()=>detection.held;m3.canHide=canHide;const m3View=new M3View(scene);let m4=new M4System(director,map.checkpoints as Checkpoint[],rulesData.m4,hides);const m4View=new M4View(scene);let training=false,m4Training=false,enteredStaff=false;
 let m53:MissionScript=withScriptDefaults(def.createScript({director,m3,m4,clock,events,chances:chancesData,schedule}));m53.onTargetDown=(at,t)=>crowd.gasp(at,t);crowd.onPanic=at=>m53.alarm?.(at,'scream');crowd.evacuation=m53.evacuation??null;
-const newM57=()=>new PartyTraversal(director,map.traversals,map.traversalRules);let m57=newM57();
+const newM57=()=>new PartyTraversal(director,map.traversals,map.traversalRules,(link,p)=>traversalAvailable(link,p,doors));let m57=newM57();
 // The mission flow and the score ledger are rebuilt with every mission; the loadout is what the briefing chose.
 // pickup (ROADMAP H46, 2026-11-06): '' carries the pistol in; a pickup id leaves it there in advance (past the frisk).
 type Pickup={id:string;label:string;note?:string;x:number;z:number;floor:number};const pickups:Pickup[]=(missionData as {pickups?:Pickup[]}).pickups??[];
@@ -336,7 +338,7 @@ function setMap(value:boolean){mapOpen=value;keys.clear();actionPresses.clear();
 function setView(mode:ViewMode){viewMode=mode;camera.fov=mode==='overhead'?30:mode==='first'?72:55;camera.near=mode==='overhead'?.1:.04;camera.updateProjectionMatrix();setZoom(mode==='overhead'?0:1);camPitch=mode==='first'?.1:.3;camYaw=heading;
  document.body.dataset.view=mode;$('#view-mode').textContent=`視点 ${VIEW_LABEL[mode]} · V`;if(mode==='overhead')unlockPointer();snapCamera();}
 function reset(){window.dispatchEvent(new Event('clean-hands:before-reset'));restartHold.clear();training=false;m4Training=false;enteredStaff=false;position={...map.spawn,y:0};previous={...position};currentFloor=0;guideIndex=-1;heading=previousHeading=targetHeading=camYaw=map.spawnHeading;turnRate=0;velocity={x:0,z:0};slope=forwardAccel=gaitSpeed=0;locomotion.reset();crouched=false;crouchBlend=0;travelled=0;sawFade=false;visitedUpper=false;returned=false;guideTrace.length=0;keys.clear();actionPresses.clear();startMission();snapCamera();}
-function startMission(){shoulder.reset();padAimGun='';padFire=false;padUse=false;doors.reset();for(const v of doorViews)v.offset=v.state.closed?0:1;director=onStage(new Director(mission,world,nav,boxes,rules));trace=new ClubTrace(director);crowd=new ClubCrowd(director,crowdData,crowdMultiplier);crowdView?.sync(crowd);events=new MissionEvents();clock=new MissionClock(rulesData.schedule,events);schedule=makeSchedule(clock,events);dialogue=new DialogueSystem(dialogueData,map.schedulePlaces,director,clock,rulesData.dialogue,events);lastAlert=0;$<HTMLSelectElement>('#time-rate').value='1';m3=new M3System(director,hides,rulesData.m3);m3.venue=def.text.venue??m3.venue;m3.heldItem=()=>detection.held;m3.canHide=canHide;m4=new M4System(director,map.checkpoints as Checkpoint[],rulesData.m4,hides);m53=withScriptDefaults(def.createScript({director,m3,m4,clock,events,chances:chancesData,schedule}));m53.onTargetDown=(at,t)=>crowd.gasp(at,t);crowd.onPanic=at=>m53.alarm?.(at,'scream');crowd.evacuation=m53.evacuation??null;m57=newM57();
+function startMission(){activeCover=undefined;shoulder.reset();padAimGun='';padFire=false;padUse=false;doors.reset();for(const v of doorViews)v.offset=v.state.closed?0:1;director=onStage(new Director(mission,world,nav,boxes,rules));trace=new ClubTrace(director);crowd=new ClubCrowd(director,crowdData,crowdMultiplier);crowdView?.sync(crowd);events=new MissionEvents();clock=new MissionClock(rulesData.schedule,events);schedule=makeSchedule(clock,events);dialogue=new DialogueSystem(dialogueData,map.schedulePlaces,director,clock,rulesData.dialogue,events);lastAlert=0;$<HTMLSelectElement>('#time-rate').value='1';m3=new M3System(director,hides,rulesData.m3);m3.venue=def.text.venue??m3.venue;m3.heldItem=()=>detection.held;m3.canHide=canHide;m4=new M4System(director,map.checkpoints as Checkpoint[],rulesData.m4,hides);m53=withScriptDefaults(def.createScript({director,m3,m4,clock,events,chances:chancesData,schedule}));m53.onTargetDown=(at,t)=>crowd.gasp(at,t);crowd.onPanic=at=>m53.alarm?.(at,'scream');crowd.evacuation=m53.evacuation??null;m57=newM57();
  flow=new MissionFlow(missionData.targets,director,events);ledger=new ScoreLedger(events,id=>{const n=director.npcs.find(n=>n.id===id);return n&&{role:n.role,target:n.target};});lastResult=null;
  director.onSpotted=n=>events.emit({type:'player.spotted',time:clock.elapsed,id:n.id});m3.onFound=(body,witness)=>{m53.bodyFound?.(body,witness);events.emit({type:'body.found',time:clock.elapsed,id:body.id,life:body.life==='dead'?'dead':'unconscious',judgement:body.deathKind});
  // A body found in its underwear tells security whose uniform the intruder wears (Hitman 2: Silent Assassin; playtest
@@ -389,13 +391,19 @@ function keyDown(e:KeyboardEvent){if(creatorOpen||prepOpen||(e.target instanceof
    if(result.opened&&action==='バールでこじ開ける')events.emit({type:'item.used',time:clock.elapsed,id:'crowbar'});
    toast(result.message);return;
   }
+  const cover=activeCover??coverAt(rawMap.playerCover??[],nav,position);
+  if(cover){
+   if(activeCover){activeCover=undefined;}
+   else{activeCover=cover;crouched=true;position={...cover.at};velocity={x:0,z:0};heading=previousHeading=targetHeading=cover.heading;}
+   return;
+  }
   if(devices.near(position)){const d=devices.toggle(position);if(!d)return;toast(devices.on.has(d.id)?`${d.label}を${d.kind==='sink'?'開けた':'点けた'}。${d.kind==='sink'?'担当の清掃員が':'近くの人が'}${DEVICE_KINDS[d.kind].doing}。`:`${d.label}を${d.kind==='sink'?'閉めた':'消した'}。`);return;}
   // Taking a tool puts the gun away first, so the hand never holds both.
   if(detection.nearestItem(position)){if(combat.hand)combat.hand='';const got=detection.pickup(position)!;trace.instant(clock.elapsed,playerView(),'pickup',got);const l=detection.legality(detection.held,m4.disguise);toast(l.legality==='suspicious'?(l.ok?`${got}を持った。この服なら怪しまれない。`:`${got}を持った。この服では怪しまれる。`):`${got}を持った。`);return;}
   const spot=detection.startBlend(playerView());if(spot){targetHeading=spot.heading;toast(`${spot.label}（溶け込み中）。Eか移動でやめる。`);return;}
   if(detection.nearRecorder(position))detection.beginRecorder(permission(rules,m4.disguise,zoneAt(mission.zones,position.x,position.z,currentFloor))==='allow');}
  if(e.code==='KeyY'){if(viewMode==='third')shoulder.swap(aiming());return;}
- if(e.code==='KeyZ'){setZoom((zoom+1)%3);return;}if(e.code==='KeyV'){cycleView();return;}if(e.code==='KeyC'){if(!crouched||!world.blocked(position.x,position.y,position.z,1.8))crouched=!crouched;return;}
+ if(e.code==='KeyZ'){setZoom((zoom+1)%3);return;}if(e.code==='KeyV'){cycleView();return;}if(e.code==='KeyC'){activeCover=undefined;if(!crouched||!world.blocked(position.x,position.y,position.z,1.8))crouched=!crouched;return;}
  keys.add(e.code);if(['KeyE','KeyF','KeyX','KeyJ','KeyP'].includes(e.code))actionPresses.add(e.code);if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))guideIndex=-1;
 }
 window.addEventListener('keydown',keyDown);
@@ -494,6 +502,7 @@ function fixedUpdate(dt:number){if(restartHold.step(dt/(training?1:clock.rate),k
   direction={x:dx/len,z:dz/len};speed=Math.min(4.8,last?len*3.2:1.5+len*1.6);guideFrames++;if(guideFrames%30===0)guideTrace.push({floor:currentFloor,y:+position.y.toFixed(2),fade:faded});}
  else{const ix=Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft')),iy=Number(keys.has('KeyW')||keys.has('ArrowUp'))-Number(keys.has('KeyS')||keys.has('ArrowDown'));const stick=padFrame?.move,x=ix||iy?ix:stick?.x??0,y=ix||iy?iy:-(stick?.y??0);const unit=viewMode==='overhead'?screenMovement(x,y):cameraMovement(x,y,camYaw),strength=Math.min(1,Math.hypot(x,y));direction={x:unit.x*strength,z:unit.z*strength};if(tampering||m3.locked||m3View.transferBusy||m4.locked||m53.locked||m57.locked)direction={x:0,z:0};}
  if(crowd.people.length&&currentFloor===0&&crowd.blends(position))speed*=.8;
+ if(activeCover&&(direction.x||direction.z))activeCover=undefined;
  const tx=direction.x*speed,tz=direction.z*speed,dvx=tx-velocity.x,dvz=tz-velocity.z,dv=Math.hypot(dvx,dvz),oldSpeed=Math.hypot(velocity.x,velocity.z);
  const rate=(Math.hypot(tx,tz)>oldSpeed+.01?15:22)*dt;if(dv>rate){velocity.x+=dvx/dv*rate;velocity.z+=dvz/dv*rate;}else velocity={x:tx,z:tz};
  const collisionStart=performance.now();

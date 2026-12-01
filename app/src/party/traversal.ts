@@ -6,7 +6,7 @@ import {LADDER,ladderClimb,ladderExitBottom,ladderExitTop,type LadderMove,type L
 // in ladder-motion.ts and its length follows from the height. Windows and ledges still play over `seconds`.
 export type Traversal={id:string;a:string;b:string;kind:string;start:Position;end:Position;seconds?:number;via?:Position[];
  /** Which way a climber faces on the ladder (radians, 0 = +z); the rungs stand LADDER.standoff that way. */
- facing?:number};
+ facing?:number;door?:string};
 export const RUNG=LADDER.rung;
 const clamp=(t:number)=>Math.min(1,Math.max(0,t));
 const ease=(t:number)=>{t=clamp(t);return t*t*(3-2*t);};
@@ -141,7 +141,7 @@ export function sampleTraversal(link:Traversal,reverse:boolean,progress:number):
   x:origin.x+x*Math.cos(heading)+z*Math.sin(heading),y:origin.y+y,z:origin.z-x*Math.sin(heading)+z*Math.cos(heading),
  });
  const envelope=ease(t/.22)*ease((last-t)/.28);
- if(link.kind==='window'){
+ if(link.kind==='window'||link.kind==='vault'){
   const heading=facing(points[0],points[last]),sill=traversalSill(link);
   const phase=t<.22?'enter':t>last-.28?'exit-window':'vault';
   return {position,heading,phase,weight:envelope,hands:envelope,feet:envelope,cycle:0,vault:true,hand:side=>fromAxes(sill,heading,side*.28,0,0)};
@@ -160,13 +160,14 @@ export class PartyTraversal{
  action:{link:Traversal;from:Position;to:Position;elapsed:number;reverse:boolean;seconds:number}|null=null;
  private release=false; transfer:Position|null=null;notices:string[]=[];
  readonly director:Director;readonly links:Traversal[];readonly rules:{radius:number;suspicionPerSecond:number};
- constructor(d:Director,links:Traversal[],rules:{radius:number;suspicionPerSecond:number}){this.director=d;this.links=links;this.rules=rules;}
+ private readonly available:(link:Traversal,p:Position)=>boolean;
+ constructor(d:Director,links:Traversal[],rules:{radius:number;suspicionPerSecond:number},available:(link:Traversal,p:Position)=>boolean=()=>true){this.director=d;this.links=links;this.rules=rules;this.available=available;}
  get locked(){return !!this.action;}get tampering(){return !!this.action;}get progress(){return this.action?this.action.elapsed/this.action.seconds:0;}
  near(p:Position,q:Position){return Math.hypot(p.x-q.x,p.z-q.z,p.y-q.y)<=this.rules.radius;}
- candidate(p:Position){for(const link of this.links){if(this.near(p,link.start))return {link,reverse:false};if(this.near(p,link.end))return {link,reverse:true};}return null;}
- prompt(p:Position){const a=this.action,c=this.candidate(p);return a?{text:'E 長押し 移動中。離すと元へ戻る',progress:this.progress}:c?{text:`E 長押し ${c.link.kind==='window'?'窓':c.link.kind==='ladder'?'はしご':c.link.kind==='drainpipe'?'雨どい':'外の縁'}を使う`,progress:0}:null;}
+ candidate(p:Position){for(const link of this.links){if(!this.available(link,p))continue;if(this.near(p,link.start))return {link,reverse:false};if(this.near(p,link.end))return {link,reverse:true};}return null;}
+ prompt(p:Position){const a=this.action,c=this.candidate(p);return a?{text:'E 長押し 移動中。離すと元へ戻る',progress:this.progress}:c?{text:`E 長押し ${c.link.kind==='window'?'窓':c.link.kind==='vault'?'乗り越え地点':c.link.kind==='ladder'?'はしご':c.link.kind==='drainpipe'?'雨どい':'外の縁'}を使う`,progress:0}:null;}
  step(dt:number,p:PlayerView,keys:Set<string>,suppressed=false){this.notices=[];if(!keys.has('KeyE'))this.release=false;
- if(this.action){const a=this.action;if(!keys.has('KeyE')||suppressed){this.transfer={...a.from};this.action=null;this.release=true;return true;}
+ if(this.action){const a=this.action;if(!keys.has('KeyE')||suppressed||a.link.door&&this.director.doors?.isOpen(a.link.door)===false){this.transfer={...a.from};this.action=null;this.release=true;return true;}
  a.elapsed=Math.min(a.seconds,a.elapsed+dt);this.transfer=sampleTraversal(a.link,a.reverse,this.progress).position;
  const seen={...p,...this.transfer};for(const n of this.director.npcs){if(!n.active||n.busy)continue;n.perceive(seen,this.director.boxes,this.director.rules);if(n.visibility>0)n.suspicion=Math.min(100,n.suspicion+dt*this.rules.suspicionPerSecond*n.visibility);}
  if(a.elapsed>=a.seconds){this.transfer={...a.to};this.action=null;this.release=true;}return true;}
