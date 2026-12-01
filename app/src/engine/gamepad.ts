@@ -12,6 +12,11 @@ function stick(pad:Pad,{x,y}:{x:number;y:number}){
  return {x:right*scale,y:down*scale};
 }
 
+export function readGamepads(source:Pick<Navigator,'getGamepads'>){
+ try{return source.getGamepads?.()??[];}
+ catch(error){if(error instanceof DOMException&&error.name==='SecurityError')return [];throw error;}
+}
+
 export class GamepadInput {
  private index:number|undefined;
  private enabled=false;

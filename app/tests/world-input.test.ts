@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {AimShoulder,SHOULDER} from '../src/camera.ts';
 import {GAMEPAD} from '../src/controls.ts';
-import {GamepadInput,type PadAction} from '../src/engine/gamepad.ts';
+import {GamepadInput,readGamepads,type PadAction} from '../src/engine/gamepad.ts';
 
 test('HD26: shoulder switches during aim and the normal view uses the right shoulder',()=>{
  const shoulder=new AimShoulder();
@@ -18,6 +18,7 @@ test('HD26: shoulder switches during aim and the normal view uses the right shou
 });
 
 test('HD27: a standard pad supplies movement, run, look and action edges, and releases on pause',()=>{
+ assert.deepEqual(readGamepads({getGamepads:()=>{throw new DOMException('Blocked by permissions policy','SecurityError');}}),[]);
  const input=new GamepadInput();
  const events:[PadAction,boolean][]=[];
  const send=(action:PadAction,down:boolean)=>events.push([action,down]);

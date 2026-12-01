@@ -33,7 +33,7 @@ import {M4System,type Checkpoint} from '../m4';
 import {M4View} from '../m4-view';
 import {MissionEvents} from '../events';
 import {MissionClock} from '../schedule';
-import {GamepadInput,type PadAction} from './gamepad';
+import {GamepadInput,readGamepads,type PadAction} from './gamepad';
 import {coverAt,stageHides,traversalAvailable,type PlayerCover} from './stage-traversal';
 import {TraversalSchedule} from './schedule';
 import {applyDarkZones} from './lighting';
@@ -404,7 +404,7 @@ function keyDown(e:KeyboardEvent){if(creatorOpen||prepOpen||(e.target instanceof
   if(detection.nearRecorder(position))detection.beginRecorder(permission(rules,m4.disguise,zoneAt(mission.zones,position.x,position.z,currentFloor))==='allow');}
  if(e.code==='KeyY'){if(viewMode==='third')shoulder.swap(aiming());return;}
  if(e.code==='KeyZ'){setZoom((zoom+1)%3);return;}if(e.code==='KeyV'){cycleView();return;}if(e.code==='KeyC'){activeCover=undefined;if(!crouched||!world.blocked(position.x,position.y,position.z,1.8))crouched=!crouched;return;}
- keys.add(e.code);if(['KeyE','KeyF','KeyX','KeyJ','KeyP'].includes(e.code))actionPresses.add(e.code);if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))guideIndex=-1;
+ keys.add(e.code);if(['KeyE','KeyF','KeyX','KeyJ','KeyP'].includes(e.code))actionPresses.add(e.code);if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))guideIndex=-1;return true;
 }
 window.addEventListener('keydown',keyDown);
 window.addEventListener('keyup',e=>{keys.delete(e.code);if(e.code==='KeyR')restartHold.clear();if(e.code==='Space')fireHeld=false;if(e.code==='KeyQ'&&qDown>=0){const held=performance.now()-qDown;qDown=-1;if(missionOver||paused||mapOpen||helpOpen||creatorOpen||prepOpen||training)return;
@@ -426,7 +426,12 @@ function padAction(action:PadAction,down:boolean){
   return;
  }
  const code={crouch:'KeyC',use:'KeyE',view:'KeyV',shoulder:'KeyY'}[action];
- if(action==='use'){const wasHeld=keys.has(code);if(down){keyDown(new KeyboardEvent('keydown',{code}));padUse=keys.has(code);if(!wasHeld)keys.delete(code);}else padUse=false;return;}
+ if(action==='use'){
+  const wasHeld=keys.has(code);
+  padUse=down&&keyDown(new KeyboardEvent('keydown',{code}))===true;
+  if(down&&!wasHeld)keys.delete(code);
+  return;
+ }
  if(down)keyDown(new KeyboardEvent('keydown',{code}));
 }
 function look(dx:number,dy:number){if(viewMode==='overhead'||paused||mapOpen||helpOpen)return;const [lo,hi]=PITCH_LIMIT[viewMode];camYaw=Math.atan2(Math.sin(camYaw-dx*.0024),Math.cos(camYaw-dx*.0024));camPitch=T.MathUtils.clamp(camPitch+dy*.0022,lo,hi);}
@@ -826,7 +831,7 @@ function resize(){const w=innerWidth,h=innerHeight;hud.resize();renderer.setSize
 let last=performance.now(),accumulator=0,nextHud=0;const dt=1/60;
 const perf={simulationMs:0,aiMs:0,renderSubmitMs:0,playerCollisionMs:0};
 let frameAiMs=0,frameCollisionMs=0;
-function tick(now:number){lastNow=now;const start=performance.now(),elapsed=Math.min((now-last)/1000,.1);last=now;frameAiMs=frameCollisionMs=0;frameMs=T.MathUtils.lerp(frameMs,elapsed*1000,.05);const frozen=paused||mapOpen||helpOpen||!modelReady||document.hidden||!!missionOver||creatorOpen||prepOpen;padFrame=gamepad.poll(navigator.getGamepads?.()??[],!frozen,padAction);if(padFrame){const {move,look:stick}=padFrame;if(move.x||move.y)guideIndex=-1;look(stick.x*1000*elapsed,stick.y*850*elapsed);}if(frozen){restartHold.clear();accumulator=0;previous={...position};}else{accumulator+=elapsed*(training?1:clock.rate);while(accumulator>=dt){fixedUpdate(dt);accumulator-=dt;}}
+function tick(now:number){lastNow=now;const start=performance.now(),elapsed=Math.min((now-last)/1000,.1);last=now;frameAiMs=frameCollisionMs=0;frameMs=T.MathUtils.lerp(frameMs,elapsed*1000,.05);const frozen=paused||mapOpen||helpOpen||!modelReady||document.hidden||!!missionOver||creatorOpen||prepOpen;padFrame=gamepad.poll(readGamepads(navigator),!frozen,padAction);if(padFrame){const {move,look:stick}=padFrame;if(move.x||move.y)guideIndex=-1;look(stick.x*1000*elapsed,stick.y*850*elapsed);}if(frozen){restartHold.clear();accumulator=0;previous={...position};}else{accumulator+=elapsed*(training?1:clock.rate);while(accumulator>=dt){fixedUpdate(dt);accumulator-=dt;}}
  perf.simulationMs=T.MathUtils.lerp(perf.simulationMs,performance.now()-start,.08);
  perf.aiMs=T.MathUtils.lerp(perf.aiMs,frameAiMs,.08);
  perf.playerCollisionMs=T.MathUtils.lerp(perf.playerCollisionMs,frameCollisionMs,.08);
