@@ -1736,5 +1736,17 @@
     "extras": "黒ネクタイ",
     "template": "suit",
     "recipe": "assets/characters/recipes/club_bar_staff.json"
+  },
+  {
+    "id": "club_bottle_server",
+    "label": "ボトル係",
+    "group": "クラブ",
+    "top": "生成りのシャツ",
+    "jacket": "えんじのベスト",
+    "bottom": "スラックス",
+    "shoes": "革靴",
+    "extras": "えんじのネクタイ",
+    "template": "suit",
+    "recipe": "assets/characters/recipes/club_bottle_server.json"
   }
 ]

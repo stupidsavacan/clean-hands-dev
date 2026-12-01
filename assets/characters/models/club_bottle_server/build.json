@@ -1,0 +1,29 @@
+{
+  "id": "club_bottle_server",
+  "recipe": "recipes/club_bottle_server.json",
+  "output": "models/club_bottle_server/club_bottle_server.glb",
+  "sha256": "0a8a2f055546785286282519d259f4f52f6f631ba650fcc44fdfbc13cf5732c3",
+  "blender": "4.2.16 LTS",
+  "meshes": {
+    "Body": {
+      "vertices": 99,
+      "triangles": 146
+    },
+    "Outfit": {
+      "vertices": 464,
+      "triangles": 612
+    },
+    "Hair": {
+      "vertices": 24,
+      "triangles": 22
+    },
+    "Accessories": {
+      "vertices": 9,
+      "triangles": 5
+    },
+    "Face": {
+      "vertices": 28,
+      "triangles": 14
+    }
+  }
+}
