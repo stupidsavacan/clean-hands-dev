@@ -9,6 +9,8 @@
 > - 「そのまま実装可能／既存仕様と現行実装から進められる項目」の12行（143件と仕様テストTODO）
 > - 「検索が必要」の11行（45件）。調べて案を出すまで。採用は利用者が決める。
 >
+> 1回目は main に入った（7fbe6fa）。止めた「決めが要る所」は利用者の指示（基本は HITMAN に合わせる）で決め、台帳 HD17〜HD32 と [investigation/round2-20261201.md](investigation/round2-20261201.md) に書いた。UI ラボの項目は HITMAN の UI を再現するまで保留。
+>
 > 次の舞台の候補は天文台（ブランチ `stage/observatory`、作業ツリー `outputs/m6-observatory`、未マージ）。
 
 前回の[残り項目一覧](../clean-hands-remaining-20261108.md)を、外部検索が着手条件になるかで分けた。元資料のIDを維持し、同じ作業を指す監査ID（A〜G）と機能比較ID（01〜15）は同じ行にまとめた。実装状況の正本は [ROADMAP.md](ROADMAP.md)、採用済みの仕様は[決めごとの台帳](docs/hitman-decisions.md)。この分類は実装順や新仕様の採用を決めるものではない。
