@@ -43,6 +43,9 @@ export interface MissionScript {
  bodyFound?(body:Npc,witness:Npc):void;
  // Ways out for bystanders and the crowd (engine/evacuation.ts); the engine hands it to the crowd.
  readonly evacuation?:Evacuation|null;
+ // 2026-12-01: the crowd turns to look (a show); the script's conditions, for dialogue that depends on them.
+ onCrowd?:(look:Position,seconds:number,radius:number)=>void;
+ test?(c:object):boolean;
 }
 export type ScriptContext={director:Director;m3:M3System;m4:M4System;clock:MissionClock;events:MissionEvents;chances:ChancesData;schedule:ScheduleSystem};
 

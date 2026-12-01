@@ -17,6 +17,8 @@
 //   vip, watch the target's protection (engine/vip.ts) and who the target watch follows (engine/target-watch.ts).
 //              vip.waits / vip.formation / vip.missing: the calm-time escort rules (engine/escort.ts).
 //   evacuation where bystanders and the crowd run when there is shooting (engine/evacuation.ts).
+//   jobs       work the map's state hands out, with stand-ins (engine/jobs.ts).
+//   standIns   who takes over a scene's orders for someone who is down: {"dj": ["technician"]}.
 //   minders    who keeps an eye on whom: [{"who": npc, "of": npc, "seconds": 20, "radius": 12}] (engine/escort.ts).
 //   darkWhile  zones that stay dark while a condition holds (the timed kind is the "dark" effect).
 //
@@ -25,6 +27,8 @@
 //           "due"), if no scene is running. {"once": 1080, ...}: the same, only in the first loop, and it replaces a
 //           running scene. "if": only when this holds. "blockedIf" + "onBlocked": the start is used up and the
 //           effects run instead (the meeting is called off when the investor is wary).
+//           "delayIf" + "delayBy" (+ "maxDelays", "onDelayed"): the start is put off by delayBy seconds while this
+//           holds (2026-12-01, 05-14: a show waits for the lights), at most maxDelays times (default 1).
 //   stages  in order. "enter": effects on arriving at the stage. "next": go on when all of {"arrived": npc} (at the
 //           place the scene last sent them), {"due": seconds} (the clock is at due + seconds) and {"seconds": n} (n
 //           seconds in the stage) hold. "stop": [{"if": cond, "then": effects}]: the first that holds ends the scene.
@@ -33,13 +37,16 @@
 // Conditions (several keys in one object must all hold): flag, noFlag, is (a named condition), alertAtLeast,
 // active / calm / busy (an NPC id; calm = on their rounds and not busy), state {npc, is}, disguise [ids],
 // elapsedAtLeast, late (seconds past the scene's due), sinceStage (seconds in the current stage), scene (that scene
-// is running) with stageAtLeast / stageBelow, all, any, not.
+// is running) with stageAtLeast / stageBelow, all, any, not. 2026-12-01: between [from, to] (the time of the loop, in
+// seconds; from > to wraps past the end), heard (a conversation or clue heard), happened (an event type such as
+// "body.found", or "type:id"), down (an NPC id: out cold or dead), job (that job is wanted now).
 //
 // Effects (run in this order when one object has several): order {npc, to, do?, heading?} (or a list),
 // release (npc), act {npc, do} (start an animation now), flag (+ reason), kill {npc, method} (an accident: nobody is
 // blamed), dark {zone, scale, seconds} or the name of one in "darkness", discover (a clue line counts as heard), start {scene, dueIn?, dueAt?} (due =
 // the earlier of the two; a running scene of that id only moves its due), say, notice. {"if": cond, "then": [...],
-// "else": [...]} chooses.
+// "else": [...]} chooses. 2026-12-01: unflag (the flag no longer holds; a job's repair), crowd {look, seconds?, radius?}
+// (the crowd turns to a point: a show, an announcement). An order to someone who is down goes to their stand-in.
 import {zoneAt,type Director,type Npc,type PlayerView} from '../ai.ts';
 import type {M3System} from '../m3.ts';
 import type {M4System} from '../m4.ts';
@@ -54,12 +61,14 @@ import {HoldActions,type HoldSpot} from './hold-actions.ts';
 import {KillEvents,TargetWatch} from './target-watch.ts';
 import {EscortRules,type Minder} from './escort.ts';
 import {Evacuation,type EvacuationData} from './evacuation.ts';
+import {Jobs,type JobDef} from './jobs.ts';
 
 export type Point=string|Position;
 export type Cond={
  flag?:string;noFlag?:string;is?:string;alertAtLeast?:number;
  active?:string;calm?:string;busy?:string;state?:{npc:string;is:string};disguise?:string[];
  elapsedAtLeast?:number;late?:number;sinceStage?:number;
+ between?:number[];heard?:string;happened?:string;down?:string;job?:string;
  scene?:string;stageAtLeast?:number;stageBelow?:number;
  all?:Cond[];any?:Cond[];not?:Cond;
 };
@@ -69,9 +78,11 @@ export type Effect={
  order?:Order|Order[];release?:string;act?:{npc:string;do:string};
  flag?:string;reason?:string;kill?:{npc:string;method:string};dark?:string|Darkness;
  discover?:string;start?:{scene:string;dueIn?:number;dueAt?:number};say?:string;notice?:string;
+ unflag?:string;crowd?:{look:Point;seconds?:number;radius?:number};
 };
 export type Darkness={zone:string;scale:number;seconds:number};
-export type SceneStart={every?:number[];once?:number;lead:number;grace:number;if?:Cond;blockedIf?:Cond;onBlocked?:Effect[]};
+export type SceneStart={every?:number[];once?:number;lead:number;grace:number;if?:Cond;blockedIf?:Cond;onBlocked?:Effect[];
+ delayIf?:Cond;delayBy?:number;maxDelays?:number;onDelayed?:Effect[]};
 export type SceneStage={enter?:Effect[];next?:{arrived?:string;due?:number;seconds?:number};stop?:{if:Cond;then?:Effect[]}[]};
 export type SceneDef={starts?:SceneStart[];stages:SceneStage[]};
 export type HoldRules={blocked?:{if:Cond;text:string}[];done?:Effect[]};
@@ -87,6 +98,8 @@ export type ScriptData={
  /** Who keeps an eye on whom (engine/escort.ts): out of sight for `seconds`, they go and look. */
  minders?:Minder[];
  evacuation?:EvacuationData;
+ jobs?:Record<string,JobDef>;
+ standIns?:Record<string,string[]>;
  darkWhile?:{if:Cond;zone:string;scale:number}[];
  /** Named timed darkness for the "dark" effect ({"dark": "drop"}); the map's decoration may read its own keys too. */
  darkness?:Record<string,Darkness>;
@@ -112,6 +125,13 @@ export class DataScript{
  private readonly minders:EscortRules|null;
  /** Ways out for bystanders and the crowd (the engine hands it to the crowd). */
  readonly evacuation:Evacuation|null;
+ readonly jobs:Jobs|null;
+ /** The crowd turns to look (the engine connects it to the crowd's glance). */
+ onCrowd?:(look:Position,seconds:number,radius:number)=>void;
+ /** Events seen so far, by type and by type:id (for "happened"), and conversations heard. */
+ private readonly happened=new Set<string>();
+ private readonly heardIds=new Set<string>();
+ private delayed:{id:string;start:SceneStart;due:number;count:number}[]=[];
  private readonly places:Record<string,Position>;
  scene:Running|null=null;
  /** Where the running scene last sent each NPC (for "arrived"). */
@@ -131,6 +151,9 @@ export class DataScript{
   const state=(id:string)=>schedule.states.get(id);
   this.vip=data.vip?new VipProtection(d,m3,c,e,this.errands,data.vip,(id,reason)=>this.flag(id,reason),text=>this.say(text),state):null;
   this.evacuation=data.evacuation?.exits.length?new Evacuation(d,data.evacuation):null;
+  this.jobs=data.jobs&&Object.keys(data.jobs).length?new Jobs(data.jobs,{
+   test:c=>this.test(c as Cond),run:e=>this.run(e as Effect[]),point:p=>this.point(p),npc:id=>this.npc(id),
+   flag:(id,reason)=>this.flag(id,reason),say:text=>this.say(text),disguise:()=>this.player?.disguise??this.m4.disguise},this.errands):null;
   this.minders=data.minders?.length?new EscortRules(d,this.errands,{minders:data.minders},state,(id,reason)=>this.flag(id,reason),text=>this.say(text)):null;
   if(this.vip)this.vip.onLockdown=()=>this.endScene();
   this.holds=new HoldActions(data.acts??[],data.radius??1.3,()=>d.boxes,c,e);
@@ -149,7 +172,11 @@ export class DataScript{
   for(const cl of extra.clothes??[])m4.clothes.push(structuredClone(cl) as typeof m4.clothes[number]);
   this.poison=data.poison?.doses??0;
   if(data.poison)m4.extraInventory=()=>this.poison?[data.poison!.item]:[];
-  e.on(event=>{if(event.type==='dialogue.heard'&&event.id&&data.heard?.[event.id])this.run(data.heard[event.id]);});
+  e.on(event=>{
+   if(event.type!=='clock.tick'){this.happened.add(event.type);if(event.id)this.happened.add(event.type+':'+event.id);}
+   if(event.type==='dialogue.heard'&&event.id)this.heardIds.add(event.id);
+   if(event.type==='dialogue.heard'&&event.id&&data.heard?.[event.id])this.run(data.heard[event.id]);
+  });
  }
 
  // --- What the engine reads ----------------------------------------------------------------------------------------
@@ -180,7 +207,7 @@ export class DataScript{
   if(reason==='gunshot')this.evacuation?.alarm(at,this.clock.elapsed);
   this.vip?.alarm(at,reason,kind);
  }
- seek(){this.endScene();this.darkness=[];this.reactionUntil=0;}
+ seek(){this.endScene();this.darkness=[];this.reactionUntil=0;this.delayed=[];}
 
  beforeAi(){
   if(this.data.stopScenesIf&&this.test(this.data.stopScenesIf)){if(this.scene)this.endScene();return;}
@@ -191,10 +218,15 @@ export class DataScript{
    const key=`${id}:${i}`;
    if(this.usedStarts.has(key)||elapsed<s.once-s.lead||elapsed>s.once+s.grace)return;
    this.usedStarts.add(key);
-   if(s.if&&!this.test(s.if))return;
-   if(s.blockedIf&&this.test(s.blockedIf)){this.run(s.onBlocked);return;}
-   this.startScene(id,s.once);
+   this.begin(id,s,s.once);
   });
+  // Starts put off (delayIf) come due again: put off once more, or start.
+  for(const d of [...this.delayed]){
+   if(this.scene||elapsed<d.due-d.start.lead)continue;
+   this.delayed.splice(this.delayed.indexOf(d),1);
+   if(d.start.delayIf&&this.test(d.start.delayIf)&&d.count<(d.start.maxDelays??1)){this.putOff(d.id,d.start,d.due,d.count+1);continue;}
+   this.startScene(d.id,d.due);
+  }
   if(this.scene){
    const stage=this.stageOf(this.scene);
    const stop=stage?.stop?.find(s=>this.test(s.if));
@@ -209,10 +241,20 @@ export class DataScript{
    const due=this.clock.cycle*this.clock.rules.loop+at,key=`${id}@${due}`;
    if(this.usedStarts.has(key))continue;
    this.usedStarts.add(key);
-   if(s.if&&!this.test(s.if))continue;
-   if(s.blockedIf&&this.test(s.blockedIf)){this.run(s.onBlocked);continue;}
-   this.startScene(id,due);
+   this.begin(id,s,due);
   }
+ }
+ /** A scene's start comes: it starts, is called off (blockedIf) or put off (delayIf). */
+ private begin(id:string,s:SceneStart,due:number){
+  if(s.if&&!this.test(s.if))return;
+  if(s.blockedIf&&this.test(s.blockedIf)){this.run(s.onBlocked);return;}
+  if(s.delayIf&&this.test(s.delayIf)){this.putOff(id,s,due,1);return;}
+  this.startScene(id,due);
+ }
+ private putOff(id:string,s:SceneStart,due:number,count:number){
+  const later=due+(s.delayBy??60);
+  this.delayed.push({id,start:s,due:later,count});
+  this.flag(id+'_delayed',String(later));this.run(s.onDelayed);
  }
  afterAi(p:PlayerView){
   this.player=p;
@@ -220,6 +262,7 @@ export class DataScript{
   this.vip?.step(time);
   this.minders?.step(time);
   this.evacuation?.step(time);
+  this.jobs?.step(time);
   this.watch.step(time);
   const s=this.scene,stage=s&&this.stageOf(s);
   if(s&&stage?.next&&s.stage<this.stages(s).length-1){
@@ -257,8 +300,16 @@ export class DataScript{
   this.enterStage(this.scene,0);
  }
  private enterStage(s:Running,stage:number){s.stage=stage;s.stageAt=this.clock.elapsed;this.run(this.stageOf(s)?.enter);}
- private endScene(){this.scene=null;this.sent.clear();this.errands.releaseAll(SCENE);}
+ private endScene(){this.scene=null;this.sent.clear();this.sentAs.clear();this.errands.releaseAll(SCENE);}
+ /** Who a scene's order to `id` went to (their stand-in, when they were down). */
+ private readonly sentAs=new Map<string,string>();
+ /** `id`, or the first stand-in on their feet when `id` is down (the order goes to them). */
+ private actor(id:string){
+  if(this.npc(id).active)return id;
+  return this.data.standIns?.[id]?.find(s=>this.npc(s).active)??id;
+ }
  private arrived(id:string){
+  id=this.sentAs.get(id)??id;
   const n=this.npc(id),at=this.sent.get(id);
   return !!at&&n.active&&!n.busy&&n.state==='patrol'&&Math.hypot(n.pos.x-at.x,n.pos.z-at.z,n.pos.y-at.y)<=this.clock.rules.arrival;
  }
@@ -288,6 +339,11 @@ export class DataScript{
   if(c.scene!==undefined&&s?.id!==c.scene)return false;
   if(c.stageAtLeast!==undefined&&!(s&&s.stage>=c.stageAtLeast))return false;
   if(c.stageBelow!==undefined&&!(s&&s.stage<c.stageBelow))return false;
+  if(c.between!==undefined){const [a,b]=c.between,t=this.clock.time;if(a<=b?!(t>=a&&t<b):!(t>=a||t<b))return false;}
+  if(c.heard!==undefined&&!this.heardIds.has(c.heard))return false;
+  if(c.happened!==undefined&&!this.happened.has(c.happened))return false;
+  if(c.down!==undefined&&n(c.down).active)return false;
+  if(c.job!==undefined){const j=this.data.jobs?.[c.job];if(!j)throw new Error('仕事がありません: '+c.job);if(!this.test(j.when as Cond))return false;}
   if(c.all&&!c.all.every(x=>this.test(x)))return false;
   if(c.any&&!c.any.some(x=>this.test(x)))return false;
   if(c.not&&this.test(c.not))return false;
@@ -297,12 +353,15 @@ export class DataScript{
  private apply(e:Effect){
   if(e.if){this.run(this.test(e.if)?e.then:e.else);return;}
   for(const o of e.order?[e.order].flat():[]){
-   const n=this.npc(o.npc),at=this.point(o.to);
-   this.sent.set(o.npc,at);this.errands.send(n,SCENE,at,o.do??'',o.heading??null);
+   const who=this.actor(o.npc),n=this.npc(who),at=this.point(o.to);
+   if(who!==o.npc){if(!this.sentAs.has(o.npc))this.flag('stand_in',o.npc+':'+who);this.sentAs.set(o.npc,who);}
+   this.sent.set(who,at);this.errands.send(n,SCENE,at,o.do??'',o.heading??null);
   }
-  if(e.release){this.sent.delete(e.release);this.errands.release(this.npc(e.release),SCENE);}
-  if(e.act){const n=this.npc(e.act.npc);n.scheduleAction=e.act.do;n.actionTime=0;}
+  if(e.release){const who=this.sentAs.get(e.release)??e.release;this.sent.delete(who);this.errands.release(this.npc(who),SCENE);}
+  if(e.act){const n=this.npc(this.sentAs.get(e.act.npc)??e.act.npc);n.scheduleAction=e.act.do;n.actionTime=0;}
   if(e.flag)this.flag(e.flag,e.reason);
+  if(e.unflag)this.flags.delete(e.unflag);
+  if(e.crowd)this.onCrowd?.(this.point(e.crowd.look),e.crowd.seconds??6,e.crowd.radius??14);
   if(e.kill){
    const n=this.npc(e.kill.npc);
    if(n.active&&this.player){

@@ -6,6 +6,7 @@ import {buildGameMap,type MapLayout} from '../map-layout';
 import layout from '../data/test-stage-layout.json';
 import schedule from '../data/test-stage-schedule.json';
 import stage from '../data/test-stage-mission.json';
+import dialogue from '../data/test-stage-dialogue.json';
 // Rules, looks, weapons and items are shared game settings, not the club's map.
 import look from '../data/club-look.json';
 import rules from '../data/club-rules.json';
@@ -24,7 +25,7 @@ const mission={title:'検証ステージ',targets:['host'],briefing:[{id:'host',
 runGame({
  map,schedule,mission,look,rules:rules as GameDef['rules'],
  detection:{...detection,worldItems:[],blend:[],monitor:{...detection.monitor,id:''}},
- combat:{...combat,placed:[]},dialogue:{},actions:{radius:1.3,clothes:[],acts:[]},chances:{},
+ combat:{...combat,placed:[]},dialogue,actions:{radius:1.3,clothes:[],acts:[]},chances:{},
  crowd:{...crowd,places:[]} as CrowdData,
  // Everything the test stage's script does is data (test-stage-mission.json), run by the same engine part as the club.
  createScript:c=>new DataScript(c,c.chances,stage as unknown as ScriptData),

@@ -62,7 +62,8 @@ export class EscortRules{
   // something lures them away from it (A14 then has the escort notice).
   const there=s?.phase==='acting'&&!t.scriptedGoal;
   if(there||!here)this.dropped=null;
-  if(here&&this.dropped!==here.place&&(this.wait===here||there))this.wait=here;else this.wait=null;
+  // A scene or a job taking the person somewhere else ends the wait (the escort goes with them).
+  if(here&&!t.scriptedGoal&&this.dropped!==here.place&&(this.wait===here||there))this.wait=here;else this.wait=null;
   if(!escort)return;
   if(this.wait&&this.free(escort,[WAIT])){
    if(!this.errands.holds(escort,WAIT))this.errands.send(escort,WAIT,{...this.wait.at},'idle',this.wait.heading??null);

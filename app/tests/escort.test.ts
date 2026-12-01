@@ -119,9 +119,9 @@ test('A14: an escort who loses sight of the VIP goes to where they were, then to
  const mayor=g.npc('mayor'),aide=g.npc('aide');
  g.run(20);
  assert.ok(gap(aide.pos,wait)<.8,'waiting');
- // Something lures the VIP away out of the escort's sight (a coin, a chance scene: any order of another source).
+ // Something lures the VIP away out of the escort's sight (a noise they go to look at, for a long while).
  const lured={x:12.5,y:0,z:35.1};
- g.errands.send(mayor,'lure',lured);
+ mayor.state='distracted';mayor.goal=lured;mayor.arrived=false;mayor.timer=60;
  g.run(5);
  assert.ok(!g.flags.includes('minder_missing'),'not yet');
  for(let i=0;i<20&&!g.flags.includes('minder_missing');i++)g.run(1);

@@ -540,6 +540,9 @@ function bindTrace(){
  for(const n of director.npcs)n.crowdOcclusion=crowd.occludes;
  // A noise turns the heads of the people who hear and see it (the crowd data's glance).
  director.onNoise=at=>crowd.glance(at,clock.elapsed);
+ // The script's conditions choose what people say; its shows turn the crowd's heads.
+ dialogue.test=c=>m53.test?.(c)??true;
+ m53.onCrowd=(look,seconds,radius)=>crowd.glance(look,clock.elapsed,radius,seconds);
  trace.crowdSight=p=>crowd.sight(p);
  crowd.witnessed=id=>events.emit({type:'player.spotted',time:clock.elapsed,id:'crowd:'+id,reason:'crowd_kill'});
  crowd.reaction=(id,reaction,reason,sense,distance,at)=>{

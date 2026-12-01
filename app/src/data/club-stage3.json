@@ -368,6 +368,14 @@
        "say": "DJ「ドロップ！」"
       },
       {
+       "_note": "2026-12-01（01-13）：ドロップでフロアの客がDJブースを振り向く。",
+       "crowd": {
+        "look": "dropButton",
+        "seconds": 8,
+        "radius": 16
+       }
+      },
+      {
        "if": {
         "flag": "drop_lights"
        },
