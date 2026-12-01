@@ -1723,6 +1723,19 @@
    "y": 3.5,
    "h": 2.2,
    "floor": 1
+  },
+  {
+   "id": "stage-equipment-door",
+   "label": "機材室の扉",
+   "x": 30,
+   "z": 32,
+   "w": 0.16,
+   "d": 1.4,
+   "y": 0,
+   "h": 2.2,
+   "floor": 0,
+   "key": "keycard",
+   "guardAccess": true
   }
  ],
  "openings": [

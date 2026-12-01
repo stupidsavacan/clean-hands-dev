@@ -44,6 +44,8 @@ export interface MissionScript {
  // Ways out for bystanders and the crowd (engine/evacuation.ts); the engine hands it to the crowd.
  readonly evacuation?:Evacuation|null;
  // 2026-12-01: the crowd turns to look (a show); the script's conditions, for dialogue that depends on them.
+ setDeviceFault?:(id:string,broken:boolean)=>boolean;
+ isDeviceBroken?:(id:string)=>boolean;
  onCrowd?:(look:Position,seconds:number,radius:number)=>void;
  test?(c:object):boolean;
 }

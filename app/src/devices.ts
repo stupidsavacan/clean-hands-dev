@@ -7,7 +7,7 @@ import {floorOf,type Position} from './world.ts';
 // and, after a moment at it, switches it off and goes back. While they stand there they face the radio, back to the room.
 // Shared by every map: the engine reads the map's `devices` and draws them (engine/game.ts).
 export type DeviceKind='radio'|'tv'|'vacuum'|'sink';
-export type DeviceDef={id:string;kind:DeviceKind;label:string;x:number;z:number;floor:number;
+export type DeviceDef={id:string;kind:DeviceKind|'breaker';label:string;x:number;z:number;floor:number;
  /** Height of the surface it stands on and its heading (its front, +Z of the model, turned by this). */
  y:number;heading:number;
  /** Where someone stands to switch it off (on the floor in front of it). */
@@ -15,21 +15,26 @@ export type DeviceDef={id:string;kind:DeviceKind;label:string;x:number;z:number;
  /** Optional allowlist of NPCs who can respond. Sinks still require a cleaner. */
  responders?:string[];
  /** Foot position for the last step, in device coordinates (+Z in front). */
- contactOffset?:{x:number;z:number}};
+ contactOffset?:{x:number;z:number};
+ /** Fixed equipment operated by the mission script. */
+ switchable?:boolean};
 export const SINK_OVERFLOW_SECONDS=1.5;
 export const OFF_SECONDS=2.5,CALL_EVERY=2,USE_RADIUS=1.4;
 // 2026-11-06 (H16, H17): what each kind is drawn with, how long the one who comes stays at it before switching it off
 // (a TV is watched for a while), and how far it is heard (a vacuum cleaner is loud).
-export const DEVICE_KINDS:Record<DeviceKind,{model:string;stay:number;radius:number;doing:string}>={
+export const DEVICE_KINDS:Record<DeviceDef['kind'],{model:string;stay:number;radius:number;doing:string}>={
  radio:{model:'boombox',stay:OFF_SECONDS,radius:8,doing:'消しに来る'},
  tv:{model:'tv',stay:10,radius:8,doing:'見に来て、しばらく見てから消す'},
  vacuum:{model:'vacuum',stay:OFF_SECONDS,radius:14,doing:'うるさくて、遠くからも止めに来る'},
- sink:{model:'sink',stay:OFF_SECONDS,radius:12,doing:'蛇口を閉めに来る'}};
+ sink:{model:'sink',stay:OFF_SECONDS,radius:12,doing:'蛇口を閉めに来る'},
+ breaker:{model:'',stay:OFF_SECONDS,radius:8,doing:'見に来る'}};
 const flat=(a:{x:number;z:number},b:{x:number;z:number})=>Math.hypot(a.x-b.x,a.z-b.z);
 
 export class DeviceSystem{
  readonly on=new Set<string>();
  readonly overflowing=new Set<string>();
+ private readonly faults=new Set<string>();
+ private readonly inspected=new Set<string>();
  private readonly waterTime=new Map<string,number>();
  private readonly assignments=new Map<string,{npc:Npc;goal:Position;standing:number;heading?:number}>();
  private readonly contacts=new Map<Npc,DeviceContact>();
@@ -54,17 +59,28 @@ export class DeviceSystem{
   if(device&&this.on.has(id))this.off(device,'cleaning','cancelled');
  }
  release(id:string){this.taken.delete(id);}
- operate(id:string,on:boolean){if(on){this.operated.add(id);this.on.add(id);this.releaseResponder(id);
+ operate(id:string,on:boolean){if(on&&this.isBroken(id))return;if(on){this.operated.add(id);this.on.add(id);this.releaseResponder(id);
   const device=this.devices.find(d=>d.id===id);
   if(device)this.director.incidents.end(device,'cancelled',this.spot(device));
  }else{this.operated.delete(id);this.on.delete(id);}}
  /** The floor point in front of the device. */
  spot(d:DeviceDef):Position{return {x:d.approach.x,y:this.plate(d.floor),z:d.approach.z};}
- near(p:Position){return this.devices.find(d=>floorOf(p.y)===d.floor&&
+ near(p:Position){return this.devices.find(d=>d.switchable!==false&&!this.isBroken(d.id)&&floorOf(p.y)===d.floor&&
   (d.kind==='sink'?flat(d.approach,p)<.8&&segmentClear(this.director.boxes,{...p,y:p.y+.4},{...this.spot(d),y:this.spot(d).y+.4}):flat(d,p)<USE_RADIUS));}
  verb(d:DeviceDef){return d.kind==='sink'?(this.on.has(d.id)?'閉める':'開ける'):(this.on.has(d.id)?'消す':'点ける');}
  prompt(p:Position){const d=this.near(p);return d?`E ${d.label}を${this.verb(d)}`:'';}
  toggle(p:Position){const d=this.near(p);if(!d||this.taken.has(d.id)||this.operated.has(d.id))return null;if(this.on.has(d.id))this.off(d,'player');else{this.on.add(d.id);this.calledAt.set(d.id,-Infinity);}return d;}
+ isBroken(id:string){return this.faults.has(id);}
+ setBroken(id:string,broken:boolean){
+  const d=this.devices.find(d=>d.id===id);
+  if(!d||broken===this.isBroken(id))return false;
+  this.off(d,'script','cancelled');
+  this.operated.delete(id);
+  this.inspected.delete(id);
+  if(broken){this.faults.add(id);this.calledAt.delete(id);}
+  else this.faults.delete(id);
+  return true;
+ }
  private releaseResponder(id:string){
   const job=this.assignments.get(id);
   this.assignments.delete(id);
@@ -85,8 +101,9 @@ export class DeviceSystem{
    else c.seconds+=dt;
   }
   for(const d of this.devices){
-   if(!this.on.has(d.id)||this.operated.has(d.id))continue;
-   if(d.kind==='sink'&&!this.overflowing.has(d.id)){
+   const broken=this.isBroken(d.id);
+   if(broken?this.inspected.has(d.id):!this.on.has(d.id)||this.operated.has(d.id))continue;
+   if(!broken&&d.kind==='sink'&&!this.overflowing.has(d.id)){
     const t=(this.waterTime.get(d.id)??0)+dt;
     this.waterTime.set(d.id,t);
     if(t<SINK_OVERFLOW_SECONDS)continue;
@@ -99,7 +116,7 @@ export class DeviceSystem{
     // Keep the investigation alive while the responder walks, then apply the device's usual wait.
     n.timer=Math.max(n.timer,1);
     if(!near){job.standing=0;continue;}
-    const stand=deviceContactSpot(d,at.y);
+    const stand=broken?undefined:deviceContactSpot(d,at.y);
     const left=stand?flat(n.pos,stand):0;
     const canStep=stand&&left>.015&&this.director.nav.clear(n.pos,stand);
     const face=canStep?stand!:d;
@@ -117,10 +134,11 @@ export class DeviceSystem{
     job.standing+=dt;
     if(stand&&left<=.015)
      this.contacts.set(n,{device:d,goal:job.goal,seconds:Math.min(0,job.standing-DEVICE_KINDS[d.kind].stay)});
-    if(job.standing>=DEVICE_KINDS[d.kind].stay){
+    if(job.standing>=(broken?OFF_SECONDS:DEVICE_KINDS[d.kind].stay)){
+     if(broken)this.inspected.add(d.id);
      this.off(d,n.id);
      n.timer=Math.min(n.timer,1);
-     this.notices.push(`${n.label}が${d.label}を${d.kind==='sink'?'閉めた':'消した'}。`);
+     if(!broken)this.notices.push(`${n.label}が${d.label}を${d.kind==='sink'?'閉めた':'消した'}。`);
     }
     continue;
    }
@@ -132,7 +150,7 @@ export class DeviceSystem{
    this.calledAt.set(d.id,this.clock);
    const replacement=this.director.noise(at,undefined,DEVICE_KINDS[d.kind].radius,
     candidate=>!candidate.scriptedGoal&&(candidate.state==='patrol'||candidate.state==='curious')&&this.director.board.free(candidate.id,incident.id)&&
-     (d.responders===undefined||d.responders.includes(candidate.id))&&(d.kind!=='sink'||this.cleaners.includes(candidate.id))&&
+     (d.responders===undefined||d.responders.includes(candidate.id))&&(broken||d.kind!=='sink'||this.cleaners.includes(candidate.id))&&
      this.canReach(candidate,at),incident,'device');
    if(replacement?.goal){
     this.assignments.set(d.id,{npc:replacement,goal:replacement.goal,standing:0});
@@ -146,5 +164,5 @@ export class DeviceSystem{
   const end=nav.find(n.pos,at)?.at(-1);
   return !!end&&nav.clear(end,at);
  }
- snapshot(){return {on:[...this.on],overflowing:[...this.overflowing],responders:Object.fromEntries([...this.responders].map(([k,n])=>[k,n.id]))};}
+ snapshot(){return {on:[...this.on],broken:[...this.faults],inspected:[...this.inspected],overflowing:[...this.overflowing],responders:Object.fromEntries([...this.responders].map(([k,n])=>[k,n.id]))};}
 }

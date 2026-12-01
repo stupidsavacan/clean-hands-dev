@@ -100,6 +100,27 @@ test('S08 row 3 crowbar and matching key open the test-stage workshop shortcut',
   doors.reset();
  }
 });
+test('the club equipment-room door opens with the keycard picked up near the entrance',()=>{
+ const map=json('club-map.json'),world=new CollisionWorld(map),boxes=sightBoxes(map),nav=new NavGrid(world);
+ const doors=new DoorSystem(world,boxes,map.doors);
+ const director=new Director(map,world,nav,boxes,json('club-rules.json'));
+ const det=new DetectionSystem(director,new MissionEvents(),new M3System(director,[],json('club-rules.json').m3).hotel,[],club,map);
+ const card=club.worldItems.find((w:{id:string})=>w.id==='equipment-keycard');
+ const here={x:card.x,z:card.z,y:0},from={x:30.85,y:0,z:32},to={x:29.05,y:.28,z:32};
+ assert.ok(nav.find({...map.spawn,y:0},here));
+ const door=doors.near(from)!;
+ assert.equal(door.def.id,'stage-equipment-door');
+ assert.ok(door.locked);
+ assert.equal(nav.clear(from,to),false);
+ assert.equal(doors.use(door,'crowbar',[],[from]).opened,false);
+ assert.ok(det.pickup(here));
+ assert.equal(det.held,'keycard');
+ assert.equal(doors.use(door,'',[det.held],[from]).opened,true);
+ assert.equal(nav.clear(from,to),true);
+ doors.reset();
+ assert.ok(door.locked);
+});
+
 test('S08 row 2 wrench: used on machinery in the club',()=>{
  cite(2,'設備とのインタラクションにも使われる');
  const lighting=json('club-stage3.json').acts.find((a:{id:string})=>a.id==='drop_lights');

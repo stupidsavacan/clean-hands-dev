@@ -100,14 +100,17 @@
   },
   {
    "id": "wall-lobby-b",
-   "x": 18.5,
+   "x": 11,
    "z": 12,
-   "w": 23,
+   "w": 8,
    "d": 0.2,
    "h": 3.4,
    "y": 0,
    "floor": 0
   },
+  {"id": "wall-window-right", "x": 23.5, "z": 12, "w": 13, "d": 0.2, "h": 3.4, "y": 0, "floor": 0},
+  {"id": "wall-window-sill", "x": 16, "z": 12, "w": 2, "d": 0.2, "h": 0.9, "y": 0, "floor": 0},
+  {"id": "wall-window-lintel", "x": 16, "z": 12, "w": 2, "d": 0.2, "h": 0.95, "y": 2.45, "floor": 0},
   {
    "id": "wall-back-a",
    "x": 12,
@@ -140,6 +143,7 @@
    "d": 0.8,
    "h": 1.1
   },
+  {"id": "radio-stand", "x": 10, "z": 8, "w": 0.7, "d": 0.6, "h": 0.85, "y": 0, "floor": 0},
   {
    "id": "cupboard-1",
    "x": 2,
@@ -162,6 +166,7 @@
   }
  ],
  "doors": [
+  {"id": "test-window", "kind": "window", "label": "作業場の窓", "x": 16, "z": 12, "w": 2, "d": 0.16, "h": 1.55, "y": 0.9, "interactionY": 0, "floor": 0, "startsClosed": true},
   {
    "id": "workshop-door",
    "label": "作業場の扉",
@@ -177,7 +182,12 @@
    "guardAccess": true
   }
  ],
+ "devices": [
+  {"id": "breaker", "kind": "breaker", "label": "作業場のブレーカー", "x": 28.5, "y": 1, "z": 14, "floor": 0, "heading": 0, "approach": {"x": 28.5, "z": 15}, "switchable": false},
+  {"id": "test-radio", "kind": "radio", "label": "ロビーのラジカセ", "x": 10, "y": 0.85, "z": 8, "floor": 0, "heading": 3.14, "approach": {"x": 10, "z": 7.2}}
+ ],
  "worldItems": [
+  {"id": "test-wrench", "item": "wrench", "x": 4, "z": 4, "floor": 0},
   {"id": "test-crowbar", "item": "crowbar", "x": 5.5, "z": 10, "floor": 0},
   {"id": "test-keycard", "item": "keycard", "x": 3.5, "z": 10, "floor": 0}
  ],
@@ -195,7 +205,28 @@
    "floor": 0
   }
  ],
+ "playerCover": [
+  {"id": "reception-cover", "at": {"x": 6.6, "y": 0, "z": 3.1}, "heading": 0}
+ ],
  "traversals": [
+  {
+   "id": "workshop-window", "kind": "window", "a": "lobby", "b": "works", "door": "test-window", "seconds": 1.8,
+   "start": {"x": 16, "y": 0, "z": 10.45},
+   "via": [{"x": 16, "y": 0.95, "z": 11.8}, {"x": 16, "y": 0.95, "z": 12.2}],
+   "end": {"x": 16, "y": 0, "z": 13.55}
+  },
+  {
+   "id": "reception-vault", "kind": "vault", "a": "lobby", "b": "lobby", "seconds": 1.45,
+   "start": {"x": 8.8, "y": 0, "z": 3.05},
+   "via": [{"x": 8.8, "y": 1.12, "z": 3.65}, {"x": 8.8, "y": 1.12, "z": 4.35}],
+   "end": {"x": 8.8, "y": 0, "z": 4.95}
+  },
+  {
+   "id": "lobby-ledge", "kind": "ledge", "a": "lobby", "b": "lobby", "seconds": 2,
+   "start": {"x": 22, "y": 0, "z": 4.45},
+   "via": [{"x": 22, "y": 0.9, "z": 4.8}],
+   "end": {"x": 22, "y": 0.9, "z": 5.6}
+  },
   {
    "id": "L1",
    "a": "works",
@@ -406,7 +437,7 @@
    "y": 0,
    "z": 19.4,
    "heading": 0,
-   "capacity": 1,
+   "capacity": 2,
    "approach": {
     "x": 0,
     "z": -1
@@ -421,7 +452,7 @@
  "markers": [],
  "checkpoints": [],
  "uniformGates": [],
- "platforms": [],
+ "platforms": [{"minX": 21, "maxX": 23, "minZ": 5, "maxZ": 7, "y": 0.9}],
  "exits": [
   {
    "id": "X",

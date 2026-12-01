@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {Director,type Mission,type PlayerView,type Rules} from '../src/ai.ts';
+import {DeviceSystem,type DeviceDef} from '../src/devices.ts';
 import {DataScript,type ScriptData} from '../src/engine/data-script.ts';
 import {TraversalSchedule,type NpcTraversal} from '../src/engine/schedule.ts';
 import {DialogueSystem,type DialogueData} from '../src/dialogue.ts';
@@ -48,7 +49,7 @@ function testStage(){
  const until=(test:()=>boolean,max:number)=>{for(let t=0;t<max&&!test();t+=.5)run(.5);return test();};
  const jump=(time:number)=>{clock.jump(time);field.seek();schedule.sync(0);dialogue.seek();};
  const npc=(id:string)=>director.npcs.find(n=>n.id===id)!;
- return {director,field,dialogue,clock,events,schedule,looks,said,flags,run,until,jump,npc,setDisguise:(d:string)=>{disguise=d;}};
+ return {director,m3,field,dialogue,clock,events,schedule,looks,said,flags,run,until,jump,npc,setDisguise:(d:string)=>{disguise=d;}};
 }
 const breaker=stage.jobs.fix_breaker.to as Position;
 const gap=(a:Position,b:Position)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -70,6 +71,37 @@ test('07-16/05-15: a tripped breaker sends the rigger down to fix it, the light 
  assert.ok(!g.field.flags.has('breaker'),'the flag is cleared');
  assert.equal(g.field.darkZones().works,undefined,'and the light is back');
  assert.ok(g.until(()=>floorOf(rigger.pos.y)===1,60),'back up to the gallery');
+});
+
+test('HD23: the breaker job repairs authored equipment and the wrench-only radio stays broken',()=>{
+ const g=testStage(),devices=new DeviceSystem(g.director,layout.devices as DeviceDef[],()=>0);
+ g.field.setDeviceFault=(id,broken)=>devices.setBroken(id,broken);
+ g.field.isDeviceBroken=id=>devices.isBroken(id);
+ let held='';g.m3.heldItem=()=>held;
+ const radio=stage.acts.find(a=>a.id==='sabotage_radio')!;
+ const player:PlayerView={...radio.at,floor:0,disguise:'suit',speed:0,running:false,crouched:false,tampering:false};
+ const e=new Set(['KeyE']);
+ assert.ok(layout.worldItems.some(w=>w.item==='wrench'));
+ assert.equal(g.field.step(.02,player,e),false);
+ assert.ok(!g.field.action);
+ held='wrench';
+ assert.equal(g.field.step(.02,player,e),true);
+ held='';
+ g.field.step(1,player,e);
+ assert.ok(!g.field.action);
+ assert.equal(devices.isBroken('test-radio'),false);
+ g.field.step(.02,player,none);held='wrench';
+ g.field.step(.02,player,e);g.field.step(2,player,e);
+ assert.equal(devices.isBroken('test-radio'),true);
+ g.field.step(.02,player,none);
+ g.run(130);
+ const at={...player,...stage.acts.find(a=>a.id==='breaker')!.at};
+ g.field.step(.02,at,e);g.field.step(3.1,at,e);
+ assert.equal(devices.isBroken('breaker'),true);
+ assert.equal(g.field.darkZones().works,.45);
+ assert.ok(g.until(()=>!devices.isBroken('breaker'),90),'only the scripted job repairs the breaker');
+ assert.equal(g.field.darkZones().works,undefined);
+ assert.equal(devices.isBroken('test-radio'),true);
 });
 
 test('05-14: the rigger knocked out on the way, the next on the list takes the job over; nobody left, the agent in overalls is asked',()=>{

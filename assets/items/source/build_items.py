@@ -27,6 +27,14 @@ def disc(m, centre_f, z0, z1, r0, r1, n, c):
     m.solid([pts(z0, r0), pts(z1, r1)], c)
 
 
+def build_keycard():
+    m = Mesh()
+    m.box((-.027, .015, -.0015), (.027, -.071, .0015), TEAL)
+    m.box((-.023, -.036, .0015), (.023, -.047, .002), PAPER)
+    m.box((-.023, -.057, .0015), (.023, -.064, .002), GRAPHITE)
+    return m, {'GRIP_R': (0, 0, 0)}
+
+
 def build_wrench():
     m = Mesh()
     m.box((-.006, .04, -.012), (.006, -.17, .012), METAL)                      # flat shaft
@@ -172,6 +180,7 @@ def build_wire_tape():
 
 # id: (kind, builder, label). kind: tool (carried, may be suspicious), melee (a weapon in hand), throw (thrown only).
 ITEMS = {
+    'keycard': ('tool', build_keycard, 'カードキー'),
     'wrench': ('tool', build_wrench, 'スパナ'),
     'bottle': ('tool', build_bottle, 'ワインボトル'),
     'mop': ('tool', build_mop, 'モップ'),

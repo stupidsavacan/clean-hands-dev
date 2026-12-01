@@ -65,7 +65,7 @@ import {Jobs,type JobDef} from './jobs.ts';
 
 export type Point=string|Position;
 export type Cond={
- flag?:string;noFlag?:string;is?:string;alertAtLeast?:number;
+ deviceBroken?:string;flag?:string;noFlag?:string;is?:string;alertAtLeast?:number;
  active?:string;calm?:string;busy?:string;state?:{npc:string;is:string};disguise?:string[];
  elapsedAtLeast?:number;late?:number;sinceStage?:number;
  between?:number[];heard?:string;happened?:string;down?:string;job?:string;
@@ -78,7 +78,7 @@ export type Effect={
  order?:Order|Order[];release?:string;act?:{npc:string;do:string};
  flag?:string;reason?:string;kill?:{npc:string;method:string};dark?:string|Darkness;
  discover?:string;start?:{scene:string;dueIn?:number;dueAt?:number};say?:string;notice?:string;
- unflag?:string;crowd?:{look:Point;seconds?:number;radius?:number};
+ deviceFault?:{id:string;broken:boolean};unflag?:string;crowd?:{look:Point;seconds?:number;radius?:number};
 };
 export type Darkness={zone:string;scale:number;seconds:number};
 export type SceneStart={every?:number[];once?:number;lead:number;grace:number;if?:Cond;blockedIf?:Cond;onBlocked?:Effect[];
@@ -127,6 +127,8 @@ export class DataScript{
  readonly evacuation:Evacuation|null;
  readonly jobs:Jobs|null;
  /** The crowd turns to look (the engine connects it to the crowd's glance). */
+ setDeviceFault?:(id:string,broken:boolean)=>boolean;
+ isDeviceBroken?:(id:string)=>boolean;
  onCrowd?:(look:Position,seconds:number,radius:number)=>void;
  /** Events seen so far, by type and by type:id (for "happened"), and conversations heard. */
  private readonly happened=new Set<string>();
@@ -324,6 +326,7 @@ export class DataScript{
  }
  test(c:Cond):boolean{
   const s=this.scene,n=(id:string)=>this.npc(id);
+  if(c.deviceBroken!==undefined&&!this.isDeviceBroken?.(c.deviceBroken))return false;
   if(c.flag!==undefined&&!this.flags.has(c.flag))return false;
   if(c.noFlag!==undefined&&this.flags.has(c.noFlag))return false;
   if(c.is!==undefined){const named=this.data.conds?.[c.is];if(!named)throw new Error(`条件がありません: ${c.is}`);if(!this.test(named))return false;}
@@ -360,6 +363,7 @@ export class DataScript{
   if(e.release){const who=this.sentAs.get(e.release)??e.release;this.sent.delete(who);this.errands.release(this.npc(who),SCENE);}
   if(e.act){const n=this.npc(this.sentAs.get(e.act.npc)??e.act.npc);n.scheduleAction=e.act.do;n.actionTime=0;}
   if(e.flag)this.flag(e.flag,e.reason);
+  if(e.deviceFault)this.setDeviceFault?.(e.deviceFault.id,e.deviceFault.broken);
   if(e.unflag)this.flags.delete(e.unflag);
   if(e.crowd)this.onCrowd?.(this.point(e.crowd.look),e.crowd.seconds??6,e.crowd.radius??14);
   if(e.kill){

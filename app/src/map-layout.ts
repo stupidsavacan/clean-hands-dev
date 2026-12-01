@@ -85,6 +85,7 @@ export function assertMapLayout(value:unknown):asserts value is MapLayout{
   ![...m.walls!,...m.furniture!].every(b=>b&&typeof b.id==='string'&&finite(b.x,b.y,b.z,b.w,b.d,b.h)&&Math.min(b.w,b.d,b.h)>0)||
   !m.stairs!.every(s=>validRect(s)&&finite(s.low,s.high)&&s.low<s.high&&['+x','-x','+z','-z'].includes(s.rise))||
   !m.traversals!.every(t=>t&&typeof t.id==='string'&&validPoint(t.start)&&validPoint(t.end)&&(t.kind==='ladder'||t.kind==='drainpipe'?t.seconds===undefined||finite(t.seconds):finite(t.seconds)&&t.seconds!>0)&&(t.facing===undefined||finite(t.facing))&&
+   (t.door===undefined||typeof t.door==='string')&&
    (t.via===undefined||Array.isArray(t.via)&&t.via.every(validPoint)))||
   (m.platforms!==undefined&&(!Array.isArray(m.platforms)||!m.platforms.every(p=>validRect(p)&&finite(p.y)))))
   throw new Error('区画・壁・家具・階段・経路に不正な座標や寸法があります');

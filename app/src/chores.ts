@@ -46,6 +46,7 @@ export class ChoreSystem{
   if(!vacuums.length)return undefined;
   for(const v of vacuums){
    if(pending?v.id!==pending:[...this.pendingReturns.values()].includes(v.id))continue;
+   if(!pending&&devices.isBroken(v.id))continue;
    if(v.floor!==floorOf(c.pos.y)||[...this.jobs.values()].some(j=>j.vacuum===v.id))continue;
    const spot=devices.spot(v),nav=this.director.nav;
    if(nav.clear(c.pos,spot))return v;
@@ -103,7 +104,7 @@ export class ChoreSystem{
  private stepJob(j:Job,dt:number){
   const d=this.director,c=j.cleaner,v=j.vacuum?this.devices!.devices.find(x=>x.id===j.vacuum):undefined;
  // Alerted, called away or put down: the job stops; the vacuum stays where it is.
-  if(!c.active||c.state!=='patrol'||c.busy||c.scriptedGoal!==j.goal||j.mess.source&&this.devices?.on.has(j.mess.source)){this.stop(j);return;}
+  if(v&&j.phase!=='return'&&!this.pendingReturns.has(j.mess)&&this.devices!.isBroken(v.id)||!c.active||c.state!=='patrol'||c.busy||c.scriptedGoal!==j.goal||j.mess.source&&this.devices?.on.has(j.mess.source)){this.stop(j);return;}
   const goal=j.goal,there=j.phase!=='clean'&&!!goal&&flat(c.pos,goal)<=(j.mess.kind==='water'?.4:ARRIVE)&&Math.abs(c.pos.y-goal.y)<.5&&d.nav.clear(c.pos,goal);
   if(j.phase!=='clean'&&!there){
    if(Math.hypot(flat(c.pos,j.lastStep),c.pos.y-j.lastStep.y)>=.12){j.lastStep={...c.pos};j.idle=0;}

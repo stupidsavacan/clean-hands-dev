@@ -2,7 +2,7 @@ import {bounds,RADIUS,type Block,type CollisionWorld,type Position} from './worl
 import type {NavGrid} from './nav.ts';
 import {invalidateSight,segmentClear,type Aabb} from './sight.ts';
 
-export type DoorDef=Block&{label:string;startsClosed?:boolean;key?:string;pryable?:boolean;guardAccess?:boolean};
+export type DoorDef=Block&{label:string;kind?:'window';interactionY?:number;startsClosed?:boolean;key?:string;pryable?:boolean;guardAccess?:boolean};
 export type DoorState={def:DoorDef;closed:boolean;locked:boolean;box:Aabb};
 
 export type GuardDoorRoute={door:DoorState;approach:Position;path:Position[]};
@@ -22,8 +22,9 @@ export class DoorSystem{
  near(p:Position){
   return this.doors.find(door=>this.reachable(door,p));
  }
+ isOpen(id:string){return this.doors.some(door=>door.def.id===id&&!door.closed);}
  private reachable({def,box}:DoorState,p:Position){
-  return Math.abs(p.y-def.y)<.4&&Math.hypot(p.x-def.x,p.z-def.z)<1.35&&
+  return Math.abs(p.y-(def.interactionY??def.y))<.4&&Math.hypot(p.x-def.x,p.z-def.z)<1.35&&
    // Keep the endpoint on the player's side of the door so the leaf itself does not block its interaction.
    segmentClear(this.boxes,{...p,y:p.y+1},{x:def.w<def.d?(p.x<def.x?box.minX-.02:box.maxX+.02):def.x,
     y:def.y+1,z:def.w<def.d?def.z:(p.z<def.z?box.minZ-.02:box.maxZ+.02)});
@@ -64,7 +65,7 @@ export class DoorSystem{
    this.setClosed(door,true);
   }
  }
- private guardCanOpen(door:DoorState){return door.closed&&(!door.locked||door.def.guardAccess===true);}
+ private guardCanOpen(door:DoorState){return door.def.kind!=='window'&&door.closed&&(!door.locked||door.def.guardAccess===true);}
  soundClear(at:Position,listener:Position){
   return this.soundBoxes.length===0||segmentClear(this.soundBoxes,{...at,y:at.y+1},{...listener,y:listener.y+1});
  }

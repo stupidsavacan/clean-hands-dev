@@ -158,6 +158,13 @@
  },
  "worldItems": [
   {
+   "id": "equipment-keycard",
+   "item": "keycard",
+   "x": 22,
+   "z": 4,
+   "floor": 0
+  },
+  {
    "id": "wrench-equipment",
    "item": "wrench",
    "x": 34.1,
