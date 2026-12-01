@@ -5,6 +5,7 @@ import type { Position } from '../world.ts';
 import type { Evacuation } from './evacuation.ts';
 import { facing, newLife, nextTurn, talkEnergy, walkTrip, type Life, type Talk, type Wander } from './crowd-life.ts';
 import { seeded, seedOf } from './routines.ts';
+import { CrowdStandIns, type StandInData } from './crowd-stand-in.ts';
 
 type Point = { x:number; z:number; heading:number; phase:number; speed:number; height:number; pose:string; seat:boolean; group?:string };
 export type CrowdPlace = { id:string; zone:string; x:number; z:number; width:number; depth:number; floor:number; count:number; pose:string; points:Point[] };
@@ -27,6 +28,8 @@ export type CrowdData = {
  chatter?:boolean;
  /** 01-07: now and then someone walks from their group to another place and back. */
  wander?:Wander;
+ /** HD32 (round 2): someone picked to report becomes a real NPC, at most `max` at a time (engine/crowd-stand-in.ts). */
+ standIn?:StandInData;
 };
 export type Extra = Point & { home:Point; place:CrowdPlace; y:number; crouch:boolean;
  /** Running (drawn in the running pose), how much they move on the spot (1 = as authored), and their own state. */
@@ -60,8 +63,10 @@ export class ClubCrowd {
  private readonly reports=new Map<Extra,{guard:Npc;at:Position;asked:number}>();
  private readonly director:Director;
  readonly data:CrowdData;
+ /** HD32: the real NPCs standing in for reporters (null without `standIn` in the data). */
+ readonly standIns:CrowdStandIns|null;
  constructor(director:Director,data:CrowdData,multiplier:number){
-  this.director=director;this.data=data;
+  this.director=director;this.data=data;this.standIns=data.standIn?new CrowdStandIns(director,data.standIn):null;
   this.clusters=data.places.map(place=>({place,until:0,started:0,origin:null,relayAt:null,wanderAt:-1,
    people:place.points.slice(0,place.count*multiplier).map((home,i)=>({...home,home,place,y:place.floor*3.5,crouch:false,run:false,energy:1,life:newLife(place.id,i)}))}));
   this.people=this.clusters.flatMap(c=>c.people);
@@ -81,6 +86,7 @@ export class ClubCrowd {
  // A guard who staffs a checkpoint stays at it (the club's door frisk).
  private staffing(id:string){return ((this.director.mission as {checkpoints?:{guardId?:string}[]}).checkpoints??[]).some(c=>c.guardId===id);}
  private sees(person:Extra,p:PlayerView){
+  if(person.life.phase==='npc')return false;
   const x=p.x-person.x,z=p.z-person.z,d=Math.hypot(x,z);
   const {touch,frontDot,floorTolerance}=this.data.sight;
   return Math.abs(p.y-person.y)<floorTolerance&&d<=this.data.see*(this.zoneSight[person.place.zone]??1)&&
@@ -148,6 +154,7 @@ export class ClubCrowd {
   const reporter=witness&&this.reporterGuard(witness)?witness:undefined;
   c.people.forEach((n,k)=>{
    const L=n.life;
+   if(L.phase==='npc')return;
    if(L.exit){e?.book(L.exit,-1);L.exit='';}
    this.reports.delete(n);
    L.gaze=null;L.trip=null;
@@ -165,6 +172,8 @@ export class ClubCrowd {
    .sort((a,b)=>distance(a.pos,n)-distance(b.pos,n))[0] as Npc|undefined;
  }
  private startReport(n:Extra,at:Position){
+  // HD32: a real NPC takes their place and goes instead, while there is one to spare.
+  if(this.standIns?.take(n,at))return;
   const g=this.reporterGuard(n),path=g&&this.director.nav.find(n,g.pos);
   if(!g||!path){n.life.phase=n.life.mood.freeze?'cower':'flee';return;}
   n.life.phase='report';n.life.trip={path,i:0,stuck:0};
@@ -383,6 +392,7 @@ export class ClubCrowd {
   for(const c of relayed)c.relayAt=null;
   if(relayed.length)this.spread(relayed,time);
   this.makeWay();
+  this.standIns?.step();
   this.stepTalks(time);
   for(const c of this.clusters){
    this.stepWander(c,time);
@@ -390,9 +400,10 @@ export class ClubCrowd {
    if(!c.origin)continue;
    // Calm again once everyone is home; anyone still away long after is put back.
    const late=time>=c.until+3+(this.evacuation||this.data.reporters?(this.data.stay??20)*2+60:0);
-   if(time>=c.until&&(late||c.people.every(n=>n.life.phase==='home'))){
+   if(time>=c.until&&(late||c.people.every(n=>n.life.phase==='home'||n.life.phase==='npc'))){
     c.origin=null;
     for(const n of c.people){
+     if(n.life.phase==='npc')continue;
      if(n.life.exit)this.evacuation?.book(n.life.exit,-1);
      this.reports.delete(n);
      Object.assign(n.life,{phase:'home',trip:null,exit:'',gaze:null});

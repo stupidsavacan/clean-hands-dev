@@ -11,10 +11,11 @@ import {seeded,seedOf} from './routines.ts';
 import type {Position} from '../world.ts';
 
 export type Mood={delay:number;pace:number;freeze:boolean;brave:boolean};
-/** What an extra is doing besides standing at home. */
-export type Phase='home'|'flee'|'cower'|'evac'|'out'|'back'|'report'|'wander'|'visit';
+/** What an extra is doing besides standing at home. 'npc': a real NPC stands in for them (engine/crowd-stand-in.ts). */
+export type Phase='home'|'flee'|'cower'|'evac'|'out'|'back'|'report'|'wander'|'visit'|'npc';
+// gone: a real NPC stands in for them (HD32), so no figure is drawn.
 export function crowdPoseMode(n:{crouch:boolean;run:boolean;life:{phase:Phase}}){
- return n.crouch?'crouch':n.run?'run':n.life.phase==='home'?'calm':'stand';
+ return n.life.phase==='npc'?'gone':n.crouch?'crouch':n.run?'run':n.life.phase==='home'?'calm':'stand';
 }
 export type Trip={path:Position[];i:number;stuck:number};
 export type Life={

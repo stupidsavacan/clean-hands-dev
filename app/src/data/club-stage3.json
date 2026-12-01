@@ -1,6 +1,11 @@
 {
  "_note": "2026-12-01：クラブのチャンス（ドロップ・密会）は engine/data-script.ts が読むデータ。書き方はそのファイルの先頭。座標は points、時刻はゲーム内の秒（720 = 12:00）。",
  "points": {
+  "lightRig": {
+   "x": 33.25,
+   "y": 0,
+   "z": 32.6
+  },
   "stairsTop": {
    "x": 13,
    "y": 3.5,
@@ -180,6 +185,45 @@
   "drop_wires",
   "drop_lights"
  ],
+ "_duties": "2026-12-01（HD21、engine/duties.ts）：服装ごとの溶け込み場所（blend）と、人前でしてよい行為（acts：長押しの id → その服装）。技術係の服なら照明の仕込みと配線は怪しまれない。捜索中（警備が捜索・追跡・戦闘中、HD16 の捜索中）は溶け込めない。",
+ "duties": {
+  "blend": [
+   {"id": "BLEND_club_bar", "label": "カウンターで給仕する", "disguises": ["bartender", "bottle_server"], "action": "serve", "x": 40, "z": 21, "floor": 0, "heading": -1.57},
+   {"id": "BLEND_club_cook", "label": "厨房で料理する", "disguises": ["chef"], "action": "cook", "x": 9.5, "z": 31.7, "floor": 0, "heading": 0},
+   {"id": "BLEND_club_wash", "label": "厨房で皿を洗う", "disguises": ["cleaner"], "action": "clean", "x": 7.6, "z": 34.4, "floor": 0, "heading": 0},
+   {"id": "BLEND_club_mop", "label": "トイレの床を拭く", "disguises": ["cleaner"], "action": "mop_floor", "x": 37, "z": 9.5, "floor": 0, "heading": 0},
+   {"id": "BLEND_club_rack", "label": "機材を点検する", "disguises": ["technician"], "action": "work", "x": 36.6, "z": 31.2, "floor": 0, "heading": 1}
+  ],
+  "acts": {
+   "drop_wires": ["technician"],
+   "drop_lights": ["technician"]
+  }
+ },
+ "_jobs": "2026-12-01（クラブの新しい仕事、engine/jobs.ts）：ドロップの照明を仕込むと、40秒後に技術係が照明の具合を見に来て（8秒）、仕込みを元に戻す（もう一度仕込める）。技術係が倒れているか手が空かなければ店長が代わりに来る。誰も来られない時に技術係の服を着ていると、店長に頼まれる。ドロップで照明が落ちたら、技術係（いなければ店長）がDJブースで照明を確かめる（12秒、1回）。",
+ "jobs": {
+  "check_drop_lights": {
+   "when": {"flag": "drop_lights"},
+   "by": ["technician", "manager"],
+   "to": "lightRig",
+   "do": "work",
+   "heading": 0,
+   "after": 40,
+   "seconds": 8,
+   "say": "{label}が照明の具合を見に行く。",
+   "done": [{"unflag": "drop_lights"}, {"reopen": "drop_lights"}, {"notice": "照明の仕込みが元に戻された。"}],
+   "orPlayer": {"disguise": ["technician"], "say": "店長「技術の人、照明の様子がおかしい。見てくれないか」"}
+  },
+  "check_house_lights": {
+   "when": {"flag": "drop_blackout", "noFlag": "check_house_lights_done"},
+   "by": ["technician", "manager"],
+   "to": "technician_1",
+   "do": "work",
+   "heading": -1.5,
+   "after": 5,
+   "seconds": 12,
+   "say": "{label}がDJブースで照明を確かめる。"
+  }
+ },
  "holds": {
   "drop_wires": {
    "done": [
@@ -762,6 +806,38 @@
    "_note": "死体か気絶した体が見つかったら（事故は除く）、seconds 秒の間、警備は全員どの服でも見破る（三部作の Searching、HD16）。2026-11-10 AI実験ステージ（要人）で確かめて有効化。",
    "enabled": true,
    "seconds": 120
+  },
+  "_waits": "2026-12-01（HD31、engine/escort.ts）：投資家がトイレにいる間、護衛は入口の外で待つ（A13）。投資家が下の階（フロア・バー・トイレ）へ行く間は、巡回の用心棒が左後ろに付く（A15）。護衛は投資家を25秒見失うと探しに行く（A14）。トイレの中にいる間は居場所が分かっているので探さない。",
+  "waits": [
+   {
+    "place": "investor_3",
+    "at": {
+     "x": 28.8,
+     "y": 0,
+     "z": 12.6
+    },
+    "heading": 1.57
+   }
+  ],
+  "formation": {
+   "guards": [
+    "patrol"
+   ],
+   "offsets": [
+    [
+     -1.2,
+     -1.1
+    ]
+   ],
+   "during": [
+    "investor_1",
+    "investor_2",
+    "investor_3"
+   ]
+  },
+  "missing": {
+   "seconds": 25,
+   "radius": 14
   }
  },
  "evacuation": {

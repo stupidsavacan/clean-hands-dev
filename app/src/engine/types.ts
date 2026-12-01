@@ -16,6 +16,7 @@ import type {CrowdData} from './crowd';
 import type {CombatRules} from '../combat';
 import type {DialogueData,DialogueRules} from '../dialogue';
 import type {Traversal} from '../party/traversal';
+import type {BlendSpot} from '../detection';
 
 // What the engine asks of a map's mission script (the club's is club/chances.ts). Optional members are features a
 // map may leave out.
@@ -48,6 +49,9 @@ export interface MissionScript {
  isDeviceBroken?:(id:string)=>boolean;
  onCrowd?:(look:Position,seconds:number,radius:number)=>void;
  test?(c:object):boolean;
+ // 2026-12-01 (HD21, engine/duties.ts): the stage's blend-in spots, and whether blending is off now (a search).
+ readonly blendSpots?:readonly BlendSpot[];
+ blendBlocked?():boolean;
 }
 export type ScriptContext={director:Director;m3:M3System;m4:M4System;clock:MissionClock;events:MissionEvents;chances:ChancesData;schedule:ScheduleSystem};
 

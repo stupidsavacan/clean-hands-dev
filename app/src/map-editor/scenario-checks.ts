@@ -76,6 +76,7 @@ export function checkScenario(input:ScenarioInput):ScenarioIssue[]{
   if(typeof e.dark==='string'&&!script.darkness?.[e.dark])add('error','台本',`${where}：暗さの設定がありません: ${e.dark}`);
   if(e.start&&!scenes[e.start.scene])add('error','台本',`${where}：場面がありません: ${e.start.scene}`);
   if(e.crowd&&!pointOf(e.crowd.look))add('error','台本',`${where}：場所がありません: ${String(e.crowd.look)}`);
+  if(e.reopen&&!(script.acts??[]).some(a=>a.id===e.reopen))add('error','台本',`${where}：reopen の長押しの場所がありません: ${e.reopen}`);
  };
  const effects=(list:Effect[]|undefined,where:string)=>walkEffects(list,effect(where),cond(where));
  for(const [name,c] of Object.entries(script.conds??{}))walkConds(c,cond(`条件 ${name}`));
@@ -114,6 +115,7 @@ export function checkScenario(input:ScenarioInput):ScenarioIssue[]{
  for(const id of script.vip?.formation?.guards??[])npc(id,'要人の隊形');
  if(script.vip?.formation&&!script.vip.formation.offsets.length)add('error','台本','要人の隊形：offsets が空です');
  for(const w of script.vip?.waits??[])if(!places[w.place])add('error','台本',`要人の待ち場所：予定の場所がありません: ${w.place}`);
+ for(const pl of script.vip?.formation?.during??[])if(!places[pl])add('error','台本',`要人の隊形の during：予定の場所がありません: ${pl}`);
  for(const m of script.minders??[]){npc(m.who,'見守り');npc(m.of,'見守り');}
  for(const [id,list] of Object.entries(script.standIns??{})){npc(id,'代役');for(const s of list)npc(s,`代役 ${id}`);}
  for(const [id,j] of Object.entries(jobs)){
@@ -123,6 +125,17 @@ export function checkScenario(input:ScenarioInput):ScenarioIssue[]{
   if(!pointOf(j.to))add('error','台本',`${where}：場所がありません: ${String(j.to)}`);
   if(!(j.seconds>0))add('error','台本',`${where}：seconds は0より大きく`);
   walkConds(j.when as Cond,cond(where));effects(j.done as Effect[],where);
+ }
+ // HD21 (2026-12-01): an outfit's blend-in spots and the acts it may do in view.
+ for(const [id,outfits] of Object.entries(script.duties?.acts??{})){
+  if(!(script.acts??[]).some(a=>a.id===id))add('error','台本',`職務の行為 ${id}：acts にその場所がありません`);
+  else if(!(script.tampering??[]).includes(id))add('warning','台本',`職務の行為 ${id}：tampering にないので、どの服でも怪しまれません`);
+  if(!outfits.length)add('error','台本',`職務の行為 ${id}：服装がありません`);
+ }
+ const blendIds=new Set<string>();
+ for(const b of script.duties?.blend??[]){
+  if(blendIds.has(b.id))add('error','台本',`溶け込み場所 ${b.id}：id が重なっています`);blendIds.add(b.id);
+  if(!b.disguises.length)add('error','台本',`溶け込み場所 ${b.id}：服装がありません`);
  }
  // Conversations that depend on the script's conditions (dialogue `if` and `variants`).
  for(const [id,d] of Object.entries(dialogue as Record<string,{if?:Cond;variants?:{if:Cond}[]}>)){
@@ -150,6 +163,10 @@ export function checkScenario(input:ScenarioInput):ScenarioIssue[]{
   for(const a of script.acts??[]){
    const r=routeBetween(doc,probe,{x:spawn.x,z:spawn.z,floor:0},spot(a.at));
    if(!r.path)add('error','到達',`長押し ${a.id}（${a.label}）に開始地点から歩いて行けません`);
+  }
+  for(const bl of script.duties?.blend??[]){
+   const r=routeBetween(doc,probe,{x:spawn.x,z:spawn.z,floor:0},{x:bl.x,z:bl.z,floor:bl.floor});
+   if(!r.path)add('error','到達',`溶け込み場所 ${bl.id}（${bl.label}）に開始地点から歩いて行けません`);
   }
   const speed=rules.movementSpeed;
   for(const [id,s] of Object.entries(scenes)){

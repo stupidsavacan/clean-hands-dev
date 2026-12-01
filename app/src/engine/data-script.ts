@@ -21,6 +21,8 @@
 //   standIns   who takes over a scene's orders for someone who is down: {"dj": ["technician"]}.
 //   minders    who keeps an eye on whom: [{"who": npc, "of": npc, "seconds": 20, "radius": 12}] (engine/escort.ts).
 //   darkWhile  zones that stay dark while a condition holds (the timed kind is the "dark" effect).
+//   duties     2026-12-01 (HD21, engine/duties.ts): blend-in spots per outfit, and the hold-E acts each outfit may do in
+//              view: {"blend": [BLEND_ spots], "acts": {"drop_lights": ["technician"]}}.
 //
 // A scene: {"starts": [...], "stages": [...]}. One scene runs at a time.
 //   starts  {"every": [720, 1440], "lead": 100, "grace": 10}: each loop, `lead` seconds before each time (the scene's
@@ -46,7 +48,8 @@
 // blamed), dark {zone, scale, seconds} or the name of one in "darkness", discover (a clue line counts as heard), start {scene, dueIn?, dueAt?} (due =
 // the earlier of the two; a running scene of that id only moves its due), say, notice. {"if": cond, "then": [...],
 // "else": [...]} chooses. 2026-12-01: unflag (the flag no longer holds; a job's repair), crowd {look, seconds?, radius?}
-// (the crowd turns to a point: a show, an announcement). An order to someone who is down goes to their stand-in.
+// (the crowd turns to a point: a show, an announcement), reopen (a hold-E spot id: it can be used again, as when someone
+// puts back what the agent rigged). An order to someone who is down goes to their stand-in.
 import {zoneAt,type Director,type Npc,type PlayerView} from '../ai.ts';
 import type {M3System} from '../m3.ts';
 import type {M4System} from '../m4.ts';
@@ -62,6 +65,7 @@ import {KillEvents,TargetWatch} from './target-watch.ts';
 import {EscortRules,type Minder} from './escort.ts';
 import {Evacuation,type EvacuationData} from './evacuation.ts';
 import {Jobs,type JobDef} from './jobs.ts';
+import {publicAct,searching,type DutyData} from './duties.ts';
 
 export type Point=string|Position;
 export type Cond={
@@ -78,7 +82,7 @@ export type Effect={
  order?:Order|Order[];release?:string;act?:{npc:string;do:string};
  flag?:string;reason?:string;kill?:{npc:string;method:string};dark?:string|Darkness;
  discover?:string;start?:{scene:string;dueIn?:number;dueAt?:number};say?:string;notice?:string;
- deviceFault?:{id:string;broken:boolean};unflag?:string;crowd?:{look:Point;seconds?:number;radius?:number};
+ deviceFault?:{id:string;broken:boolean};unflag?:string;crowd?:{look:Point;seconds?:number;radius?:number};reopen?:string;
 };
 export type Darkness={zone:string;scale:number;seconds:number};
 export type SceneStart={every?:number[];once?:number;lead:number;grace:number;if?:Cond;blockedIf?:Cond;onBlocked?:Effect[];
@@ -101,6 +105,8 @@ export type ScriptData={
  jobs?:Record<string,JobDef>;
  standIns?:Record<string,string[]>;
  darkWhile?:{if:Cond;zone:string;scale:number}[];
+ /** Blend-in spots and the acts each outfit may do in view (engine/duties.ts). */
+ duties?:DutyData;
  /** Named timed darkness for the "dark" effect ({"dark": "drop"}); the map's decoration may read its own keys too. */
  darkness?:Record<string,Darkness>;
  placeNames?:{id:string;zone:string;minZ?:number;maxZ?:number;minX?:number;maxX?:number}[];
@@ -184,7 +190,14 @@ export class DataScript{
  // --- What the engine reads ----------------------------------------------------------------------------------------
  get action(){return this.holds.action;}
  get locked(){return !!this.holds.action;}
- get tampering(){return !!this.holds.action&&(this.data.tampering??[]).includes(this.holds.action.id);}
+ get tampering(){
+  const a=this.holds.action;
+  return !!a&&(this.data.tampering??[]).includes(a.id)&&!publicAct(this.data.duties,a.id,this.player?.disguise??this.m4.disguise);
+ }
+ /** HD21: the stage's blend-in spots (the engine adds them to the detection data's). */
+ get blendSpots(){return this.data.duties?.blend??[];}
+ /** HD21: no blending while security searches (engine/duties.ts). */
+ blendBlocked(){return searching(this.director,this.vip?.searching);}
  get progress(){return this.holds.progress;}
  get escaped(){return this.vip?.escaped??false;}
  /** A timed blackout is on (the engine dims the map's lights for it). */
@@ -365,6 +378,7 @@ export class DataScript{
   if(e.flag)this.flag(e.flag,e.reason);
   if(e.deviceFault)this.setDeviceFault?.(e.deviceFault.id,e.deviceFault.broken);
   if(e.unflag)this.flags.delete(e.unflag);
+  if(e.reopen)this.holds.done.delete(e.reopen);
   if(e.crowd)this.onCrowd?.(this.point(e.crowd.look),e.crowd.seconds??6,e.crowd.radius??14);
   if(e.kill){
    const n=this.npc(e.kill.npc);

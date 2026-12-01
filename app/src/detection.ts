@@ -73,9 +73,10 @@ export class DetectionSystem{
  releaseHeld(){const item=this.held,contents=isCase(item)?this.caseGun:null;if(isCase(item))this.caseGun=null;this.held='';return {item,contents};}
  putDown(p:Position){if(!this.held)return null;const {item,contents}=this.releaseHeld();this.floor.push({key:this.nextKey++,item,pos:{x:p.x,y:p.y,z:p.z},contents});return this.data.items[item]?.label??item;}
  // ---- blending ----
- blendSpot(p:PlayerView){return this.data.blend.find(b=>b.disguises.includes(p.disguise)&&floorOf(p.y)===b.floor&&flat(b,p)<this.data.useRadius);}
+ /** HD21 (2026-12-01): blending is off now (security is searching; engine/duties.ts). */ blendBlocked:()=>boolean=()=>false;
+ blendSpot(p:PlayerView){if(this.blendBlocked())return undefined;return this.data.blend.find(b=>b.disguises.includes(p.disguise)&&floorOf(p.y)===b.floor&&flat(b,p)<this.data.useRadius);}
  /** Spots near the agent for some other outfit (to tell the player why E does nothing there). */
- otherBlend(p:PlayerView){return this.data.blend.find(b=>!b.disguises.includes(p.disguise)&&floorOf(p.y)===b.floor&&flat(b,p)<this.data.useRadius);}
+ otherBlend(p:PlayerView){if(this.blendBlocked())return undefined;return this.data.blend.find(b=>!b.disguises.includes(p.disguise)&&floorOf(p.y)===b.floor&&flat(b,p)<this.data.useRadius);}
  startBlend(p:PlayerView){const b=this.blendSpot(p);if(!b)return null;this.blend=b;return b;}
  stopBlend(){this.blend=null;}
  // ---- the recorder ----
@@ -109,7 +110,7 @@ export class DetectionSystem{
  watching(p:PlayerView){return this.cameras.filter(c=>this.sees(c,p)).map(c=>c.id);}
 
  step(dt:number,p:PlayerView,act:Act,time:number,moving:boolean,eHeld:boolean){
-  if(this.blend&&(moving||p.disguise&&!this.blend.disguises.includes(p.disguise)))this.blend=null;
+  if(this.blend&&(moving||p.disguise&&!this.blend.disguises.includes(p.disguise)||this.blendBlocked()))this.blend=null;
   if(this.action){if(moving||!eHeld||!this.nearRecorder(p))this.action=null;else if((this.action.elapsed+=dt)>=this.action.duration){const k=this.action.kind;this.action=null;this.finishRecorder(k,time);}}
   // Witnesses run to the nearest guard and tell them on arrival.
   for(const n of this.director.npcs){if(!n.active||n.state!=='report'||!n.witness){if(this.running.has(n.id)&&(!n.active||!n.witness))this.running.delete(n.id);continue;}
