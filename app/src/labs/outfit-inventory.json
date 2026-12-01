@@ -1724,5 +1724,17 @@
     "extras": "専用装飾",
     "template": "suit",
     "recipe": "assets/characters/recipes/oil_magnate.json"
+  },
+  {
+    "id": "club_bar_staff",
+    "label": "バーテンダー",
+    "group": "クラブ",
+    "top": "生成りのシャツ",
+    "jacket": "青緑のベスト",
+    "bottom": "スラックス",
+    "shoes": "革靴",
+    "extras": "黒ネクタイ",
+    "template": "suit",
+    "recipe": "assets/characters/recipes/club_bar_staff.json"
   }
 ]
