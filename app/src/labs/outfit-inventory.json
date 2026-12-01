@@ -1892,5 +1892,17 @@
     "extras": "青い前立て",
     "template": "suit",
     "recipe": "assets/characters/recipes/test_clerk.json"
+  },
+  {
+    "id": "test_host",
+    "label": "主催者",
+    "group": "テスト用ステージ",
+    "top": "生成りのシャツ",
+    "jacket": "紫の上着",
+    "bottom": "スラックス",
+    "shoes": "革靴",
+    "extras": "金色のネクタイ",
+    "template": "suit",
+    "recipe": "assets/characters/recipes/test_host.json"
   }
 ]

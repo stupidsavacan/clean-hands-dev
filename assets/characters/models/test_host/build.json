@@ -1,0 +1,29 @@
+{
+  "id": "test_host",
+  "recipe": "recipes/test_host.json",
+  "output": "models/test_host/test_host.glb",
+  "sha256": "97ccf70c73108be71ccd203db886edaed732aecdcb0bcef760e9b08779c1d83c",
+  "blender": "4.2.16 LTS",
+  "meshes": {
+    "Body": {
+      "vertices": 99,
+      "triangles": 146
+    },
+    "Outfit": {
+      "vertices": 509,
+      "triangles": 635
+    },
+    "Hair": {
+      "vertices": 24,
+      "triangles": 22
+    },
+    "Accessories": {
+      "vertices": 9,
+      "triangles": 5
+    },
+    "Face": {
+      "vertices": 28,
+      "triangles": 14
+    }
+  }
+}
