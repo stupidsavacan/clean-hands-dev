@@ -334,6 +334,14 @@ function applyAgent(){if(!playerScene||!rig)return;applyLook(playerScene,agentLo
 async function loadPlayer(){try{const bytes=Uint8Array.from(atob(PLAYER_BASE64),c=>c.charCodeAt(0));const g=await new GLTFLoader().parseAsync(bytes.buffer,'');leanGroup.add(g.scene);playerScene=g.scene;g.scene.userData.characterId='wardrobe';creatorTemplate=clone(g.scene);characterTemplates.set('wardrobe',creatorTemplate);g.scene.traverse(o=>{if((o as T.Mesh).isMesh){o.castShadow=true;o.receiveShadow=true;}});applyLook(g.scene,agentLook);const loader=new GLTFLoader(),models=npcTemplates;await Promise.all(Object.entries(NPC_MODELS).map(async([id,b64])=>{try{models.set(id,(await loader.parseAsync(Uint8Array.from(atob(b64),c=>c.charCodeAt(0)).buffer,'')).scene);}catch(e){console.error('NPC model failed',id,e);}}));
  await Promise.all(Object.entries(CHARACTER_MODELS).map(async([id,b64])=>{const gltf=await loader.parseAsync(Uint8Array.from(atob(b64),c=>c.charCodeAt(0)).buffer,'');gltf.scene.userData.characterId=id;characterTemplates.set(id,gltf.scene);}));
  await m3View.load(m3);await loadItemModels();
+ for(const place of [storage.item,storage.body]){
+  if(!place?.marker)continue;
+  const crate=itemModel('storage_crate');if(!crate)continue;
+  crate.name='storage-'+place.id;
+  crate.position.set(place.marker.x,place.y,place.marker.z);
+  crate.rotation.y=place.marker.heading??0;
+  group(floorOf(place.y)).add(crate);
+ }
  for(const b of map.blockers.filter(b=>prefabOf(b)==='locker')){const locker=(await loader.parseAsync(Uint8Array.from(atob(M3_MODELS.locker),c=>c.charCodeAt(0)).buffer,'')).scene;locker.name='club-static-locker';const size=new T.Box3().setFromObject(locker).getSize(new T.Vector3());locker.scale.set(b.w/size.x,b.h/size.y,b.d/size.z);const bounds=new T.Box3().setFromObject(locker),center=bounds.getCenter(new T.Vector3());locker.position.set(b.x-center.x,b.y-bounds.min.y,b.z-center.z);group(b.floor??0).add(locker);staticLockers.push(locker);}
  for(const locker of m3View.lockers){const h=hides.find(h=>h.id===locker.id)!;locker.root.rotation.y=h.heading+Math.PI;const size=new T.Box3().setFromObject(locker.root).getSize(new T.Vector3());locker.root.scale.multiply(new T.Vector3((h.size?.w??.65)/size.x,(h.size?.h??2)/size.y,(h.size?.d??.9)/size.z));group(floorOf(h.y)).add(locker.root);}await combatView.load();combatView.warm(()=>renderer.compile(scene,camera));for(const c of await buildCover(map.blockers as Block[]))group(c.floor).add(c.mesh);for(const c of map.checkpoints){box('CHK_'+c.id,c.x,c.y+.01,c.z,c.width,.025,.08,'#d9b55c');navLabels.push({text:'検査 B',x:c.x,y:c.y+2.4,z:c.z,floor:0});}
  npcViews=director.npcs.map((n,i)=>new NpcView(models.get(mission.npcs[i].model??'')??g.scene,n,scene,!!storage.body));npcViews.forEach((v,i)=>v.model=mission.npcs[i].model??'');for(const v of npcViews){

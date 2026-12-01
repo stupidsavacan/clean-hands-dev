@@ -7384,14 +7384,16 @@
   "label": "事務所の保管棚",
   "x": 16.5,
   "z": 32.7,
-  "floor": 0
+  "floor": 0,
+  "marker": {"x": 17.5, "z": 32.65, "heading": -1.5708}
  },
  "bodyStorage": {
   "id": "loading-dock",
   "label": "搬入口の奥",
   "x": 7,
   "z": 40.2,
-  "floor": 0
+  "floor": 0,
+  "marker": {"x": 6, "z": 41.45, "heading": 3.1416}
  },
  "escortPoints": [
   {

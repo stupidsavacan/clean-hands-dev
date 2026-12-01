@@ -395,7 +395,22 @@ def build_body_bag():
 
 
 
+def build_storage_crate():
+    m = Mesh()
+    m.box((-.30, -.225, .035), (.30, .225, .415), STEELBLUE)
+    m.box((-.315, -.24, .382), (.315, .24, .435), GRAPHITE)
+    for x in (-.267, .267):
+        m.box((x - .025, -.229, .068), (x + .025, .229, .393), GRAPHITE)
+        m.box((x - .039, -.177, 0), (x + .039, .177, .047), GRAPHITE)
+    m.box((-.106, -.231, .202), (.106, -.223, .315), GRAPHITE)
+    for x in (-.062, -.016, .03):
+        m.box((x, -.233, .226), (x + .021, -.23, .289), YELLOW)
+    return m, {}
+
+
+
 PROPS = {
+    'storage_crate': ('furniture', build_storage_crate, '保管箱'),
     'body_bag': ('furniture', build_body_bag, '遺体袋'),
     'phone': ('hand', build_phone, 'スマートフォン'),
     'wine_glass': ('hand', build_wine_glass, 'ワイングラス'),
