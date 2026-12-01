@@ -435,5 +435,11 @@
   "checkedSeconds": 60,
   "toldDelaySeconds": 1,
   "toldForgetSeconds": 120
+ },
+ "escortOut": {
+  "_note": "HD20 立入禁止からの連れ出し。警告の後に警備が出口（地図の escortPoints）まで先に歩く。followRange m 以内でついて来れば元に戻る。走る・離れたまま leaveSeconds 秒で取り押さえへ。arriveRadius：出口に着いたとみなす距離。値は Claude の仮の値。",
+  "followRange": 4,
+  "leaveSeconds": 3,
+  "arriveRadius": 1.5
  }
 }

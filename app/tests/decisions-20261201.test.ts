@@ -3,7 +3,6 @@
 import {test} from 'node:test';
 
 const todo:[string,string][]=[
- ['HD20','a trespasser is escorted to the exit; following ends it without suspicion'],
  ['HD21','blend-in spots and the acts each disguise may do in public come from stage data'],
  ['HD23','someone comes to look at any broken device'],
  ['HD24','leading by talk only happens in chance scripts'],
@@ -19,6 +18,7 @@ for(const [id,text] of todo)test.todo(`${id}: ${text}`);
 // HD17 → tests/body-recovery.test.ts
 // HD18 → tests/lost-property.test.ts
 // HD19 → tests/body-recovery.test.ts
+// HD20 → tests/trespass-escort.test.ts
 // HD22 → tests/incident-priority.test.ts
 // HD29 → tests/incident-priority.test.ts
 // HD30 → tests/incident-priority.test.ts
