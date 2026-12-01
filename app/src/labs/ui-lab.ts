@@ -23,11 +23,13 @@ import {intelSources,IntelLedger} from '../intel';
 import {Chances,type ChancesData} from '../chances';
 import clubDialogue from '../data/club-dialogue.json';
 import {IntelPanel,SettingsPanel,type IntelInfo} from '../menus';
+import {CUES,FOOTSTEPS,playParts,cueSeconds,cueVolume,footstepFor,type SoundPart} from '../feedback';
+import clubLook from '../data/club-look.json';
 import {loadSettings,saveSettings,cleanSettings,defaultSettings,SETTING_DEFS,settingText} from '../settings';
 
 const mission={...club,toolPickupEnabled:true,layout:{rooms:clubMap.rooms,spawn:clubMap.spawn}} as unknown as PlanMission;
 const SIZES:{id:string;label:string;w:number;h:number}[]=[{id:'pc',label:'PC 1280×720',w:1280,h:720},{id:'ipad',label:'iPad 横 1080×810',w:1080,h:810},{id:'fullhd',label:'PC 1920×1080',w:1920,h:1080}];
-const SCREENS:{id:string;label:string}[]=[{id:'plan',label:'作戦準備'},{id:'pause',label:'一時停止'},{id:'result',label:'結果'},{id:'hud',label:'ゲーム中の HUD'},{id:'prompt',label:'操作の案内'},{id:'intel',label:'Intel（手がかり）'},{id:'flash',label:'閃光の表現（未反映）'}];
+const SCREENS:{id:string;label:string}[]=[{id:'plan',label:'作戦準備'},{id:'pause',label:'一時停止'},{id:'result',label:'結果'},{id:'hud',label:'ゲーム中の HUD'},{id:'prompt',label:'操作の案内'},{id:'intel',label:'Intel（手がかり）'},{id:'feedback',label:'操作の手応え（音と画面）'},{id:'flash',label:'閃光の表現（未反映）'}];
 type Check={name:string;ok:boolean;detail:string};
 const params=new URLSearchParams(location.search),embed=params.get('embed');
 const app=document.querySelector<HTMLDivElement>('#app')!;
@@ -39,12 +41,13 @@ function runEmbed(screen:string){
  const style=document.createElement('style');style.textContent=`#app{position:relative;background:#20262b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M0 40L40 0' stroke='%23ffffff10'/%3E%3C/svg%3E")}
 .lab-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);padding:8px 16px;background:var(--paper);color:var(--ink);font-size:13px;z-index:9}`;document.head.append(style);
  const post=(data:object)=>parent!==window&&parent.postMessage({source:'ui-lab',screen,...data},'*');
- let checks:()=>Check[]=()=>[];
+ let checks:()=>Check[]|Promise<Check[]>=()=>[];
  if(params.get('touch'))document.body.classList.add('touch-enabled');
  if(screen==='flash'){checks=runFlashPreview(app,params);}
  else if(screen==='hud'){checks=runHud();}
  else if(screen==='prompt'){checks=runPrompt();}
  else if(screen==='intel'){checks=runIntel(toast);}
+ else if(screen==='feedback'){checks=runFeedback();}
  else if(screen==='plan'){
   const plan=new PlanScreen(app,mission,{eyebrow:'クラブ · 準備',agent:()=>'47'});
   plan.onLook=()=>toast('ゲームでは姿を変える画面が開く');plan.onStart=l=>{toast('作戦開始：'+describe(l));post({started:l});};
@@ -68,7 +71,7 @@ function runEmbed(screen:string){
     if(k!=='success'&&k!=='ghost')out.push({name:`${RESULT_RUNS[k].label}：失敗の原因・直前の出来事・次の手が出る`,ok:!!info.cause&&info.cause.lead.length>0&&info.cause.next.length>0,detail:info.cause?.lead.join(' / ')??'なし'});}
    res.open(resultInfo(id));return out;};
  }
- addEventListener('message',e=>{if(e.data?.source==='ui-lab-shell'&&e.data.run)post({checks:checks()});});
+ addEventListener('message',e=>{if(e.data?.source==='ui-lab-shell'&&e.data.run)void Promise.resolve(checks()).then(c=>post({checks:c}));});
  post({ready:true});
 }
 function describe(l:Loadout){const g=loadoutGuns(l)[0],gun=g?mission.pistols.find(p=>p.id===g.id)?.label:'';const at=g&&g.at!=='carried'?mission.pickups?.find(p=>p.id===g.at)?.label:'';
@@ -303,6 +306,36 @@ function runPause(toast:(t:string)=>void):()=>Check[]{
   out.push({name:'「標準に戻す」で既定値に戻る',ok:JSON.stringify(options.values)===JSON.stringify(defaultSettings()),detail:before===JSON.stringify(defaultSettings())?'最初から既定値':'既定値に戻した'});
   out.push({name:'壊れた保存（範囲外・型違い）は既定値と端に直る',ok:JSON.stringify(cleanSettings({lookSpeed:99,invertY:'yes',hudScale:'huge',volume:-5}))===JSON.stringify({...defaultSettings(),lookSpeed:2.5,volume:0}),detail:JSON.stringify(cleanSettings({lookSpeed:99,invertY:'yes',hudScale:'huge',volume:-5}))});
   options.root.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+  return out;};}
+
+// Feedback (11-19 13-11 13-08): every cue in feedback.ts as a button — it plays its sound and shows its mark on the
+// stand-in HUD; the floors row walks four steps on each floor kind the club uses. Volume and shake follow settings.
+function runFeedback():()=>Promise<Check[]>{
+ const store=(()=>{try{return localStorage;}catch{return undefined;}})(),settings=loadSettings(store);
+ app.innerHTML=`<div id="scene"></div><div class="hm hm-fb"><div class="hm-fb-stage" data-id="stage"><span class="hm-fb-chip" data-id="chip">E 操作</span><i class="hm-fb-edge"></i><b class="hm-fb-badge">INTEL +1</b></div>
+<section class="hm-fb-panel"><h3>CUES · 操作と出来事</h3><div class="hm-fb-grid">${Object.entries(CUES).map(([id,c])=>`<button data-cue="${id}"><b>${c.label}</b><small>${c.when}</small></button>`).join('')}</div>
+<h3>FOOTSTEPS · 床ごとの足音</h3><div class="hm-fb-grid steps">${Object.entries(FOOTSTEPS).map(([id,f])=>`<button data-step="${id}"><b>${f.label}</b><small>${Object.entries(clubLook.floors as Record<string,unknown>).filter(([k])=>!k.startsWith('_')&&footstepFor(clubLook.floors as Record<string,unknown>,k)===id).map(([k])=>k).slice(0,3).join('・')||'クラブでは未使用'}</small></button>`).join('')}</div>
+<p class="hm-fb-note">音量 ${Math.round(cueVolume(settings)*100)}% · 画面の揺れ ${settings.shake?'オン':'オフ'}（設定画面で変えられる）</p></section></div>`;
+ const st=document.createElement('style');st.textContent=`#scene{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,#3a4048,#14181c 70%)}`;document.head.append(st);
+ let audio:AudioContext|undefined;
+ const stage=app.querySelector<HTMLElement>('[data-id="stage"]')!;
+ const show=(visual:string,shake=0)=>{stage.dataset.visual='';void stage.offsetWidth;stage.dataset.visual=visual;stage.classList.toggle('shake',!!settings.shake&&shake>0);};
+ const play=(parts:SoundPart[],at=0)=>{try{audio??=new AudioContext();void audio.resume();playParts(audio,parts,cueVolume(settings),audio.currentTime+at);}catch{/* no audio here */}};
+ app.querySelectorAll<HTMLButtonElement>('[data-cue]').forEach(b=>b.onclick=()=>{const c=CUES[b.dataset.cue!];play(c.sound);show(c.visual,c.shake);});
+ app.querySelectorAll<HTMLButtonElement>('[data-step]').forEach(b=>b.onclick=()=>{for(let i=0;i<4;i++)play(FOOTSTEPS[b.dataset.step!].sound,i*.42);show('step');});
+ // Renders a cue offline and reports its loudest sample.
+ const peak=async(parts:SoundPart[],volume:number)=>{const len=cueSeconds(parts)+.05,ctx=new OfflineAudioContext(1,Math.ceil(44100*len),44100);playParts(ctx,parts,volume,0);const buf=await ctx.startRendering();return buf.getChannelData(0).reduce((m,v)=>Math.max(m,Math.abs(v)),0);};
+ return async()=>{const out:Check[]=[],bad:string[]=[];
+  for(const [id,c] of Object.entries(CUES)){const p=await peak(c.sound,1);if(!(p>.005&&p<1))bad.push(`${c.label} ${p.toFixed(3)}`);if(!c.visual)bad.push(`${id} に画面の印がない`);}
+  out.push({name:'どの操作・出来事にも音と画面の印がある（音は割れない）',ok:!bad.length,detail:bad.join('、')||`${Object.keys(CUES).length} 件`});
+  const steps:string[]=[];for(const [id,f] of Object.entries(FOOTSTEPS)){const p=await peak(f.sound,1);if(!(p>.005&&p<1))steps.push(`${id} ${p.toFixed(3)}`);}
+  out.push({name:'床の種類ごとの足音が鳴る',ok:!steps.length,detail:steps.join('、')||Object.values(FOOTSTEPS).map(f=>f.label).join('・')});
+  const kinds=[...new Set(Object.entries(clubLook.floors as Record<string,unknown>).filter(([k])=>!k.startsWith('_')).map(([,v])=>String((v as unknown[])[3])))];
+  out.push({name:'クラブの床すべてに足音がある',ok:kinds.every(k=>FOOTSTEPS[k]),detail:kinds.join('・')});
+  out.push({name:'音量 0 では鳴らない',ok:await peak(CUES.spotted.sound,0)===0&&cueVolume({volume:0,effects:100})===0,detail:'全体の音量 0%'});
+  const s0=settings.shake;settings.shake=false;app.querySelector<HTMLButtonElement>('[data-cue="spotted"]')!.click();const still=!stage.classList.contains('shake');settings.shake=s0;
+  out.push({name:'「画面の揺れ」オフでは揺れない',ok:still,detail:still?'揺れなかった':'揺れた'});
+  out.push(...common(app.querySelector<HTMLElement>('.hm-fb-panel')!));
   return out;};}
 
 // ---- The lab shell: a live view and the checks at every size ----
