@@ -7,6 +7,9 @@ sys.path.insert(0,str(HERE))
 from build_recipe import PARTS, CAST, POOL
 
 def slot(name,mesh=''):
+    if name in ('event.waistcoat.v1','event.jacket.v1','event.coverall.v1','event.office-blouse.v1'):return 'top'
+    if name=='event.trousers.v1':return 'pants'
+    if name=='event.shoes.v1':return 'shoes'
     if name=='stage.dress.oil_magnate.v1':return 'outer'
     if name=='stage.thobe-legs.v1':return 'pants'
     if name.startswith('legacy.'):return name.split('.')[1]

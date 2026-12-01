@@ -867,6 +867,125 @@
       ],
       "parameters": {},
       "slot": "pants"
+    },
+    {
+      "id": "event.trousers.v1",
+      "label": "event.trousers.v1",
+      "bodies": [
+        "cast.male.v1",
+        "cast.female.v1"
+      ],
+      "colors": [
+        "color"
+      ],
+      "parameters": {},
+      "slot": "pants"
+    },
+    {
+      "id": "event.shoes.v1",
+      "label": "event.shoes.v1",
+      "bodies": [
+        "cast.male.v1",
+        "cast.female.v1"
+      ],
+      "colors": [
+        "upper",
+        "sole"
+      ],
+      "parameters": {},
+      "slot": "shoes"
+    },
+    {
+      "id": "event.waistcoat.v1",
+      "label": "event.waistcoat.v1",
+      "bodies": [
+        "cast.male.v1"
+      ],
+      "colors": [
+        "shirt",
+        "vest",
+        "button"
+      ],
+      "parameters": {},
+      "slot": "top"
+    },
+    {
+      "id": "event.jacket.v1",
+      "label": "event.jacket.v1",
+      "bodies": [
+        "cast.male.v1"
+      ],
+      "colors": [
+        "color",
+        "shirt",
+        "trim"
+      ],
+      "parameters": {
+        "kind": [
+          "security",
+          "tailored"
+        ]
+      },
+      "slot": "top"
+    },
+    {
+      "id": "event.coverall.v1",
+      "label": "event.coverall.v1",
+      "bodies": [
+        "cast.male.v1"
+      ],
+      "colors": [
+        "cloth",
+        "zipper",
+        "patch"
+      ],
+      "parameters": {
+        "kind": [
+          "technical",
+          "lighting"
+        ]
+      },
+      "slot": "top"
+    },
+    {
+      "id": "event.office-blouse.v1",
+      "label": "event.office-blouse.v1",
+      "bodies": [
+        "cast.female.v1"
+      ],
+      "colors": [
+        "cloth",
+        "trim"
+      ],
+      "parameters": {},
+      "slot": "top"
+    },
+    {
+      "id": "event.necktie.v1",
+      "label": "event.necktie.v1",
+      "bodies": [
+        "cast.male.v1"
+      ],
+      "colors": [
+        "color"
+      ],
+      "parameters": {},
+      "slot": "accessories"
+    },
+    {
+      "id": "event.work-cap.v1",
+      "label": "event.work-cap.v1",
+      "bodies": [
+        "cast.male.v1"
+      ],
+      "colors": [
+        "crown",
+        "band",
+        "brim",
+        "badge"
+      ],
+      "parameters": {},
+      "slot": "accessories"
     }
   ]
 }

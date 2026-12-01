@@ -207,7 +207,7 @@ def glasses(mesh):
     mesh.poly([(-.012,-.103,1.658),(.012,-.103,1.658),(.012,-.103,1.661),(-.012,-.103,1.661)],3,'head')
     for s in [-1,1]:mesh.poly([(s*.080,-.10,1.655),(s*.111,-.006,1.651),(s*.111,-.006,1.654),(s*.080,-.10,1.658)],3,'head')
 
-def legs(mesh,color,skin,dress=False):
+def legs(mesh,color,skin,dress=False,shoes=True):
     for s,sgn in [('L',1),('R',-1)]:
         rings=[];weights=[]
         for z,w,d,blend in [(.98,.055,.075,0),(.88,.080,.084,0),(.74,.077,.075,0),(.56,.061,.06,.15),(.50,.06,.058,.8),(.32,.05,.05,1),(.10,.047,.048,1)]:
@@ -215,7 +215,8 @@ def legs(mesh,color,skin,dress=False):
             rings.append(octring(w,d,z,cx=sgn*.095))
             weights.append({'pelvis':1} if z==.98 else ({'pelvis':.3,f'thigh.{s}':.7} if z==.88 else {f'thigh.{s}':1-blend,f'shin.{s}':blend}))
         mesh.rings(rings,skin if dress else color,weights)
-        mesh.rings([[(sgn*.095-.055,-.165,0),(sgn*.095+.055,-.165,0),(sgn*.095+.055,.060,0),(sgn*.095-.055,.060,0)],[(sgn*.095-.05,-.145,.067),(sgn*.095+.05,-.145,.067),(sgn*.095+.05,.05,.105),(sgn*.095-.05,.05,.105)]],0,[f'foot.{s}']*2)
+        if shoes:
+            mesh.rings([[(sgn*.095-.055,-.165,0),(sgn*.095+.055,-.165,0),(sgn*.095+.055,.060,0),(sgn*.095-.055,.060,0)],[(sgn*.095-.05,-.145,.067),(sgn*.095+.05,-.145,.067),(sgn*.095+.05,.05,.105),(sgn*.095-.05,.05,.105)]],0,[f'foot.{s}']*2)
     if dress:
         mesh.rings([octring(.117,.087,1.055),octring(.173,.115,.88),octring(.198,.139,.72),octring(.223,.155,.555)],1,[{'pelvis':1},{'pelvis':1},{'pelvis':.65,'thigh.L':.175,'thigh.R':.175},{'pelvis':.2,'thigh.L':.4,'thigh.R':.4}],cap=False)
 

@@ -48,6 +48,14 @@ Object.assign(modelLabels,{waiter:'給仕',suit:'スーツ',guard:'警備',guest
 const paramTitle=(key:string)=>({model:'種類・襟・丈',kind:'形',cut:'袖の長さ',female:'形'} as Record<string,string>)[key]??'仕立て';
 // Plain names for the cards (the ids stay as they are in recipes and in window.__outfitLab).
 const PART_NAMES:Record<string,string>={
+ 'event.waistcoat.v1':'シャツとベスト',
+ 'event.jacket.v1':'シャツと上着',
+ 'event.coverall.v1':'作業着（上）',
+ 'event.office-blouse.v1':'事務用ブラウス',
+ 'event.trousers.v1':'スラックス',
+ 'event.shoes.v1':'ソール付きの靴',
+ 'event.necktie.v1':'ネクタイ',
+ 'event.work-cap.v1':'制帽',
  'stage.sunglasses.v1':'金縁アビエーター',
  'stage.dress.us_police.v1':'アメリカ警察の装備','stage.dress.movie_star.v1':'スターの礼装小物','stage.dress.ferry_captain.v1':'船長の帽子・階級章','stage.dress.professor.v1':'教授の眼鏡・装飾','stage.dress.oil_magnate.v1':'ビシュト・グトラ','stage.thobe-legs.v1':'トーブの裾',
  'cast.head.male.v1':'男性の頭','cast.head.female.v1':'女性の頭','pool.head.v1':'プール客の頭','cast.face.male.v1':'男性の顔','cast.face.female.v1':'女性の顔','pool.face.v1':'プール客の顔',

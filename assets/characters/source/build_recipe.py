@@ -140,6 +140,25 @@ for role in ('us_police','movie_star','ferry_captain','professor','oil_magnate')
     PARTS['stage.dress.'+role+'.v1']=(partial(stage_costumes.dress, role=role), ('cast.male.v1',), {}, {})
 PARTS['stage.thobe-legs.v1']=(stage_costumes.thobe_legs, ('cast.male.v1',), {'color': ('cell',), 'skin': ('cell',)}, {})
 
+import event_wardrobe
+PARTS.update({
+    'event.trousers.v1': (event_wardrobe.trousers, CAST, {'color': ('cell',)}, {}),
+    'event.shoes.v1': (event_wardrobe.shoes, CAST, {'upper': ('cell',), 'sole': ('cell',)}, {}),
+    'event.waistcoat.v1': (event_wardrobe.waistcoat, ('cast.male.v1',),
+                          {'shirt': ('cell',), 'vest': ('cell',), 'button': ('cell',)}, {}),
+    'event.jacket.v1': (event_wardrobe.jacket, ('cast.male.v1',),
+                       {'color': ('cell',), 'shirt': ('cell',), 'trim': ('cell',)},
+                       {'kind': ('security', 'tailored')}),
+    'event.coverall.v1': (event_wardrobe.coverall, ('cast.male.v1',),
+                         {'cloth': ('cell',), 'zipper': ('cell',), 'patch': ('cell',)},
+                         {'kind': ('technical', 'lighting')}),
+    'event.office-blouse.v1': (event_wardrobe.office_blouse, ('cast.female.v1',),
+                              {'cloth': ('cell',), 'trim': ('cell',)}, {}),
+    'event.necktie.v1': (event_wardrobe.necktie, ('cast.male.v1',), {'color': ('cell',)}, {}),
+    'event.work-cap.v1': (event_wardrobe.work_cap, ('cast.male.v1',),
+                         {'crown': ('cell',), 'band': ('cell',), 'brim': ('cell',), 'badge': ('cell',)}, {}),
+})
+
 BEFORE_OBJECTS = {
     'cast.lower-head.v1': lower_head,
     'dj.customize.v1': bu.dj_customize,
