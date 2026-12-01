@@ -4,7 +4,7 @@ import { segmentClear } from './sight.ts';
 import {isWireVariant, meleeOf, MELEE_REACH, PUNCH_SECONDS, FINISH_SECONDS, BRAWL_WINDOW, BRAWL_KEYS, keyLabel } from './melee.ts';
 import { BRAWL_FINISH } from './brawl-motion.ts';
 import { BodyRescue } from './body-rescue.ts';
-import { mayTake } from './incident-priority.ts';
+import { heldOver, mayTake } from './incident-priority.ts';
 import { crimeIncident, reportTaken } from './one-report.ts';
 import { VENUE } from './mission.ts';
 
@@ -82,7 +82,7 @@ export class M3System{
   if(a.mode==='brawl')return {blows:a.stage!,since:a.elapsed-(a.hitAt??0)};
   if(a.mode==='punch'){const at=PUNCH_SECONDS-BRAWL_FINISH;return a.elapsed<at?{blows:0,since:a.elapsed,single:true}:{blows:3,since:a.elapsed-at,single:true};}return null;}
  target(p:Position){return this.director.npcs.filter(n=>this.canAttack(p,n)).sort((a,b)=>flat(a.pos,p)-flat(b.pos,p))[0];}
- body(p:Position){return this.director.npcs.filter(n=>n.life!=='active'&&n.bodyMode==='ground'&&flat(p,n.pos)<1.3&&Math.abs(p.y-n.pos.y)<.35&&segmentClear(this.director.boxes,{...p,y:p.y+.5},{...n.pos,y:n.pos.y+.2})).sort((a,b)=>flat(a.pos,p)-flat(b.pos,p))[0];}
+ body(p:Position){return this.director.npcs.filter(n=>n.life!=='active'&&n.bodyMode==='ground'&&!n.bagged&&flat(p,n.pos)<1.3&&Math.abs(p.y-n.pos.y)<.35&&segmentClear(this.director.boxes,{...p,y:p.y+.5},{...n.pos,y:n.pos.y+.2})).sort((a,b)=>flat(a.pos,p)-flat(b.pos,p))[0];}
  container(p:Position){return this.hides.find(h=>Math.abs(p.y-h.y)<.35&&flat(p,{x:h.x+h.approach.x,z:h.z+h.approach.z})<this.rules.hideRadius&&segmentClear(this.director.boxes,{...p,y:p.y+.7},{x:h.x+h.approach.x,y:h.y+.7,z:h.z+h.approach.z}));}
  prompt(p:Position){if(this.hiddenIn)return `E ${this.hiddenIn.label}から出る · 隠れている`;if(this.surrendering)return `投降している（ふり） · ${this.surrendering.guard.label}が近づいたら反撃のキーが出る · 動くと手を下ろす`;const a=this.action;if(a){if(a.mode==='brawl')return a.stage!>=BRAWL_KEYS.length?(a.surrender?'反撃：決まった…':'格闘：決まった…'):`${a.surrender?'反撃':'格闘中'}：${keyLabel(BRAWL_KEYS[a.stage!])} を押す（${a.stage!+1}/${BRAWL_KEYS.length}）`;if(a.mode==='finish')return 'X とどめを刺している…';if(a.mode==='punch')return 'F 殴っている…';
    return `${a.kind==='ko'?'F 気絶させている'+(a.item?'':' · X で致死に切り替え'):a.kind==='kill'?'X 排除している':'E 隠している'}…`;}
@@ -169,7 +169,7 @@ export class M3System{
  private sees(n:Npc,body:Npc){const v=n.vision(this.director.rules),dx=body.pos.x-n.pos.x,dz=body.pos.z-n.pos.z,d=Math.hypot(dx,dz),angle=Math.abs(Math.atan2(Math.sin(Math.atan2(dx,dz)-n.heading),Math.cos(Math.atan2(dx,dz)-n.heading)))*180/Math.PI;
   if(d>v.range||angle>v.half||Math.abs(n.pos.y-body.pos.y)>2)return false;
   return [-.45,0,.45].some(t=>segmentClear(this.director.boxes,{...n.pos,y:n.pos.y+this.director.rules.vision.eye},{x:body.pos.x+Math.sin(body.heading)*t,y:body.pos.y+.22,z:body.pos.z+Math.cos(body.heading)*t}));}
- discover(){for(const body of this.director.npcs){if(body.life==='active'||body.bodyMode!=='ground'||body.fall<1)continue;
+ discover(){for(const body of this.director.npcs){if(body.life==='active'||body.bodyMode!=='ground'||body.fall<1||body.bagged)continue;
    for(const n of this.director.npcs){if(!n.active||n.busy||n===body||!n.guard&&n.witnessCooldown>0||!this.sees(n,body))continue;if(n.guard)this.rescue.request(body);const key=body.id+':'+body.life;let known=this.discovered.get(key);if(!known){known=new Set();this.discovered.set(key,known);}if(known.has(n.id))continue;known.add(n.id);
     const incident=this.director.incidents.identify(body,'body',key);
     n.learn({eventType:'body',estimatedOrigin:{...body.pos},confirmedActor:false,confidence:1,observedAt:this.elapsed,incidentId:incident.id,sense:'sight'});
@@ -182,7 +182,7 @@ export class M3System{
     if(body.life==='dead'&&body.deathKind==='accident'){if(first){this.notices.push('事故だ！ 警備が現場を立入禁止にする。');this.onAccidentFound?.(body,n);}continue;}
     if(first)this.notices.push(body.life==='dead'?`死体が発見された。${this.venue}警戒度が上がった。`:'気絶した人が発見された。');
     // Evidence alone identifies a location, never the perpetrator.
-    if(n.state!=='alert'&&n.state!=='search'){if(n.guard){if(!this.rescue.assigned(n))n.radio(body.pos,this.director.rules);}else{n.state='report';n.timer=this.director.rules.timers.report;
+    if(n.state!=='alert'&&n.state!=='search'){if(n.guard){if(!this.rescue.assigned(n)&&!heldOver(this.director.board,n.id,'body',key))n.radio(body.pos,this.director.rules);}else{n.state='report';n.timer=this.director.rules.timers.report;
      // E05 (2026-12-01): security already knows (a guard saw it, was told or is on it): the bystander stares but does not run to report.
      // HD30 (round 2): nor when another bystander is already on the way to tell them.
      const handled=this.director.board.known(incident.id,id=>this.director.npcs.some(g=>g.guard&&g.id===id))||reportTaken(this.director,incident.id,n);

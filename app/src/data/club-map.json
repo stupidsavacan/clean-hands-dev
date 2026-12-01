@@ -7274,5 +7274,19 @@
    20,
    15
   ]
- ]
+ ],
+ "itemStorage": {
+  "id": "office-shelf",
+  "label": "事務所の保管棚",
+  "x": 16.5,
+  "z": 32.7,
+  "floor": 0
+ },
+ "bodyStorage": {
+  "id": "loading-dock",
+  "label": "搬入口の奥",
+  "x": 7,
+  "z": 40.2,
+  "floor": 0
+ }
 }

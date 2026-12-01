@@ -132,7 +132,9 @@ export class Npc{
  readonly shared:Set<string>;
  // Whether this person learns of reported outfits (Rules.compromisedBy); set by the Director.
  hearsReports=true;
- life:'active'|'unconscious'|'dead'='active';bodyMode:'ground'|'dragged'|'hidden'='ground';busy=false;fall=0;evidenceGoal:Position|null=null;
+ life:'active'|'unconscious'|'dead'='active';bodyMode:'ground'|'dragged'|'hidden'='ground';
+ // HD17 (2026-12-01 round 2): in a body bag (body-recovery.ts): the agent cannot carry it, nobody finds it again.
+ bagged=false;busy=false;fall=0;evidenceGoal:Position|null=null;
  pos:Position;heading:number;state:State='patrol';suspicion=0;visibility=0;distance=Infinity;off=180;lastSeen:Position|null=null;goal:Position|null=null;
  coinPickup:CoinPickup|null=null;
  // On a ladder (or other traversal): the same generic motion as the player (ladder-motion.ts), drawn by NpcView.

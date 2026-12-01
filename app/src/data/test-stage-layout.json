@@ -432,6 +432,8 @@
    "radius": 1
   }
  ],
+ "itemStorage": {"id": "back-shelf", "label": "奥の部屋の保管棚", "x": 6, "z": 15, "floor": 0},
+ "bodyStorage": {"id": "works-corner", "label": "作業場の隅", "x": 16, "z": 14.5, "floor": 0},
  "geometry": {
   "floors": [
    {
