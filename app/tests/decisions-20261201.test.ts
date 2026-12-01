@@ -14,9 +14,11 @@ const todo:[string,string][]=[
  ['HD25','vault, ledge, cover and hiding only at placed points; a hiding place takes two'],
  ['HD26','the shoulder swaps only while aiming'],
  ['HD27','a standard gamepad plays the game'],
- ['HD29','a guard walks to the true place of a noise heard through a wall'],
  ['HD30','witnesses of one incident make one report'],
  ['HD31','club bodyguards wait at the door and walk in formation'],
  ['HD32','a crowd member picked as reporter becomes a full NPC'],
 ];
 for(const [id,text] of todo)test.todo(`${id}: ${text}`);
+// Built in round 2: no longer a todo. The ledger still names this file for them until its tests column is moved to
+// the test that holds each row, so the id stays written here (hitman-decisions.test.ts checks it).
+// HD29 → tests/incident-priority.test.ts
