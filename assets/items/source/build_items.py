@@ -178,8 +178,18 @@ def build_wire_tape():
     return m, {'GRIP_R': (0, 0, 0)}
 
 
+def build_poison_lethal():
+    m = Mesh()
+    m.solid([ring(f, 0, r, 8) for f, r in [(-.039, .013), (-.034, .018), (.018, .018), (.028, .01)]], TEAL)
+    m.solid([ring(f, 0, .013, 8) for f in (.025, .041)], GRAPHITE)
+    m.box((-.011, .017, .015), (.011, -.012, .018), PAPER)
+    m.box((-.006, .006, .018), (.006, -.007, .019), RED)
+    return m, {'GRIP_R': (0, 0, 0), 'TIP': fz(.041, 0)}
+
+
 # id: (kind, builder, label). kind: tool (carried, may be suspicious), melee (a weapon in hand), throw (thrown only).
 ITEMS = {
+    'poison_lethal': ('tool', build_poison_lethal, '致死毒'),
     'keycard': ('tool', build_keycard, 'カードキー'),
     'wrench': ('tool', build_wrench, 'スパナ'),
     'bottle': ('tool', build_bottle, 'ワインボトル'),

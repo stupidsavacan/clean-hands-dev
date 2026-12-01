@@ -1,5 +1,29 @@
 [
   {
+    "id": "poison_lethal",
+    "kind": "tool",
+    "label": "致死毒",
+    "triangles": 112,
+    "bytes": 10848,
+    "size_m": [
+      0.036,
+      0.037,
+      0.08
+    ],
+    "anchors": {
+      "GRIP_R": [
+        0,
+        0,
+        0
+      ],
+      "TIP": [
+        0.0,
+        0,
+        0.041
+      ]
+    }
+  },
+  {
     "id": "keycard",
     "kind": "tool",
     "label": "カードキー",

@@ -20,10 +20,7 @@ export const MAPS=[
 const weapons=data('weapons.json') as Record<string,{label?:string}>,guns=new Set(Object.keys(weapons).filter(k=>!k.startsWith('_')));
 
 /** Known, deliberate gaps. Each needs a reason; the test fails on any gap not listed here. */
-export const ITEM_EXCEPTIONS:Record<string,string>={
- 'poison_lethal:model':'まだモデルがない。手と床では代わりの小さな形で出る。作ったらこの行を消す',
- 'poison_lethal:hold':'モデルと一緒に足す（今は small 扱い）',
-};
+export const ITEM_EXCEPTIONS:Record<string,string>={};
 
 export type ItemRow={id:string;label:string;kind:string;rules:Record<string,Rule>;placed:Record<string,Placed[]>;melee?:{kind:string;seconds:number;throwable:boolean;swing?:string};
  hold?:string;grip:string;large:boolean;back:boolean;model?:{triangles:number;size:number[]};gun:boolean};
