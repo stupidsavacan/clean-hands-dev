@@ -6,6 +6,13 @@
  "sunColor": "#fff2dc",
  "sunIntensity": 1.5,
  "exposure": 1.0,
+ "ambience": {
+  "_note": "2026-12-01 engine/ambience.ts. contactShadows: radius m and opacity of the disc under each person. skyline: blocks around the map (near/far m beyond its edge, heights m) on a ground of their own. deviceLamps: a lamp over each device. faces: brows follow state. timeOfDay (not here: the club keeps its light): [mission seconds, sky, ground, ambient, sun, background].",
+  "contactShadows": { "radius": 0.34, "opacity": 0.6 },
+  "skyline": { "seed": 7, "count": 40, "near": 36, "far": 80, "minH": 10, "maxH": 38, "color": "#4a5260", "window": "#e9d2a2", "ground": "#55595f" },
+  "deviceLamps": true,
+  "faces": true
+ },
  "points": [
   {
    "x": 24,

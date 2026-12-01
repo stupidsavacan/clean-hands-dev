@@ -1,0 +1,146 @@
+{
+ "date": "2026-12-01T04:45:11.112Z",
+ "base": "http://127.0.0.1:5185/",
+ "runs": [
+  {
+   "page": "club.html",
+   "build": "83a992d354c8195ed704d0dd13b1a3e5218bb4c8a74bab1cb0a8be595bcc6ccd",
+   "steps": [
+    {
+     "step": "読み込み",
+     "ok": true,
+     "detail": "modelReady",
+     "ms": 1495
+    },
+    {
+     "step": "作戦準備から開始",
+     "ok": true,
+     "detail": [
+      "investor"
+     ],
+     "ms": 576
+    },
+    {
+     "step": "W で歩く（位置が変わる）",
+     "ok": true,
+     "detail": "2.2 m",
+     "ms": 1524
+    },
+    {
+     "step": "Esc で一時停止、もう一度で戻る",
+     "ok": true,
+     "detail": "ok",
+     "ms": 1463
+    },
+    {
+     "step": "Tab で地図を開き、Esc で閉じる",
+     "ok": true,
+     "detail": "ok",
+     "ms": 1481
+    },
+    {
+     "step": "時間を進めると予定が動く",
+     "ok": true,
+     "detail": "jumpTime 300",
+     "ms": 820
+    },
+    {
+     "step": "DJの案内を聞くとチャンスが見つかる",
+     "ok": true,
+     "detail": [
+      "ドロップのボタン:active",
+      "？？？:undiscovered"
+     ],
+     "ms": 914
+    },
+    {
+     "step": "警戒した人の眉が動く（表情）",
+     "ok": true,
+     "detail": "1,0,0 → 0.47,0,0.32",
+     "ms": 1221
+    },
+    {
+     "step": "記録された出来事",
+     "ok": true,
+     "detail": [
+      "schedule.action",
+      "disguise.changed",
+      "clock.tick",
+      "dialogue.heard",
+      "chance.updated"
+     ],
+     "ms": 9
+    },
+    {
+     "step": "ブラウザのエラーなし",
+     "ok": true,
+     "detail": 0,
+     "ms": 0
+    }
+   ],
+   "errors": []
+  },
+  {
+   "page": "test-stage.html",
+   "build": "2d3e4c3098413d5854339dcde85602cf9c837ed586ec23f85f146db7ff055df7",
+   "steps": [
+    {
+     "step": "読み込み",
+     "ok": true,
+     "detail": "modelReady",
+     "ms": 672
+    },
+    {
+     "step": "作戦準備から開始",
+     "ok": true,
+     "detail": [
+      "host"
+     ],
+     "ms": 120
+    },
+    {
+     "step": "W で歩く（位置が変わる）",
+     "ok": true,
+     "detail": "2.4 m",
+     "ms": 1516
+    },
+    {
+     "step": "Esc で一時停止、もう一度で戻る",
+     "ok": true,
+     "detail": "ok",
+     "ms": 1457
+    },
+    {
+     "step": "Tab で地図を開き、Esc で閉じる",
+     "ok": true,
+     "detail": "ok",
+     "ms": 1464
+    },
+    {
+     "step": "時間を進めると予定が動く",
+     "ok": true,
+     "detail": "jumpTime 300",
+     "ms": 812
+    },
+    {
+     "step": "記録された出来事",
+     "ok": true,
+     "detail": [
+      "schedule.action",
+      "disguise.changed",
+      "clock.tick"
+     ],
+     "ms": 1
+    },
+    {
+     "step": "ブラウザのエラーなし",
+     "ok": true,
+     "detail": 0,
+     "ms": 0
+    }
+   ],
+   "errors": []
+  }
+ ],
+ "failed": 0
+}
