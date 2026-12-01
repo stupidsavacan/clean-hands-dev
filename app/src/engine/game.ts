@@ -391,9 +391,9 @@ function keyDown(e:KeyboardEvent){if(creatorOpen||prepOpen||(e.target instanceof
    if(result.opened&&action==='バールでこじ開ける')events.emit({type:'item.used',time:clock.elapsed,id:'crowbar'});
    toast(result.message);return;
   }
-  const cover=activeCover??coverAt(rawMap.playerCover??[],nav,position);
+  const cover=coverAt(rawMap.playerCover??[],nav,position);
   if(cover){
-   if(activeCover){activeCover=undefined;}
+   if(activeCover===cover){activeCover=undefined;}
    else{activeCover=cover;crouched=true;position={...cover.at};velocity={x:0,z:0};heading=previousHeading=targetHeading=cover.heading;}
    return;
   }

@@ -143,7 +143,7 @@
    "d": 0.8,
    "h": 1.1
   },
-  {"id": "radio-stand", "x": 4, "z": 8, "w": 0.7, "d": 0.6, "h": 0.85, "y": 0, "floor": 0},
+  {"id": "radio-stand", "x": 10, "z": 8, "w": 0.7, "d": 0.6, "h": 0.85, "y": 0, "floor": 0},
   {
    "id": "cupboard-1",
    "x": 2,
@@ -184,7 +184,7 @@
  ],
  "devices": [
   {"id": "breaker", "kind": "breaker", "label": "作業場のブレーカー", "x": 28.5, "y": 1, "z": 14, "floor": 0, "heading": 0, "approach": {"x": 28.5, "z": 15}, "switchable": false},
-  {"id": "test-radio", "kind": "radio", "label": "ロビーのラジカセ", "x": 4, "y": 0.85, "z": 8, "floor": 0, "heading": 3.14, "approach": {"x": 4, "z": 7.2}}
+  {"id": "test-radio", "kind": "radio", "label": "ロビーのラジカセ", "x": 10, "y": 0.85, "z": 8, "floor": 0, "heading": 3.14, "approach": {"x": 10, "z": 7.2}}
  ],
  "worldItems": [
   {"id": "test-wrench", "item": "wrench", "x": 4, "z": 4, "floor": 0},

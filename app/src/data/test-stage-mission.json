@@ -87,7 +87,7 @@
   {
    "id": "sabotage_radio",
    "label": "ラジカセを細工する",
-   "at": {"x": 4, "y": 0, "z": 9.2},
+   "at": {"x": 10, "y": 0, "z": 9.2},
    "seconds": 1.5,
    "tool": {"item": "wrench", "label": "スパナでラジカセを細工する", "seconds": 1.5, "required": true, "missing": "ラジカセの細工にはスパナが要る。"}
   },
