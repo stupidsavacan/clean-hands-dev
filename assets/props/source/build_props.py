@@ -371,7 +371,32 @@ def build_dj_desk():
     return m, {}
 
 
+def build_body_bag():
+    m = Mesh()
+    # +Z is the end that faces the guard. The low rim and faceted shell share the floor origin.
+    def section(f, half, top):
+        outline = [(-.74, 0), (.74, 0), (1, .28), (.87, .72), (.43, 1),
+                   (-.43, 1), (-.87, .72), (-1, .28)]
+        return [fz(f, y * top, x * half) for x, y in outline]
+    m.solid([section(f, w, h) for f, w, h in [
+        (-.91, .11, .09), (-.78, .21, .15), (-.33, .245, .21), (.22, .29, .285),
+        (.48, .30, .26), (.68, .22, .21), (.87, .14, .14), (.91, .10, .09),
+    ]], GRAPHITE)
+    for (a, y), (b, z) in zip(
+        [(-.78, .15), (-.33, .21), (.22, .285), (.48, .26), (.68, .21)],
+        [(-.33, .21), (.22, .285), (.48, .26), (.68, .21), (.87, .14)],
+    ):
+        m.tube(fz(a, y, .015), fz(b, z, .015), .008, 4, STEELBLUE)
+    m.box((-.065, -.865, .068), (-.042, -.947, .096), GRAPHITE)
+    m.box((.042, -.865, .068), (.065, -.947, .096), GRAPHITE)
+    m.box((-.064, -.936, .069), (.064, -.966, .097), STEELBLUE)
+    m.box((.081, -.26, .275), (.117, -.33, .281), PAPER)
+    return m, {'HANDLE': fz(.951, .083)}
+
+
+
 PROPS = {
+    'body_bag': ('furniture', build_body_bag, '遺体袋'),
     'phone': ('hand', build_phone, 'スマートフォン'),
     'wine_glass': ('hand', build_wine_glass, 'ワイングラス'),
     'radio': ('hand', build_radio, '無線機'),

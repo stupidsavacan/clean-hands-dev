@@ -336,7 +336,7 @@ async function loadPlayer(){try{const bytes=Uint8Array.from(atob(PLAYER_BASE64),
  await m3View.load(m3);await loadItemModels();
  for(const b of map.blockers.filter(b=>prefabOf(b)==='locker')){const locker=(await loader.parseAsync(Uint8Array.from(atob(M3_MODELS.locker),c=>c.charCodeAt(0)).buffer,'')).scene;locker.name='club-static-locker';const size=new T.Box3().setFromObject(locker).getSize(new T.Vector3());locker.scale.set(b.w/size.x,b.h/size.y,b.d/size.z);const bounds=new T.Box3().setFromObject(locker),center=bounds.getCenter(new T.Vector3());locker.position.set(b.x-center.x,b.y-bounds.min.y,b.z-center.z);group(b.floor??0).add(locker);staticLockers.push(locker);}
  for(const locker of m3View.lockers){const h=hides.find(h=>h.id===locker.id)!;locker.root.rotation.y=h.heading+Math.PI;const size=new T.Box3().setFromObject(locker.root).getSize(new T.Vector3());locker.root.scale.multiply(new T.Vector3((h.size?.w??.65)/size.x,(h.size?.h??2)/size.y,(h.size?.d??.9)/size.z));group(floorOf(h.y)).add(locker.root);}await combatView.load();combatView.warm(()=>renderer.compile(scene,camera));for(const c of await buildCover(map.blockers as Block[]))group(c.floor).add(c.mesh);for(const c of map.checkpoints){box('CHK_'+c.id,c.x,c.y+.01,c.z,c.width,.025,.08,'#d9b55c');navLabels.push({text:'検査 B',x:c.x,y:c.y+2.4,z:c.z,floor:0});}
- npcViews=director.npcs.map((n,i)=>new NpcView(models.get(mission.npcs[i].model??'')??g.scene,n,scene));npcViews.forEach((v,i)=>v.model=mission.npcs[i].model??'');for(const v of npcViews){
+ npcViews=director.npcs.map((n,i)=>new NpcView(models.get(mission.npcs[i].model??'')??g.scene,n,scene,!!storage.body));npcViews.forEach((v,i)=>v.model=mission.npcs[i].model??'');for(const v of npcViews){
   deco.dressNpc?.(v);
   v.onPosed=view=>combatView.npc(view,clock.elapsed);primeNpc(v);
  }rig=new Rig(g.scene);applyAgent();
@@ -665,7 +665,7 @@ function stepCombat(dt:number){const g=combat.held,auto=!!g&&weaponDefs[g.id].ra
  firePressed=false;if(!g)fireHeld=false;const before=m3.hotel.level;combat.step(dt,playerView(),clock.elapsed);clubWeapons.step(clock.elapsed);
  if(before<3&&m3.hotel.level>=3)toast('警戒度3。近くの警備が現場を捜索します。');
  if(!!combat.fight!==wasFighting){wasFighting=!!combat.fight;toast(wasFighting?'撃ち合いになった。視界を切って逃げろ。':'見失わせた。見られずに着替えれば潜入に戻れる。');}
- for(let i=npcViews.length;i<director.npcs.length;i++){const n=director.npcs[i],model=n.reinforcement?combatRules.reinforcements.model??'guard':n.role==='guard'?'guard':crowd.standIns?.models.get(n.id)??'guest_suit',v=new NpcView(npcTemplates.get(model)??playerScene!,n,scene);v.model=model;v.onPosed=view=>combatView.npc(view,clock.elapsed);primeNpc(v);npcViews.push(v);}}
+ for(let i=npcViews.length;i<director.npcs.length;i++){const n=director.npcs[i],model=n.reinforcement?combatRules.reinforcements.model??'guard':n.role==='guard'?'guard':crowd.standIns?.models.get(n.id)??'guest_suit',v=new NpcView(npcTemplates.get(model)??playerScene!,n,scene,!!storage.body);v.model=model;v.onPosed=view=>combatView.npc(view,clock.elapsed);primeNpc(v);npcViews.push(v);}}
 function endMission(){const o=flow.outcome;if(!o)return;missionOver=o.success?'win':'caught';keys.clear();actionPresses.clear();unlockPointer();
  const r=computeResult(scoringData,ledger.counts,clock.elapsed,o.success);lastResult=r;const t=Math.round(r.seconds),clock2=`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`,exit=o.exit?map.exits.find(e=>e.id===o.exit):undefined;
  $('#result-eyebrow').textContent=o.success?'MISSION COMPLETE':'MISSION FAILED';

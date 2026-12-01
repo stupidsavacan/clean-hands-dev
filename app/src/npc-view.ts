@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {NpcGroup} from './npc-group.ts';
+import {itemModel} from './item-models.ts';
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { Locomotion, type Pose } from './locomotion.ts';
 import { Rig } from './rig.ts';
@@ -28,8 +29,8 @@ export class NpcView{
  onPosed?:(view:NpcView,dt:number)=>void;
  face?:T.Mesh;
  // The scheduled gesture this frame (gestures.ts) and what it puts in the hands (a phone, a glass, a tray...).
- private readonly gestures=new GesturePlayer();
- constructor(template:T.Object3D,npc:Npc,parent:T.Object3D){this.npc=npc;const body=clone(template);this.body=body;
+ private readonly gestures=new GesturePlayer();private bag?:T.Object3D;
+ constructor(template:T.Object3D,npc:Npc,parent:T.Object3D,private readonly showBodyBag=false){this.npc=npc;const body=clone(template);this.body=body;
   body.traverse(o=>{const m=o as T.Mesh;if(!m.isMesh)return;m.castShadow=true;m.receiveShadow=true;if(m.morphTargetInfluences?.length===3)this.face=m;});
   this.rig=new Rig(body);
   // (The targets' phone is now a gesture prop, gestures.ts.)
@@ -39,6 +40,22 @@ export class NpcView{
  // Called before each fixed AI step so rendering can interpolate between steps.
  snapshot(){const n=this.npc;this.prev={x:n.pos.x,y:n.pos.y,z:n.pos.z,h:n.heading};}
  render(dt:number,blend:number,ground:(x:number,z:number,baseY:number)=>number,contact?:DevicePose,seat?:SeatFrame){const n=this.npc,p=this.prev,g=this.group;
+  if(this.showBodyBag){
+   if(n.bagged&&!this.bag){const bag=itemModel('body_bag');if(bag){this.bag=bag;g.add(bag);}}
+   const bagged=n.bagged&&n.life==='dead'&&n.bodyMode==='ground'&&!!this.bag;
+   this.body.visible=!bagged;
+   if(this.bag)this.bag.visible=bagged;
+   if(bagged){
+    g.visible=!n.scheduledAway&&!this.culled;
+    if(g.visible){
+     const x=T.MathUtils.lerp(p.x,n.pos.x,blend),z=T.MathUtils.lerp(p.z,n.pos.z,blend);
+     g.position.set(x,ground(x,z,n.pos.y)+.01,z);
+     g.rotation.y=p.h+Math.atan2(Math.sin(n.heading-p.h),Math.cos(n.heading-p.h))*blend;
+     this.gestures.reset(this.rig,this.body.parent!);
+    }
+    return;
+   }
+  }
   g.visible=n.bodyMode!=='hidden'&&!n.scheduledAway&&!this.culled;if(!g.visible){if(n.active)g.position.set(n.pos.x,n.pos.y-.025,n.pos.z);return;}if(!n.active){this.gestures.reset(this.rig,this.body.parent!);const o=n.fallOrigin,t=n.fall;g.position.set(o?T.MathUtils.lerp(o.x,n.pos.x,t):n.pos.x,(o?T.MathUtils.lerp(o.y,n.pos.y,t):n.pos.y)+.03,o?T.MathUtils.lerp(o.z,n.pos.z,t):n.pos.z);g.rotation.y=n.heading;if(this.terrainFall){this.terrainFall.pose(this.rig,this.body,n.pos,n.heading,t,!o||t>=1,ground);return;}const pose=sampleMotion('fall','receiver',n.fall);const along=(t:number)=>ground(n.pos.x+Math.sin(n.heading)*t,n.pos.z+Math.cos(n.heading)*t,n.pos.y),incline=(along(.6)-along(-.6))/1.2;pose.root.pitch-=Math.atan(incline)*n.fall;pose.root.y-=.8*incline*n.fall;applyMotion(this.rig,this.body,pose);if(!n.fallOrigin||n.fall>=1)groundBody(this.body,ground(n.pos.x,n.pos.z,n.pos.y),T.MathUtils.smoothstep(n.fall,.65,1));return;}
   this.body.rotation.set(0,0,0);if(!seat)this.body.position.set(0,0,0);
   // The receiver rests face-up on the existing massage table, beside their navigation anchor.

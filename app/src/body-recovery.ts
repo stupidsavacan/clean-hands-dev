@@ -10,7 +10,7 @@
 // - How: walk to the body, kneel bagSeconds, then drag it at dragSpeed to the storage place (rules.incidents).
 //   Drawn off on the way (an alarm, a fight, put down), the guard lets it go; the body stays where it is, bagged, and
 //   the next free guard takes over (the board counts the handoff).
-// The guard's kneel and drag use the walking and look-round motions for now (no bag model or drag pose yet).
+// NpcView renders the bag at the body's position. The guard still uses the walking and look-round motions.
 import type {Director,Npc,Rules} from './ai.ts';
 import type {M3System} from './m3.ts';
 import type {IncidentRef} from './incidents.ts';
