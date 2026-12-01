@@ -8,6 +8,8 @@ import schedule from '../data/test-stage-schedule.json';
 import stage from '../data/test-stage-mission.json';
 // Rules, looks, weapons and items are shared game settings, not the club's map.
 import look from '../data/club-look.json';
+// 2026-12-01: the stage's own light over the day (engine/ambience.ts timeOfDay) on top of the shared look.
+import stageLook from '../data/test-stage-look.json';
 import rules from '../data/club-rules.json';
 import combat from '../data/club-combat.json';
 import detection from '../data/club-detection.json';
@@ -22,7 +24,7 @@ const mission={title:'検証ステージ',targets:['host'],briefing:[{id:'host',
  starts:[{id:'T1',label:'正面玄関',open:true,note:'ロビーから入る'}],pickups:[],cases:clubMission.cases,cleaners:[],devices:[]};
 
 runGame({
- map,schedule,mission,look,rules:rules as GameDef['rules'],
+ map,schedule,mission,look:{...look,ambience:{...look.ambience,...stageLook.ambience}} as GameDef['look'],rules:rules as GameDef['rules'],
  detection:{...detection,worldItems:[],blend:[],monitor:{...detection.monitor,id:''}},
  combat:{...combat,placed:[]},dialogue:{},actions:{radius:1.3,clothes:[],acts:[]},chances:{},
  crowd:{...crowd,places:[]} as CrowdData,

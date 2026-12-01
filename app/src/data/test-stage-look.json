@@ -1,0 +1,11 @@
+{
+ "_note": "2026-12-01: the test stage's own look on top of the shared club-look.json. timeOfDay (engine/ambience.ts): the light goes from afternoon to night over the first 30 minutes of the mission, so a time-of-day change can be seen on the shared engine.",
+ "ambience": {
+  "timeOfDay": [
+   [0, "#ffffff", "#8c857a", 1.35, 1.5, "#c9d6e2"],
+   [900, "#ffd7b0", "#6d6157", 1.0, 0.95, "#d9b89c"],
+   [1500, "#7d7fb8", "#3a3640", 0.7, 0.35, "#46506e"],
+   [1800, "#5a6a9a", "#2a2a33", 0.55, 0.2, "#1d2433"]
+  ]
+ }
+}

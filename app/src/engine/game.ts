@@ -66,6 +66,7 @@ import scoringData from '../data/scoring.json';
 import type partyMap from '../data/party.json';
 import type partyMission from '../data/party-mission.json';
 import type {EngineSchedule,GameDef,MissionScript,TrainingDef} from './types';
+import {Ambience,type AmbienceData} from './ambience';
 import '../style.css';
 export type {GameDef,MissionScript} from './types';
 export function runGame(def:GameDef){
@@ -221,6 +222,8 @@ for(const p of clubLook.emissive){const mesh=box(p.id,p.x,p.y,p.z,p.w,p.h,p.d,p.
 // Map-only scenery and effects (engine/types.ts Decor).
 const deco=def.decorate?.({scene,hemi,look:clubLook,group,box,material})??{};
 const chandelier=deco.spin??new T.Object3D();
+// 2026-12-01: contact shadows, the skyline, time-of-day light, device lamps and faces from the look data (engine/ambience.ts).
+const ambience=new Ambience({scene,hemi,sun,data:(clubLook as {ambience?:AmbienceData}).ambience??{},bounds:map.ground,maxActors:200});const lampTop=new Map<string,number>();
 
 const navLabels:{text:string;x:number;y:number;z:number;floor:number}[]=[...map.labels,...map.exits.map(e=>({text:`${e.id} ${e.label}`,x:e.x,y:plateY(map,e.floor)+2.7,z:e.z,floor:e.floor}))];
 // Static meshes belong to the map sections they overlap; a section outside the view frustum is skipped as a whole.
@@ -637,6 +640,13 @@ function renderDevices(now:number){for(const d of devices.devices){let v=deviceV
  for(const m of chores.messes){let mesh=messViews.get(m.id);if(!mesh){mesh=new T.Mesh(new T.CircleGeometry(.5,20),new T.MeshBasicMaterial({color:m.kind==='water'?'#6ea9c0':'#5a0d0d',transparent:true,depthWrite:false}));mesh.rotation.x=-Math.PI/2;mesh.scale.set(1,m.kind==='water'?1.22:.75,1);mesh.position.set(m.pos.x,m.pos.y+.02,m.pos.z);mesh.renderOrder=1;mesh.name=m.kind+'-'+m.id;scene.add(mesh);messViews.set(m.id,mesh);}
   (mesh.material as T.MeshBasicMaterial).opacity=(m.kind==='water'?.62:.85)*(1-m.cleaned);}}
 const messViews=new Map<number,T.Mesh>();
+function stepAmbience(now:number,elapsed:number){
+ const lamps=devices.devices.map(d=>{const v=deviceViews.get(d.id);if(v&&!lampTop.has(d.id))lampTop.set(d.id,new T.Box3().setFromObject(v.obj).max.y-(plateY(map,d.floor)+d.y)+.08);
+  return {id:d.id,x:d.x,y:plateY(map,d.floor)+d.y+(lampTop.get(d.id)??1),z:d.z,on:devices.on.has(d.id),fault:devices.overflowing.has(d.id)};});
+ if(lamps.length)ambience.setDevices(lamps);
+ const actors=npcViews.map(v=>({x:v.group.position.x,y:v.npc.pos.y,z:v.group.position.z,visible:v.group.visible&&v.npc.bodyMode==='ground',lying:v.npc.life!=='active',heading:v.npc.heading}));
+ actors.push({x:avatar.position.x,y:position.y,z:avatar.position.z,visible:avatar.visible&&!m3.hiddenIn,lying:false,heading});
+ ambience.step(clock.elapsed,now,actors,lamps,npcViews.map(v=>({id:v.npc.id,face:v.face,state:v.npc.state,life:v.npc.life,suspicion:v.npc.suspicion,visible:v.group.visible&&!v.offscreen})),elapsed);}
 // Where a throw along the view (overhead: toward the cursor) first meets a wall or the edge of the floor.
 function throwLanding(){let yaw=viewMode==='overhead'?heading:camYaw;if(viewMode==='overhead'&&cursorPoint)yaw=Math.atan2(cursorPoint.x-position.x,cursorPoint.z-position.z);
  const max=viewMode==='overhead'&&cursorPoint?Math.min(rules.noise.throw,Math.hypot(cursorPoint.x-position.x,cursorPoint.z-position.z)):rules.noise.throw;let land={x:position.x,y:position.y,z:position.z};
@@ -779,7 +789,7 @@ function tick(now:number){lastNow=now;const start=performance.now(),elapsed=Math
  // Fade rays hit static scenery. The renderer updates moving objects before drawing.
  aimRay.setFromCamera(pointer,camera);cursorPoint=aimRay.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),-position.y),new T.Vector3());fadeWalls(elapsed);
  // The game view is not drawn behind the loading screen or the creator.
- if(modelReady&&!creatorOpen){sun.position.set(avatar.position.x-12,avatar.position.y+23,avatar.position.z+10);sun.target.position.set(avatar.position.x,avatar.position.y,avatar.position.z);sun.target.updateMatrixWorld();cullSections();crowdView?.step(clock.elapsed,crowd);const renderStart=performance.now();renderer.render(scene,camera);
+ if(modelReady&&!creatorOpen){sun.position.set(avatar.position.x-12,avatar.position.y+23,avatar.position.z+10);sun.target.position.set(avatar.position.x,avatar.position.y,avatar.position.z);sun.target.updateMatrixWorld();cullSections();crowdView?.step(clock.elapsed,crowd);stepAmbience(now,elapsed);const renderStart=performance.now();renderer.render(scene,camera);
   perf.renderSubmitMs=T.MathUtils.lerp(perf.renderSubmitMs,performance.now()-renderStart,.08);
   if(now>=nextHud){nextHud=Math.max(now,nextHud+1000/rulesData.render.hudFps);drawHud(now);}}
  frameCost=T.MathUtils.lerp(frameCost,performance.now()-start,.08);updateUi(now);requestAnimationFrame(tick);
