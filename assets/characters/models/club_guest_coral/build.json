@@ -1,0 +1,25 @@
+{
+  "id": "club_guest_coral",
+  "recipe": "recipes/club_guest_coral.json",
+  "output": "models/club_guest_coral/club_guest_coral.glb",
+  "sha256": "679810bcaeb1b2f2dd2b1c91a53e489175a5b4c8d0ca567e94e1e02932cf3a32",
+  "blender": "4.2.16 LTS",
+  "meshes": {
+    "Body": {
+      "vertices": 99,
+      "triangles": 146
+    },
+    "Outfit": {
+      "vertices": 300,
+      "triangles": 574
+    },
+    "Hair": {
+      "vertices": 24,
+      "triangles": 22
+    },
+    "Face": {
+      "vertices": 28,
+      "triangles": 14
+    }
+  }
+}

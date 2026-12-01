@@ -1748,5 +1748,17 @@
     "extras": "えんじのネクタイ",
     "template": "suit",
     "recipe": "assets/characters/recipes/club_bottle_server.json"
+  },
+  {
+    "id": "club_guest_coral",
+    "label": "サンゴ色のシャツ",
+    "group": "クラブ",
+    "top": "サンゴ色のシャツ",
+    "jacket": "なし",
+    "bottom": "砂色のパンツ",
+    "shoes": "白い靴",
+    "extras": "なし",
+    "template": "suit",
+    "recipe": "assets/characters/recipes/club_guest_coral.json"
   }
 ]
