@@ -3,6 +3,7 @@ import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { ARM_DROP, Rig } from '../rig';
 import type { ClubCrowd, Extra } from './crowd';
+import { crowdModel } from './crowd-stand-in';
 
 const pixels=new WeakMap<T.Texture,ImageData>();
 function palettePixels(texture:T.Texture){
@@ -107,9 +108,10 @@ function bakedGeometry(template:T.Object3D,pose:string){
 }
 
 // calm: the person's own pose; crouch: ducking from trouble; run: running to an exit or a guard (2026-12-01).
-type Mode='calm'|'crouch'|'run';
+// gone: a real NPC stands in for them (HD32, engine/crowd-stand-in.ts), so no figure is drawn.
+type Mode='calm'|'crouch'|'run'|'gone';
 type Batch={indices:number[];mesh:T.InstancedMesh;mode:Mode};
-const modeOf=(n:Extra):Mode=>n.crouch?'crouch':n.run?'run':'calm';
+const modeOf=(n:Extra):Mode=>n.life.phase==='npc'?'gone':n.crouch?'crouch':n.run?'run':'calm';
 type Snapshot={x:number;z:number;heading:number;energy:number;mode:Mode};
 export class CrowdView {
  readonly root=new T.Group();
@@ -138,17 +140,12 @@ export class CrowdView {
     transformed.y+=abs(sway)*crowdMotion.w;
    `);
   };
-  const wardrobe:Record<string,string[]> = {
-   bounce:['photographer','guest_dress'], twist:['wine_merchant','pool_guest_resort'],
-   raise:['guest_dress','lawyer'], jump:['photographer','guest_dress','lawyer','pool_guest_resort'], glass:['guest_suit','lawyer','wine_merchant'],
-   chat:['photographer','pool_guest_resort','guest_dress'], phone:['lawyer','guest_dress'],
-   lean:['wine_merchant','guest_suit'], sit:['guest_dress','photographer'],
-  };
+  // Who wears what: the table is shared with the stand-ins (engine/crowd-stand-in.ts), so a real NPC who takes a
+  // figure's place wears the same clothes.
   const groups=new Map<string,{pose:string;model:string;indices:number[]}>();
   const panicGroups=new Map<string,number[]>();
   crowd.people.forEach((n,i)=>{
-   const pose=n.pose,variants=wardrobe[pose];
-   const model=variants[Math.floor(n.phase/(2*Math.PI)*variants.length)%variants.length],key=pose+model;
+   const pose=n.pose,model=crowdModel(n),key=pose+model;
    let g=groups.get(key);if(!g){g={pose,model,indices:[]};groups.set(key,g);}g.indices.push(i);
    const panicking=panicGroups.get(model)??[];
    panicking.push(i);panicGroups.set(model,panicking);

@@ -590,7 +590,7 @@ function stepCombat(dt:number){const g=combat.held,auto=!!g&&weaponDefs[g.id].ra
  firePressed=false;if(!g)fireHeld=false;const before=m3.hotel.level;combat.step(dt,playerView(),clock.elapsed);clubWeapons.step(clock.elapsed);
  if(before<3&&m3.hotel.level>=3)toast('警戒度3。近くの警備が現場を捜索します。');
  if(!!combat.fight!==wasFighting){wasFighting=!!combat.fight;toast(wasFighting?'撃ち合いになった。視界を切って逃げろ。':'見失わせた。見られずに着替えれば潜入に戻れる。');}
- for(let i=npcViews.length;i<director.npcs.length;i++){const n=director.npcs[i],model=n.reinforcement?combatRules.reinforcements.model??'guard':n.role==='guard'?'guard':'guest_suit',v=new NpcView(npcTemplates.get(model)??playerScene!,n,scene);v.model=model;v.onPosed=view=>combatView.npc(view,clock.elapsed);primeNpc(v);npcViews.push(v);}}
+ for(let i=npcViews.length;i<director.npcs.length;i++){const n=director.npcs[i],model=n.reinforcement?combatRules.reinforcements.model??'guard':n.role==='guard'?'guard':crowd.standIns?.models.get(n.id)??'guest_suit',v=new NpcView(npcTemplates.get(model)??playerScene!,n,scene);v.model=model;v.onPosed=view=>combatView.npc(view,clock.elapsed);primeNpc(v);npcViews.push(v);}}
 function endMission(){const o=flow.outcome;if(!o)return;missionOver=o.success?'win':'caught';keys.clear();actionPresses.clear();unlockPointer();
  const r=computeResult(scoringData,ledger.counts,clock.elapsed,o.success);lastResult=r;const t=Math.round(r.seconds),clock2=`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`,exit=o.exit?map.exits.find(e=>e.id===o.exit):undefined;
  $('#result-eyebrow').textContent=o.success?'MISSION COMPLETE':'MISSION FAILED';

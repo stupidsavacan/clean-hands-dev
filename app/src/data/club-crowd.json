@@ -1414,6 +1414,11 @@
  "_life": "2026-12-01（engine/crowd.ts・crowd-life.ts）：relay 秒ごとに悲鳴が隣の群れへ伝わる。見た人の1人が警備へ知らせに行く（reporters）。避難した人は stay 秒ほど出口で待って戻る（出口は club-stage3.json の evacuation）。物音へ振り向く（glance）。立ち話の2人が順に話す（chatter）。ときどき1人がバーや別の群れへ行って戻る（wander）。",
  "relay": 0.8,
  "reporters": true,
+ "_standIn": "2026-12-01（HD32、engine/crowd-stand-in.ts）：知らせに行く人は本物の NPC に入れ替わる（見られる・止められる・倒せる）。同じ服のまま、警備に伝えたら元の場所へ歩いて戻り、群衆に戻る。同時に max 人まで（それ以上は今までの軽い通報者）。",
+ "standIn": {
+  "max": 2,
+  "label": "客"
+ },
  "stay": 20,
  "glance": {
   "radius": 9,

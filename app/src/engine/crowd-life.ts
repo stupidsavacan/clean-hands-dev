@@ -11,8 +11,8 @@ import {seeded,seedOf} from './routines.ts';
 import type {Position} from '../world.ts';
 
 export type Mood={delay:number;pace:number;freeze:boolean;brave:boolean};
-/** What an extra is doing besides standing at home. */
-export type Phase='home'|'flee'|'cower'|'evac'|'out'|'back'|'report'|'wander'|'visit';
+/** What an extra is doing besides standing at home. 'npc': a real NPC stands in for them (engine/crowd-stand-in.ts). */
+export type Phase='home'|'flee'|'cower'|'evac'|'out'|'back'|'report'|'wander'|'visit'|'npc';
 export type Trip={path:Position[];i:number;stuck:number};
 export type Life={
  mood:Mood;phase:Phase;trip:Trip|null;
