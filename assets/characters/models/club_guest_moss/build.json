@@ -1,0 +1,25 @@
+{
+  "id": "club_guest_moss",
+  "recipe": "recipes/club_guest_moss.json",
+  "output": "models/club_guest_moss/club_guest_moss.glb",
+  "sha256": "77f1cc5b9b3d8b682619a7d1b8d7eb5034c1403abf9cac758d4c8bfded271c5e",
+  "blender": "4.2.16 LTS",
+  "meshes": {
+    "Body": {
+      "vertices": 99,
+      "triangles": 146
+    },
+    "Outfit": {
+      "vertices": 464,
+      "triangles": 612
+    },
+    "Hair": {
+      "vertices": 24,
+      "triangles": 22
+    },
+    "Face": {
+      "vertices": 28,
+      "triangles": 14
+    }
+  }
+}

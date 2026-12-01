@@ -1796,5 +1796,17 @@
     "extras": "なし",
     "template": "suit",
     "recipe": "assets/characters/recipes/club_guest_lilac.json"
+  },
+  {
+    "id": "club_guest_moss",
+    "label": "苔色のベスト",
+    "group": "クラブ",
+    "top": "砂色のシャツ",
+    "jacket": "苔色のベスト",
+    "bottom": "茶のスラックス",
+    "shoes": "革靴",
+    "extras": "なし",
+    "template": "suit",
+    "recipe": "assets/characters/recipes/club_guest_moss.json"
   }
 ]
