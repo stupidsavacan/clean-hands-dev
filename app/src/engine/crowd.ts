@@ -264,6 +264,9 @@ export class ClubCrowd {
    L.phase='back';run(false);
   };
   const reacting=!!origin&&time<c.started+m.delay;
+  // Away from their spot they stop dancing (they keep their pose: the baked poses are one per person).
+  const energy=L.phase==='home'?n.energy===.3?1:n.energy:.3;
+  if(energy!==n.energy){n.energy=energy;this.changed=true;}
   switch(L.phase){
    case 'flee':{
     if(reacting||!origin)break;

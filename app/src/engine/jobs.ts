@@ -52,7 +52,8 @@ export class Jobs{
    if(!r){r={def,since:time,worker:null,arrivedAt:null,asked:false,tried:new Set()};this.running.set(id,r);}
    if(time<r.since+(def.after??0))continue;
    // The worker dropped out (knocked out, taken by the AI, another order): the next on the list takes over.
-   if(r.worker&&!(r.worker.active&&!r.worker.busy&&r.worker.state==='patrol'&&this.errands.holds(r.worker,SOURCE+':'+id))){
+   // (Busy alone is not dropping out: they may be on a ladder on the way.)
+   if(r.worker&&!(r.worker.active&&r.worker.state==='patrol'&&this.errands.holds(r.worker,SOURCE+':'+id))){
     const was=r.worker;this.stop(id,r);r.tried.add(was.id);
     this.host.flag(id+'_handover',was.id);
    }

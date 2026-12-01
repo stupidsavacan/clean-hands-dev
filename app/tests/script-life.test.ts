@@ -55,7 +55,7 @@ const gap=(a:Position,b:Position)=>Math.hypot(a.x-b.x,a.z-b.z);
 
 test('07-16/05-15: a tripped breaker sends the rigger down to fix it, the light comes back, and he goes back to work',()=>{
  const g=testStage();
- g.run(60);
+ g.run(130);
  const rigger=g.npc('rigger');
  assert.equal(floorOf(rigger.pos.y),1,'up on the gallery by his schedule');
  g.field.run([{flag:'breaker'}]);
@@ -66,6 +66,7 @@ test('07-16/05-15: a tripped breaker sends the rigger down to fix it, the light 
  assert.ok(g.flags().includes('fix_breaker_started'));
  assert.ok(g.said.some(s=>s.includes('ブレーカーを直しに行く')),g.said.join(' / '));
  assert.ok(g.until(()=>g.flags().includes('fix_breaker_done'),90),'fixed '+JSON.stringify(rigger.pos));
+ assert.ok(!g.flags().includes('fix_breaker_handover'),'climbing down the ladder is not dropping out');
  assert.ok(!g.field.flags.has('breaker'),'the flag is cleared');
  assert.equal(g.field.darkZones().works,undefined,'and the light is back');
  assert.ok(g.until(()=>floorOf(rigger.pos.y)===1,60),'back up to the gallery');
