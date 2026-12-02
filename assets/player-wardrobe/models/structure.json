@@ -1,0 +1,89 @@
+{
+ "meshes": {
+  "Body": {
+   "vertices": 99,
+   "triangles": 146
+  },
+  "Face": {
+   "vertices": 28,
+   "triangles": 14
+  },
+  "Glasses": {
+   "vertices": 52,
+   "triangles": 46
+  },
+  "Outfit_suit": {
+   "vertices": 252,
+   "triangles": 478
+  },
+  "Details_suit": {
+   "vertices": 19,
+   "triangles": 9
+  },
+  "Outfit_tie": {
+   "vertices": 252,
+   "triangles": 478
+  },
+  "Details_tie": {
+   "vertices": 31,
+   "triangles": 15
+  },
+  "Tie_red": {
+   "vertices": 20,
+   "triangles": 20
+  },
+  "Tie_black": {
+   "vertices": 20,
+   "triangles": 20
+  },
+  "Hair_swept": {
+   "vertices": 24,
+   "triangles": 22
+  },
+  "Hair_parted": {
+   "vertices": 24,
+   "triangles": 22
+  },
+  "Hair_short": {
+   "vertices": 24,
+   "triangles": 22
+  },
+  "Hair_bob": {
+   "vertices": 24,
+   "triangles": 22
+  },
+  "Hair_crop": {
+   "vertices": 24,
+   "triangles": 22
+  },
+  "Hair_ponytail": {
+   "vertices": 56,
+   "triangles": 82
+  },
+  "Hair_long": {
+   "vertices": 32,
+   "triangles": 38
+  },
+  "Hair_skinhead": {
+   "vertices": 32,
+   "triangles": 38
+  }
+ },
+ "faceMorphs": [
+  "calm",
+  "curious",
+  "alert",
+  "brow_sharp",
+  "brow_soft"
+ ],
+ "hairs": [
+  "swept",
+  "parted",
+  "short",
+  "bob",
+  "crop",
+  "ponytail",
+  "long",
+  "skinhead"
+ ]
+}
