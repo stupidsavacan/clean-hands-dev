@@ -268,7 +268,7 @@
    "label": "主催者",
    "role": "guest",
    "outfit": "vip_guest",
-   "model": "investor",
+   "model": "test_host",
    "floor": 0,
    "route": [
     [
@@ -320,7 +320,7 @@
    "label": "見回り",
    "role": "guard",
    "outfit": "guard",
-   "model": "bodyguard",
+   "model": "club_security",
    "floor": 0,
    "route": [
     [
@@ -345,7 +345,7 @@
    "label": "照明係",
    "role": "waiter",
    "outfit": "technician",
-   "model": "delivery",
+   "model": "test_lighting",
    "floor": 0,
    "route": [
     [
@@ -371,7 +371,7 @@
    "label": "事務員",
    "role": "guest",
    "outfit": "suit",
-   "model": "guest_dress",
+   "model": "test_clerk",
    "floor": 0,
    "route": [
     [

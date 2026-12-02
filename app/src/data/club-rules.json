@@ -279,7 +279,7 @@
    "guest": "suit"
   },
   "uniformModels": {
-   "guard": "bodyguard",
+   "guard": "club_security",
    "waiter": "waiter",
    "chef": "chef",
    "cleaner": "cleaner",
@@ -292,10 +292,10 @@
    "beachbar": "beachbar",
    "pilot": "pilot",
    "masseuse": "masseuse",
-   "bartender": "waiter",
-   "technician": "delivery",
-   "bottle_server": "sommelier",
-   "manager": "guest_suit",
+   "bartender": "club_bar_staff",
+   "technician": "club_technician",
+   "bottle_server": "club_bottle_server",
+   "manager": "club_manager",
    "dj": "dj_experiment"
   },
   "_uniformHidesNote": "制服を着たとき隠すプレイヤー自身の部品。帽子の役は髪、サングラスの役は眼鏡。",
@@ -314,12 +314,21 @@
     "pool_guest_resort": null,
     "pool_guest_swimsuit": null,
     "pool_guest_swimshorts": null,
+    "club_security": "underwear_dark",
+    "club_manager": "underwear_dark",
+    "club_guest_jade": "underwear_female",
+    "club_guest_lilac": "underwear_female",
+    "club_guest_plum": "underwear_female",
+    "club_guest_sand": "underwear_female",
+    "test_clerk": "underwear_female",
+    "test_lighting": "underwear_dark",
     "dj_experiment": "underwear_dark"
    }
   },
   "uniformHides": {
    "guard": [
-    "Glasses"
+    "Glasses",
+    "Hair"
    ],
    "chef": [
     "Hair"

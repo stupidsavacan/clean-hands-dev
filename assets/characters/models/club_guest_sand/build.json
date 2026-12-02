@@ -1,0 +1,25 @@
+{
+  "id": "club_guest_sand",
+  "recipe": "recipes/club_guest_sand.json",
+  "output": "models/club_guest_sand/club_guest_sand.glb",
+  "sha256": "f146c12aab96f5e63b2739f6bedcd15b24564c5a0125534e8a6d1280cdb0e683",
+  "blender": "4.2.16 LTS",
+  "meshes": {
+    "Body": {
+      "vertices": 107,
+      "triangles": 162
+    },
+    "Outfit": {
+      "vertices": 452,
+      "triangles": 606
+    },
+    "Hair": {
+      "vertices": 24,
+      "triangles": 22
+    },
+    "Face": {
+      "vertices": 38,
+      "triangles": 24
+    }
+  }
+}

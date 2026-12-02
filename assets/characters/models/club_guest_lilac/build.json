@@ -1,0 +1,25 @@
+{
+  "id": "club_guest_lilac",
+  "recipe": "recipes/club_guest_lilac.json",
+  "output": "models/club_guest_lilac/club_guest_lilac.glb",
+  "sha256": "4a5bb114500b8d94a313eae7f0e0c428d1a41a0c76f60390d20ebccc8c7365b8",
+  "blender": "4.2.16 LTS",
+  "meshes": {
+    "Body": {
+      "vertices": 107,
+      "triangles": 162
+    },
+    "Outfit": {
+      "vertices": 452,
+      "triangles": 606
+    },
+    "Hair": {
+      "vertices": 24,
+      "triangles": 22
+    },
+    "Face": {
+      "vertices": 38,
+      "triangles": 24
+    }
+  }
+}

@@ -21,6 +21,7 @@ import { applyLook } from '../appearance';
 import { openCreator } from '../creator';
 import { Hud, type HudMark, type HudState, type Perm } from '../hud';
 import { NPC_MODELS } from '../npc-data';
+import {eventOutfits} from './event-outfits';
 import { CollisionWorld, bounds, floorAt, floorLabel, floorOf, inside, plateY, screenMovement, stairProgress, type Block, type Position, type Rect, type Stair } from '../world';
 import { CROUCH_SPEED, Locomotion, RUN_SPEED, WALK_SPEED, type Pose } from '../locomotion';
 import { Rig } from '../rig';
@@ -332,6 +333,11 @@ const applyPose=(p:Pose)=>rig?.apply(p);
 let bodyHeight=1;
 function applyAgent(){if(!playerScene||!rig)return;applyLook(playerScene,agentLook);rig.setBody(bodyScales(agentLook));bodyHeight=heightScale(agentLook);leanGroup.scale.setScalar(bodyHeight);locomotion.style=gaitStyleOf(agentLook.gait);}
 async function loadPlayer(){try{const bytes=Uint8Array.from(atob(PLAYER_BASE64),c=>c.charCodeAt(0));const g=await new GLTFLoader().parseAsync(bytes.buffer,'');leanGroup.add(g.scene);playerScene=g.scene;g.scene.userData.characterId='wardrobe';creatorTemplate=clone(g.scene);characterTemplates.set('wardrobe',creatorTemplate);g.scene.traverse(o=>{if((o as T.Mesh).isMesh){o.castShadow=true;o.receiveShadow=true;}});applyLook(g.scene,agentLook);const loader=new GLTFLoader(),models=npcTemplates;await Promise.all(Object.entries(NPC_MODELS).map(async([id,b64])=>{try{models.set(id,(await loader.parseAsync(Uint8Array.from(atob(b64),c=>c.charCodeAt(0)).buffer,'')).scene);}catch(e){console.error('NPC model failed',id,e);}}));
+ const outfits=new Set([...mission.npcs.map(n=>n.model),...Object.values(rulesData.m4.uniformModels)]);
+ await Promise.all([...outfits].map(async id=>{
+  const url=id&&eventOutfits.get(id);
+  if(url)models.set(id,(await loader.loadAsync(url)).scene);
+ }));
  await Promise.all(Object.entries(CHARACTER_MODELS).map(async([id,b64])=>{const gltf=await loader.parseAsync(Uint8Array.from(atob(b64),c=>c.charCodeAt(0)).buffer,'');gltf.scene.userData.characterId=id;characterTemplates.set(id,gltf.scene);}));
  await m3View.load(m3);await loadItemModels();
  for(const place of [storage.item,storage.body]){

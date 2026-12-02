@@ -20,12 +20,13 @@ import {DataScript,type ScriptData} from '../engine/data-script';
 import type {CrowdData} from '../engine/crowd';
 
 const map=buildGameMap(layout as unknown as MapLayout&Record<string,unknown>,{section:{id:'test',label:'検証ステージ',surface:'carpet'}});
+const stageRules={...rules,m4:{...rules.m4,uniformModels:{...rules.m4.uniformModels,...stage.uniformModels}}};
 const mission={title:'検証ステージ',targets:['host'],briefing:[{id:'host',label:'主催者',text:'主催者を排除して正面玄関から出る。'}],
  tools:clubMission.tools,toolSlots:clubMission.toolSlots,fixedTools:clubMission.fixedTools,pistols:clubMission.pistols,
  starts:[{id:'T1',label:'正面玄関',open:true,note:'ロビーから入る'}],pickups:[],cases:clubMission.cases,cleaners:[],devices:[]};
 
 runGame({
- map,schedule,mission,look:{...look,ambience:{...look.ambience,...stageLook.ambience}} as GameDef['look'],rules:rules as GameDef['rules'],
+ map,schedule,mission,look:{...look,ambience:{...look.ambience,...stageLook.ambience}} as GameDef['look'],rules:stageRules as GameDef['rules'],
  detection:{...detection,worldItems:layout.worldItems,blend:[],monitor:{...detection.monitor,id:''}},
  combat:{...combat,placed:[]},dialogue,actions:{radius:1.3,clothes:[],acts:[]},chances:{},
  crowd:{...crowd,places:[]} as CrowdData,

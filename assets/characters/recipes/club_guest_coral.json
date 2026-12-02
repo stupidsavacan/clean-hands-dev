@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "assetMode": "generated",
+  "id": "club_guest_coral",
+  "rig": "cast.shared22.v1",
+  "body": {
+    "profile": "cast.male.v1",
+    "parameters": {}
+  },
+  "identity": {
+    "head": "cast.head.male.v1",
+    "face": "cast.face.male.v1",
+    "hair": {
+      "kind": "swept",
+      "cell": 0
+    }
+  },
+  "palette": {
+    "id": "uniform.palette.v1",
+    "overrides": {
+      "2": "ab574c"
+    },
+    "imageName": "palette"
+  },
+  "parts": [
+    {
+      "part": "cast.head.male.v1",
+      "mesh": "Body",
+      "colors": {
+        "skin": 7
+      },
+      "parameters": {}
+    },
+    {
+      "part": "cast.face.male.v1",
+      "mesh": "Face",
+      "colors": {
+        "hair": 0
+      },
+      "parameters": {}
+    },
+    {
+      "part": "uniform.torso.v1",
+      "mesh": "Outfit",
+      "colors": {
+        "color": 2
+      },
+      "parameters": {}
+    },
+    {
+      "part": "event.trousers.v1",
+      "mesh": "Outfit",
+      "colors": {
+        "color": 12
+      },
+      "parameters": {}
+    },
+    {
+      "part": "event.shoes.v1",
+      "mesh": "Outfit",
+      "colors": {
+        "upper": 1,
+        "sole": 15
+      },
+      "parameters": {}
+    },
+    {
+      "part": "cast.hands.v1",
+      "mesh": "Body",
+      "colors": {
+        "skin": 7
+      },
+      "parameters": {}
+    },
+    {
+      "part": "cast.hair.v1",
+      "mesh": "Hair",
+      "colors": {
+        "color": 0
+      },
+      "parameters": {
+        "kind": "swept"
+      }
+    }
+  ],
+  "specialOperations": [
+    {
+      "operation": "cast.face-morphs.v1",
+      "phase": "afterObjects",
+      "mesh": "Face"
+    },
+    {
+      "operation": "skin-roots.normalize.v1",
+      "phase": "afterExport"
+    }
+  ],
+  "output": {
+    "meshOrder": [
+      "Body",
+      "Outfit",
+      "Hair",
+      "Face"
+    ],
+    "animationProfile": "cast.walk1.v1",
+    "exportProfile": "blender42.cast-nla.v1"
+  },
+  "label": "サンゴ色のシャツ"
+}

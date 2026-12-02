@@ -1,4 +1,7 @@
 {
+ "uniformModels": {
+  "technician": "test_lighting"
+ },
  "vip": {
   "target": "host",
   "escort": "bodyguard",

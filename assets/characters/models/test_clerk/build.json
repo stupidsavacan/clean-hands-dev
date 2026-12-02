@@ -1,0 +1,25 @@
+{
+  "id": "test_clerk",
+  "recipe": "recipes/test_clerk.json",
+  "output": "models/test_clerk/test_clerk.glb",
+  "sha256": "f7293f09250f6c78af6afdd9760ac0e0338de9a1df51cf68b59d9bafc1f2bd06",
+  "blender": "4.2.16 LTS",
+  "meshes": {
+    "Body": {
+      "vertices": 107,
+      "triangles": 162
+    },
+    "Outfit": {
+      "vertices": 452,
+      "triangles": 606
+    },
+    "Hair": {
+      "vertices": 24,
+      "triangles": 22
+    },
+    "Face": {
+      "vertices": 38,
+      "triangles": 24
+    }
+  }
+}

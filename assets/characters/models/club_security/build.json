@@ -1,0 +1,29 @@
+{
+  "id": "club_security",
+  "recipe": "recipes/club_security.json",
+  "output": "models/club_security/club_security.glb",
+  "sha256": "20cf8f520b3b604859b529cb8668b593d413ee27efe504a50e064877508abf07",
+  "blender": "4.2.16 LTS",
+  "meshes": {
+    "Body": {
+      "vertices": 99,
+      "triangles": 146
+    },
+    "Outfit": {
+      "vertices": 537,
+      "triangles": 649
+    },
+    "Hair": {
+      "vertices": 24,
+      "triangles": 22
+    },
+    "Accessories": {
+      "vertices": 49,
+      "triangles": 65
+    },
+    "Face": {
+      "vertices": 28,
+      "triangles": 14
+    }
+  }
+}

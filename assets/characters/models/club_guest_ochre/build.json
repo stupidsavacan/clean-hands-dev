@@ -1,0 +1,25 @@
+{
+  "id": "club_guest_ochre",
+  "recipe": "recipes/club_guest_ochre.json",
+  "output": "models/club_guest_ochre/club_guest_ochre.glb",
+  "sha256": "e92fe0185ca228cd6dd7ac549062b747237428e13451a0886ea03b5832bb9900",
+  "blender": "4.2.16 LTS",
+  "meshes": {
+    "Body": {
+      "vertices": 99,
+      "triangles": 146
+    },
+    "Outfit": {
+      "vertices": 509,
+      "triangles": 635
+    },
+    "Hair": {
+      "vertices": 24,
+      "triangles": 22
+    },
+    "Face": {
+      "vertices": 28,
+      "triangles": 14
+    }
+  }
+}
