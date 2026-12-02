@@ -4,6 +4,7 @@
 import {writeFileSync,mkdirSync} from 'node:fs';
 import {CONTROLS} from '../src/controls.ts';
 import {itemsMarkdown} from './spec-items.ts';
+import {assetsMarkdown} from './spec-assets.ts';
 import {readFileSync} from 'node:fs';
 
 export type Decision={id:string;topic:string;refs:string[];hitman:string;ours:string;decision:'align'|'differ'|'pending';by:string;date:string;status:'done'|'todo';kind?:string;reason?:string;question?:string;options?:string[];tests:string[]};
@@ -31,4 +32,5 @@ if(import.meta.url===`file:///${process.argv[1]?.replace(/\\/g,'/').replace(/^\/
  writeFileSync(new URL('controls.md',here),controlsMarkdown());
  writeFileSync(new URL('items.md',here),itemsMarkdown());
  writeFileSync(new URL('hitman-decisions.md',here),decisionsMarkdown());
- console.log('docs/controls.md, docs/items.md, docs/hitman-decisions.md written');}
+ writeFileSync(new URL('ASSETS.md',here),assetsMarkdown());
+ console.log('docs/controls.md, docs/items.md, docs/hitman-decisions.md, docs/ASSETS.md written');}
