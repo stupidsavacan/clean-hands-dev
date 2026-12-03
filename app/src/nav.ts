@@ -51,7 +51,7 @@ export class NavGrid{
   return (route&&this.search(s,g,from,to,new Set(route)))??this.search(s,g,from,to,null);}
  // The cells one step from a cell, worked out the first time a search reaches it and kept.
  private readonly adj:Int32Array[]=[];
- private neighbours(i:number){const n=this.nodes[i],out:number[]=[];
+ neighbours(i:number){const n=this.nodes[i],out:number[]=[];
   for(const [dx,dz] of DIRS){if(n.ix+dx<0||n.ix+dx>=this.nx)continue;for(const j of this.cells.get((n.iz+dz)*this.nx+n.ix+dx)||[]){const m=this.nodes[j];if(Math.abs(m.y-n.y)>STEP||this.world.revision&&this.world.blocked(m.x,m.y,m.z))continue;
    // No corner cutting: a diagonal needs both orthogonal cells open at this height.
    if(dx&&dz&&(this.node(n.ix+dx,n.iz,n.y)<0||this.node(n.ix,n.iz+dz,n.y)<0))continue;

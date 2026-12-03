@@ -45,6 +45,7 @@ export interface MissionScript {
  // Ways out for bystanders and the crowd (engine/evacuation.ts); the engine hands it to the crowd.
  readonly evacuation?:Evacuation|null;
  // 2026-12-01: the crowd turns to look (a show); the script's conditions, for dialogue that depends on them.
+ consumeHeld?:(id:string)=>boolean;
  setDeviceFault?:(id:string,broken:boolean)=>boolean;
  isDeviceBroken?:(id:string)=>boolean;
  onCrowd?:(look:Position,seconds:number,radius:number)=>void;
@@ -68,7 +69,7 @@ export type Decor={
  spin?:T.Object3D;animated?:T.Object3D[];
  // Called once the static scenery is frozen (things added now keep animating).
  afterFreeze?():void;
- step?(seconds:number,frameSeconds:number,dark:boolean,missionSeconds:number):void;
+ step?(seconds:number,frameSeconds:number,dark:boolean,missionSeconds:number,flags?:ReadonlySet<string>):void;
  blackout?(dark:boolean,lights:{points:T.PointLight[];emitters:Map<string,T.Mesh>}):void;
  dressNpc?(view:NpcView):void;
 };

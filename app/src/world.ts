@@ -40,8 +40,8 @@ export class CollisionWorld{
  }
 }
 // Floors by index: -1 B1, 0 1F (outdoors counts as 1F), 1 2F, 2 RF, each FLOOR_HEIGHT apart.
-export const FLOOR_HEIGHT=3.5,LOWEST_FLOOR=-1,HIGHEST_FLOOR=2;
-export function floorLabel(floor:number){return floor<0?`B${-floor}`:floor===HIGHEST_FLOOR?'RF':`${floor+1}F`;}
+export const FLOOR_HEIGHT=3.5,LOWEST_FLOOR=-1,HIGHEST_FLOOR=3;
+export function floorLabel(floor:number){return floor<0?`B${-floor}`:floor===2?'RF':`${floor+1}F`;}
 // Hysteresis: climb at 1.8 m above a floor, drop 1.95 m below the floor itself, so the stairs do not flicker.
 export function floorAt(y:number,previous:number){let f=previous;while(f<HIGHEST_FLOOR&&y>=f*FLOOR_HEIGHT+1.8)f++;while(f>LOWEST_FLOOR&&y<f*FLOOR_HEIGHT-1.95)f--;return f;}
 // Floor of someone standing at height y, without history (NPCs, bodies).

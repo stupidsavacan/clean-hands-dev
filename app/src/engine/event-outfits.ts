@@ -1,5 +1,5 @@
 const files = import.meta.glob<string>(
-  '../../../assets/characters/models/{club_*,test_*}/*.glb',
+  '../../../assets/characters/models/{club_*,test_*,ferry_captain}/*.glb',
   {eager:true,import:'default',query:'?url&inline'},
 );
 

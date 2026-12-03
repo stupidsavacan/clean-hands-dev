@@ -1,6 +1,7 @@
 import {carriedPoints} from '../carry-sight';
 import {DoorSystem,type DoorDef} from '../doors';
 import {DoorMotion} from './door-motion';
+import {waterAt,waterThrow,stepWaterPush,type WaterArea,type WaterPush} from './water.ts';
 import {TerrainFall} from './terrain-fall';
 // The shared game engine (2026-11-04). Every map runs this file: club/main.ts, and any map made from now on, passes its
 // data and its few map-only pieces (engine/types.ts GameDef) to runGame. Fix or add a system here, or in the modules it
@@ -48,7 +49,8 @@ import {CrowdView} from './crowd-view';
 import {withDutyBlend} from './duties';
 import {ClubWeapons} from './weapons';
 import {ClubTrace} from './trace';
-import {PartyTraversal,ladderGeometry,traversalPoints,type Traversal} from '../party/traversal';
+import {EngineTraversal} from './traversal';
+import {ladderGeometry,traversalPoints,type Traversal} from '../party/traversal';
 import {batchScenery} from '../static-batches';
 import {npcLayerVisible} from '../npc-culling';
 import {ScoreLedger,computeResult,type MissionResult} from '../score';
@@ -85,7 +87,7 @@ import {Ambience,type AmbienceData} from './ambience';
 import '../style.css';
 export type {GameDef,MissionScript} from './types';
 export function runGame(def:GameDef){
-const rawMap=def.map as {collisionOnlyIds?:string[];doors?:DoorDef[];devices?:DeviceDef[];playerCover?:PlayerCover[]};
+const rawMap=def.map as {collisionOnlyIds?:string[];doors?:DoorDef[];devices?:DeviceDef[];playerCover?:PlayerCover[];spawn:{x:number;y?:number;z:number};water:WaterArea[];waterPushes?:WaterPush[];exits?:Array<{id:string;key?:string;floor:number;x:number;z:number;radius:number}>};
 const hotelData=rawMap as unknown as typeof partyMap;
 const clubLook=def.look,rulesData=def.rules,combatData=def.combat,dialogueData=def.dialogue,chancesData=def.chances,killsData=def.actions,crowdData=def.crowd;
 const scheduleData=def.schedule;
@@ -117,7 +119,7 @@ const camera=new T.PerspectiveCamera(30,1,.1,150);
 const hemi=new T.HemisphereLight(clubLook.ambientSky,clubLook.ambientGround,clubLook.ambientIntensity);scene.add(hemi);
 const sun=new T.DirectionalLight(clubLook.sunColor,clubLook.sunIntensity);sun.position.set(-12,23,10);sun.castShadow=false;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-24;sun.shadow.camera.right=24;sun.shadow.camera.top=24;sun.shadow.camera.bottom=-24;sun.shadow.normalBias=.045;sun.shadow.bias=-.0002;scene.add(sun);
 // One group per floor (B1, 1F with everything outdoors, 2F, RF); in the overhead view floors above the agent are hidden.
-const floorGroups=new Map<number,T.Group>([-1,0,1,2].map(f=>{const g=new T.Group();g.name=`FLOOR_${floorLabel(f)}`;scene.add(g);return [f,g];}));
+const floorGroups=new Map<number,T.Group>([...new Set([-1,0,1,2,...map.floors.map(f=>f.floor)])].map(f=>{const g=new T.Group();g.name=`FLOOR_${floorLabel(f)}`;scene.add(g);return [f,g];}));
 const group=(floor:number)=>floorGroups.get(floor)??scene;
 const mats=new Map<string,T.MeshStandardMaterial>();
 function material(color:string){if(!mats.has(color))mats.set(color,new T.MeshStandardMaterial({color,roughness:.93,flatShading:true}));return mats.get(color)!;}
@@ -152,7 +154,7 @@ function clubFloor(mesh:T.Mesh,label:string,w:number,d:number){const f=(clubLook
 // Ground: one slab per section, open where the sea, the pool basin and the cellar stairs are.
 // A map may have a pool (cut out of the ground) or not.
 const pool=(map as {pool?:Rect|null}).pool??null;
-const groundHoles=[...map.water,...(pool?[pool]:[]),...map.stairs.filter(s=>s.low<0)];
+const groundHoles=[...rawMap.water.filter(w=>!w.dry),...(pool?[pool]:[]),...map.stairs.filter(s=>s.low<0)];
 for(const s of map.sections)for(const r of cut(s,groundHoles)){const c=centre(r);box('NAV_ground',c.x,-.5,c.z,c.w,.5,c.d,clubLook.street);}
 // box('road',-1.5,-.5,-42,129,.5,9.2,'#55575a');// The sea lies only south of the shore, so nothing shows through under the land (the cellar looks up at the ground slab).
 // box('sea',-1.5,-.64,(map.ground.maxZ+120)/2-8,260,.06,120-map.ground.maxZ+16,'#4f9da7');
@@ -215,7 +217,7 @@ const exitRings=map.exits.map(e=>{
 });
 // Security cameras (CAM_): a small housing on the wall, turned toward what it watches.
 for(const c of map.cameras){const cam=new T.Group();cam.position.set(c.x,c.y,c.z);cam.rotation.y=c.heading;const body=new T.Mesh(new T.BoxGeometry(.22,.18,.38),material('#2c3034'));body.position.z=.12;body.rotation.x=.35;const lens=new T.Mesh(new T.CylinderGeometry(.05,.05,.04,10),new T.MeshStandardMaterial({color:'#1b4d6b',emissive:'#1b4d6b',emissiveIntensity:.6}));lens.rotation.x=Math.PI/2;lens.position.set(0,-.06,.32);cam.add(body,lens);cam.name=c.id;group(c.floor).add(cam);}
-for(const t of map.traversals as Traversal[]){for(const p of [t.start,t.end]){const ring=new T.Mesh(new T.TorusGeometry(.35,.035,5,16),material('#b89e6f'));ring.rotation.x=Math.PI/2;ring.position.set(p.x,p.y+.04,p.z);group(floorOf(p.y)).add(ring);}
+for(const t of map.traversals as Traversal[]){if(t.kind==='duct')continue;for(const p of [t.start,t.end]){const ring=new T.Mesh(new T.TorusGeometry(.35,.035,5,16),material('#b89e6f'));ring.rotation.x=Math.PI/2;ring.position.set(p.x,p.y+.04,p.z);group(floorOf(p.y)).add(ring);}
  // Ladders and drainpipes: the same rails and rungs as the generic ladder motion (ladder-motion.ts) climbs.
  const ladder=ladderGeometry(t),vec=(p:Position)=>new T.Vector3(p.x,p.y,p.z);
  for(const [a,b] of ladder?.rails??[])cylinder('ladder-rail-'+t.id,vec(a),vec(b),.025,'#b89e6f');
@@ -289,7 +291,7 @@ let lastAlert=0;let exploration=false;
 function toggleExploration(){exploration=!exploration;document.body.classList.toggle('exploration',exploration);$('#explore').textContent=`探索表示 ${exploration?'なし':'あり'} · N`;}
 let m3=new M3System(director,hides,rulesData.m3);m3.venue=def.text.venue??m3.venue;m3.heldItem=()=>detection.held;m3.canHide=canHide;const m3View=new M3View(scene);let m4=new M4System(director,map.checkpoints as Checkpoint[],rulesData.m4,hides);const m4View=new M4View(scene);let training=false,m4Training=false,enteredStaff=false;
 let m53:MissionScript=withScriptDefaults(def.createScript({director,m3,m4,clock,events,chances:chancesData,schedule}));m53.onTargetDown=(at,t)=>crowd.gasp(at,t);crowd.onPanic=at=>m53.alarm?.(at,'scream');crowd.evacuation=m53.evacuation??null;
-const newM57=()=>new PartyTraversal(director,map.traversals,map.traversalRules,(link,p)=>traversalAvailable(link,p,doors));let m57=newM57();
+const newM57=()=>new EngineTraversal(director,map.traversals,map.traversalRules,(link,p)=>traversalAvailable(link,p,doors));let m57=newM57();
 // The mission flow and the score ledger are rebuilt with every mission; the loadout is what the briefing chose.
 // pickup (ROADMAP H46, 2026-11-06): '' carries the pistol in; a pickup id leaves it there in advance (past the frisk).
 type Pickup={id:string;label:string;note?:string;x:number;z:number;floor:number};const pickups:Pickup[]=(missionData as {pickups?:Pickup[]}).pickups??[];
@@ -315,7 +317,7 @@ let clubWeapons:ClubWeapons;
 const storage=stageStorage(map as unknown as Mission&StageStorage);let bodyRecovery:BodyRecovery|undefined,lostProperty:LostProperty|undefined;
 let npcViews:NpcView[]=[],panelProgress=0,panelDone=false,coins=rules.noise.coins,tampering=false,missionOver:''|'win'|'caught'='',missionTime=0,peakSuspicion=0;
 const coinPickups=new LandedCoinPickups();
-const coinsInFlight:{mesh:T.Mesh;from:T.Vector3;to:T.Vector3;t:number}[]=[],landedCoins:T.Mesh[]=[],ripples:T.Mesh[]=[];let position:Position={...map.spawn,y:0},previous={...position},currentFloor=0;
+const coinsInFlight:{mesh:T.Mesh;from:T.Vector3;to:T.Vector3;t:number}[]=[],landedCoins:T.Mesh[]=[],ripples:T.Mesh[]=[];const spawnPosition=():Position=>({...rawMap.spawn,y:rawMap.spawn.y??0});let position=spawnPosition(),previous={...position},currentFloor=floorOf(position.y);
 let unlockedAt=-Infinity,viewMode:ViewMode='third',camYaw=map.spawnHeading,camPitch=.3,camReach=THIRD_DISTANCE[1],pointerLocked=false;
 let heading=map.spawnHeading,previousHeading=map.spawnHeading,targetHeading=map.spawnHeading,turnRate=0,zoom=1,crouched=false,crouchBlend=0,paused=false,mapOpen=false,helpOpen=false,mapFloor=0;
 let guideIndex=-1,guideStarted=0,guideFrames=0,guideStall=0;let velocity={x:0,z:0},slope=0,forwardAccel=0,gaitSpeed=0;let keys=new Set<string>();const actionPresses=new Set<string>();let travelled=0,sawFade=false,visitedUpper=false,returned=false;
@@ -349,7 +351,7 @@ async function loadPlayer(){try{const bytes=Uint8Array.from(atob(PLAYER_BASE64),
   group(floorOf(place.y)).add(crate);
  }
  for(const b of map.blockers.filter(b=>prefabOf(b)==='locker')){const locker=(await loader.parseAsync(Uint8Array.from(atob(M3_MODELS.locker),c=>c.charCodeAt(0)).buffer,'')).scene;locker.name='club-static-locker';const size=new T.Box3().setFromObject(locker).getSize(new T.Vector3());locker.scale.set(b.w/size.x,b.h/size.y,b.d/size.z);const bounds=new T.Box3().setFromObject(locker),center=bounds.getCenter(new T.Vector3());locker.position.set(b.x-center.x,b.y-bounds.min.y,b.z-center.z);group(b.floor??0).add(locker);staticLockers.push(locker);}
- for(const locker of m3View.lockers){const h=hides.find(h=>h.id===locker.id)!;locker.root.rotation.y=h.heading+Math.PI;const size=new T.Box3().setFromObject(locker.root).getSize(new T.Vector3());locker.root.scale.multiply(new T.Vector3((h.size?.w??.65)/size.x,(h.size?.h??2)/size.y,(h.size?.d??.9)/size.z));group(floorOf(h.y)).add(locker.root);}await combatView.load();combatView.warm(()=>renderer.compile(scene,camera));for(const c of await buildCover(map.blockers as Block[]))group(c.floor).add(c.mesh);for(const c of map.checkpoints){box('CHK_'+c.id,c.x,c.y+.01,c.z,c.width,.025,.08,'#d9b55c');navLabels.push({text:'検査 B',x:c.x,y:c.y+2.4,z:c.z,floor:0});}
+ for(const locker of m3View.lockers){const h=hides.find(h=>h.id===locker.id)!;locker.root.rotation.y=h.heading+Math.PI;const size=new T.Box3().setFromObject(locker.root).getSize(new T.Vector3());locker.root.scale.multiply(new T.Vector3((h.size?.w??.65)/size.x,(h.size?.h??2)/size.y,(h.size?.d??.9)/size.z));group(floorOf(h.y)).add(locker.root);}await combatView.load();combatView.warm(()=>renderer.compile(scene,camera));for(const c of await buildCover(map.blockers as Block[]))group(c.floor).add(c.mesh);for(const c of map.checkpoints){box('CHK_'+c.id,c.x,c.y+.01,c.z,c.width,.025,.08,'#d9b55c');navLabels.push({text:'検査 B',x:c.x,y:c.y+2.4,z:c.z,floor:floorOf(c.y)});}
  npcViews=director.npcs.map((n,i)=>new NpcView(models.get(mission.npcs[i].model??'')??g.scene,n,scene,!!storage.body));npcViews.forEach((v,i)=>v.model=mission.npcs[i].model??'');for(const v of npcViews){
   deco.dressNpc?.(v);
   v.onPosed=view=>combatView.npc(view,clock.elapsed);primeNpc(v);
@@ -372,7 +374,7 @@ function setPause(value:boolean){paused=value;keys.clear();actionPresses.clear()
 function setMap(value:boolean){mapOpen=value;keys.clear();actionPresses.clear();mapFloor=currentFloor;$('#map-modal').classList.toggle('open',value);if(value){unlockPointer();$('#close-map').focus();}else{focusGame();lockPointer();}}
 function setView(mode:ViewMode){viewMode=mode;camera.fov=mode==='overhead'?30:mode==='first'?72:55;camera.near=mode==='overhead'?.1:.04;camera.updateProjectionMatrix();setZoom(mode==='overhead'?0:1);camPitch=mode==='first'?.1:.3;camYaw=heading;
  document.body.dataset.view=mode;$('#view-mode').textContent=`視点 ${VIEW_LABEL[mode]} · V`;if(mode==='overhead')unlockPointer();snapCamera();}
-function reset(){window.dispatchEvent(new Event('clean-hands:before-reset'));restartHold.clear();training=false;m4Training=false;enteredStaff=false;position={...map.spawn,y:0};previous={...position};currentFloor=0;guideIndex=-1;heading=previousHeading=targetHeading=camYaw=map.spawnHeading;turnRate=0;velocity={x:0,z:0};slope=forwardAccel=gaitSpeed=0;locomotion.reset();crouched=false;crouchBlend=0;travelled=0;sawFade=false;visitedUpper=false;returned=false;guideTrace.length=0;keys.clear();actionPresses.clear();startMission();snapCamera();}
+function reset(){window.dispatchEvent(new Event('clean-hands:before-reset'));restartHold.clear();training=false;m4Training=false;enteredStaff=false;position=spawnPosition();previous={...position};currentFloor=floorOf(position.y);guideIndex=-1;heading=previousHeading=targetHeading=camYaw=map.spawnHeading;turnRate=0;velocity={x:0,z:0};slope=forwardAccel=gaitSpeed=0;locomotion.reset();crouched=false;crouchBlend=0;travelled=0;sawFade=false;visitedUpper=false;returned=false;guideTrace.length=0;keys.clear();actionPresses.clear();startMission();snapCamera();}
 function startMission(){activeCover=undefined;shoulder.reset();padAimGun='';padFire=false;padUse=false;doors.reset();for(const v of doorViews)v.offset=v.state.closed?0:1;director=onStage(new Director(mission,world,nav,boxes,rules));trace=new ClubTrace(director);crowd=new ClubCrowd(director,crowdData,crowdMultiplier);crowdView?.sync(crowd);events=new MissionEvents();clock=new MissionClock(rulesData.schedule,events);schedule=makeSchedule(clock,events);dialogue=new DialogueSystem(dialogueData,map.schedulePlaces,director,clock,rulesData.dialogue,events);lastAlert=0;$<HTMLSelectElement>('#time-rate').value='1';m3=new M3System(director,hides,rulesData.m3);m3.venue=def.text.venue??m3.venue;m3.heldItem=()=>detection.held;m3.canHide=canHide;m4=new M4System(director,map.checkpoints as Checkpoint[],rulesData.m4,hides);m53=withScriptDefaults(def.createScript({director,m3,m4,clock,events,chances:chancesData,schedule}));m53.onTargetDown=(at,t)=>crowd.gasp(at,t);crowd.onPanic=at=>m53.alarm?.(at,'scream');crowd.evacuation=m53.evacuation??null;m57=newM57();
  flow=new MissionFlow(missionData.targets,director,events);ledger=new ScoreLedger(events,id=>{const n=director.npcs.find(n=>n.id===id);return n&&{role:n.role,target:n.target};});lastResult=null;
  doorMotion=undefined;
@@ -514,6 +516,7 @@ const camRay=new T.Raycaster(),pivot=new T.Vector3(),camWanted=new T.Vector3();
 // Over-the-shoulder orbit (third) or eye camera (first). The third-person boom shortens instantly when geometry blocks it and eases back out.
 let inspectionCamera:{eye:Position;target:Position}|null=null;
 function placeViewCamera(dt:number){if(inspectionCamera){camera.position.set(inspectionCamera.eye.x,inspectionCamera.eye.y,inspectionCamera.eye.z);camera.lookAt(inspectionCamera.target.x,inspectionCamera.target.y,inspectionCamera.target.z);camera.updateMatrixWorld();return;}const d=lookDirection(camYaw,camPitch),r=cameraRight(camYaw);
+ if(m57.hidden){const axis=new T.Vector3(Math.sin(heading),0,Math.cos(heading));camera.position.set(avatar.position.x-axis.x*.36,avatar.position.y+.9,avatar.position.z-axis.z*.36);camera.lookAt(camera.position.clone().add(axis));camera.updateMatrixWorld();return;}
  if(viewMode==='first'){const bob=lastPose?(lastPose.hip-.795)*.8:0;camera.position.set(avatar.position.x+Math.sin(camYaw)*.2,avatar.position.y+T.MathUtils.lerp(1.64,1.0,crouchBlend)*bodyHeight+bob*bodyHeight,avatar.position.z+Math.cos(camYaw)*.2);}
  else{pivot.set(avatar.position.x,avatar.position.y+T.MathUtils.lerp(1.58,.98,crouchBlend)*bodyHeight,avatar.position.z);const offset=shoulder.offset(aiming());camWanted.set(pivot.x+r.x*offset-d.x*THIRD_DISTANCE[zoom],pivot.y-d.y*THIRD_DISTANCE[zoom],pivot.z+r.z*offset-d.z*THIRD_DISTANCE[zoom]);
   const ray=camWanted.clone().sub(pivot),full=ray.length();ray.normalize();camRay.set(pivot,ray);camRay.far=full+.25;const hit=camRay.intersectObjects(solids,false)[0];const allowed=hit?Math.max(.35,hit.distance-.25):full;
@@ -535,6 +538,7 @@ function fixedUpdate(dt:number){if(restartHold.step(dt/(training?1:clock.rate),k
  const killsBefore=m3.stats.kills;
  const actionKeys=new Set([...keys,...actionPresses]);if(padUse)actionKeys.add('KeyE');actionPresses.clear();if(!m4.hasWire&&!isWireVariant(detection.held))actionKeys.delete('KeyX');
  if(doorMotion)actionKeys.delete('KeyE');
+ if(!training&&actionKeys.has('KeyP')&&!m3.locked&&!m4.locked&&!m53.locked&&!m57.locked)stepWaterPush(rawMap.water,rawMap.waterPushes??[],director,playerView(),heading);
  const e53=!training&&m53.step(dt,playerView(),actionKeys,m3.locked||m4.locked||!!m3.dragged||m3View.transferBusy||m57.locked),e57=!training&&m57.step(dt,playerView(),actionKeys,m3.locked||m4.locked||!!m3.dragged||m3View.transferBusy||m53.locked||e53),fieldE=e53||e57;
  const m3Keys=fieldE?new Set([...actionKeys].filter(k=>k!=='KeyE')):actionKeys;
  const usedE=m3.step(dt,playerView(),heading,m3Keys,m3View.transferBusy||m4.locked||m53.locked);
@@ -579,7 +583,7 @@ function fixedUpdate(dt:number){if(restartHold.step(dt/(training?1:clock.rate),k
  if(m4.stats.frisks&&currentFloor===1)enteredStaff=true;
  if(guideIndex<0)stepAi(dt);
 }
-function playerView():PlayerView{const traversal=m57.frame();return {hidden:!!m3.hiddenIn,surrendering:!!m3.surrendering,x:position.x,y:position.y,z:position.z,floor:currentFloor,speed:currentSpeed,running:currentSpeed>2.6,crouched,tampering:tampering||m53.tampering||m57.tampering,disguise:m4.disguise,outfitOwner:m4.outfitOwner,carrySight:training?undefined:carriedPoints(position,traversal?.heading??heading,crouched,m4.disguise,combat,detection,true,traversal?.weight===1?traversal.hand?.(-1):undefined),blending:!training&&(!!detection.blend||!combat.hand&&!m3.action&&!m3.dragged&&crowd.blends(position)),illegal:!training&&combat.illegalIn(m4.disguise),weaponDrawn:!training&&!!combat.hand,illegalVisibleCarry:!training&&(combat.shown(m4.disguise)||detection.illegalShown(m4.disguise)),suspiciousItem:!training&&detection.suspiciousHeld(m4.disguise)};}
+function playerView():PlayerView{const traversal=m57.frame();return {hidden:!!m3.hiddenIn||m57.hidden,surrendering:!!m3.surrendering,x:position.x,y:position.y,z:position.z,floor:currentFloor,speed:currentSpeed,running:currentSpeed>2.6,crouched:crouched||!!traversal?.duct,tampering:tampering||m53.tampering||m57.tampering,disguise:m4.disguise,outfitOwner:m4.outfitOwner,carrySight:training?undefined:carriedPoints(position,traversal?.heading??heading,crouched,m4.disguise,combat,detection,true,traversal?.weight===1?traversal.hand?.(-1):undefined),blending:!training&&(!!detection.blend||!combat.hand&&!m3.action&&!m3.dragged&&crowd.blends(position)),illegal:!training&&combat.illegalIn(m4.disguise),weaponDrawn:!training&&!!combat.hand,illegalVisibleCarry:!training&&(combat.shown(m4.disguise)||detection.illegalShown(m4.disguise)),suspiciousItem:!training&&detection.suspiciousHeld(m4.disguise)};}
 const EVENT_TEXT:Partial<Record<AiEvent['type'],(n:string)=>string>>={curious:n=>`${n}が振り向いた。`,investigate:n=>`${n}が確かめに来る。`,alert:n=>`${n}に見つかった。逃げろ。`,search:n=>`${n}が見失った。捜索している。`,report:n=>`${n}が警備に知らせに行く。`,warn:n=>`${n}「ここは立入禁止だ。出ていけ」`,arrest:n=>`${n}が取り押さえに来る。逃げろ。`};
 // Warned for acting oddly where the outfit is merely out of place (a guest in the parking lot), not for trespassing.
 const WARN_ODD=(n:string)=>`${n}「おい、何をしている。ここから離れろ」`;
@@ -615,6 +619,7 @@ function traceContext(){
 }
 function bindTrace(){
  director.doors=doors;
+ m53.consumeHeld=id=>{if(detection.held!==id)return false;detection.releaseHeld();return true;};
  m53.setDeviceFault=(id,broken)=>devices.setBroken(id,broken);
  m53.isDeviceBroken=id=>devices.isBroken(id);
  director.soundClear=(at,listener)=>doors.soundClear(at,listener);
@@ -664,7 +669,7 @@ function traceAi(e:AiEvent,p:PlayerView){
  const reason=e.pursuitReason||e.stimuli?.join('+')||'accumulated_suspicion';
  trace.reaction(clock.elapsed,n.id,n.role,e.type,reason,!e.pursuitReason&&n.visibility>0?'sight':'none',n.distance,p,n.visibility);
 }
-function atExit(){const closed=combat.closedExits();return map.exits.find(e=>!closed.includes(e.id)&&e.floor===currentFloor&&Math.hypot(position.x-e.x,position.z-e.z)<e.radius);}
+function atExit(){const closed=combat.closedExits(),inventory=m4.inventory();return (rawMap.exits??[]).find(e=>!closed.includes(e.id)&&(!e.key||inventory.includes(e.key))&&e.floor===currentFloor&&Math.hypot(position.x-e.x,position.z-e.z)<e.radius);}
 // Shots land where the crosshair (first/third person) or the cursor (overhead) is: the first person or solid on that view ray.
 function aimHit(){if(viewMode==='overhead'&&cursorPoint){const r=aimRay.ray;return combat.sightHit(r.origin,r.direction);}
  if(viewMode==='overhead'){const q={x:position.x+Math.sin(heading),y:0,z:position.z+Math.cos(heading)};return combat.sightHit({x:position.x,y:position.y+1.3,z:position.z},{x:q.x-position.x,y:0,z:q.z-position.z});}
@@ -712,7 +717,7 @@ function startFromPrep(){
  prepOpen=false;$('#prep-modal').classList.remove('open');reset();toast(`${agentLook.codename}、${def.text.brief}`);focusGame();lockPointer();}
 // The coin flies along the view (overhead: toward the cursor) and lands where the throw first meets a wall or the edge of the floor.
 function throwCoin(){if(m3.locked||m3.dragged){toast('運搬・アクション中は投げられません。');return;}if(coins<=0){toast('コインはもうない。');return;}const land=throwLanding();
- coins--;const mesh=coinMesh();scene.add(mesh);coinsInFlight.push({mesh,from:new T.Vector3(position.x,position.y+1.3,position.z),to:new T.Vector3(land.x,land.y+.01,land.z),t:0});}
+ coins--;const mesh=coinMesh();scene.add(mesh);coinsInFlight.push({mesh,from:new T.Vector3(position.x,position.y+1.3,position.z),to:new T.Vector3(land.x,land.y+(waterAt(rawMap.water,land)?0:.01),land.z),t:0});}
 // A locker hides the agent only where E means nothing else (an item, a blend spot, a chance, a disguise).
 function canHide(){const p=playerView();return !training&&!detection.nearestItem(position)&&!detection.blendSpot(p)&&!m4.prompt(position)&&!m53.prompt(p)&&!m57.prompt(p)&&!combat.nearestDrop(position)&&!devices.near(position)&&!doors.near(position);}
 function devicePose(n:Npc){
@@ -753,7 +758,9 @@ function stepAmbience(now:number,elapsed:number){
  ambience.step(clock.elapsed,now,actors,lamps,npcViews.map(v=>({id:v.npc.id,face:v.face,state:v.npc.state,life:v.npc.life,suspicion:v.npc.suspicion,visible:v.group.visible&&!v.offscreen})),elapsed);}
 // Where a throw along the view (overhead: toward the cursor) first meets a wall or the edge of the floor.
 function throwLanding(){let yaw=viewMode==='overhead'?heading:camYaw;if(viewMode==='overhead'&&cursorPoint)yaw=Math.atan2(cursorPoint.x-position.x,cursorPoint.z-position.z);
- const max=viewMode==='overhead'&&cursorPoint?Math.min(rules.noise.throw,Math.hypot(cursorPoint.x-position.x,cursorPoint.z-position.z)):rules.noise.throw;let land={x:position.x,y:position.y,z:position.z};
+ const max=viewMode==='overhead'&&cursorPoint?Math.min(rules.noise.throw,Math.hypot(cursorPoint.x-position.x,cursorPoint.z-position.z)):rules.noise.throw;
+ const sea=waterThrow(rawMap.water,boxes,position,{x:position.x+Math.sin(yaw)*max,y:position.y,z:position.z+Math.cos(yaw)*max});if(sea)return sea;
+ let land={x:position.x,y:position.y,z:position.z};
  for(let d=.3;d<=max;d+=.25){const q={x:position.x+Math.sin(yaw)*d,y:position.y,z:position.z+Math.cos(yaw)*d};const hs=nav.heights(q.x,q.z),y=hs.reduce((m,v)=>Math.abs(v-position.y)<Math.abs(m-position.y)?v:m,hs[0]);if(Math.abs(y-land.y)>.35||!nav.clear(land,{...q,y}))break;land={...q,y};}
  return land;}
 // 2026-11-06 (ROADMAP S03 M11/M16): the thing in hand thrown with G. Aimed at someone within THROW_RANGE, a blunt thing
@@ -763,6 +770,7 @@ function throwHeld(){const item=detection.held,m=meleeOf(item);if(!m?.throwable|
  const h=aimHit(),n=h.npc&&h.npc.active&&!h.npc.busy&&Math.hypot(h.npc.pos.x-position.x,h.npc.pos.z-position.z)<=THROW_RANGE&&Math.abs(h.npc.pos.y-position.y)<1?h.npc:null;
  const at=n?{x:n.pos.x,y:n.pos.y,z:n.pos.z}:throwLanding();const {contents}=detection.releaseHeld();const obj=itemMesh(item);scene.add(obj);
  thrownInFlight.push({obj,from:new T.Vector3(position.x,position.y+1.4,position.z),to:new T.Vector3(at.x,at.y+(n?1.5:.05),at.z),t:0,land:()=>{
+  if(waterAt(rawMap.water,at))return;
   if(n&&n.active){m3.thrownHit(n,playerView(),m.kind==='blunt'?'ko':'kill','thrown_'+item);toast(m.kind==='blunt'?`${m.label}が${n.label}に当たった。気絶した。`:`${m.label}が${n.label}に刺さった。`);for(const s of m3.notices)toast(s);}
   else{const near=director.noise({x:at.x,y:at.y,z:at.z},playerView());toast(near?`${m.label}の落ちる音。${near.label}が確かめに行く。`:`${m.label}が落ちた。`);}
   detection.place(item,n?{x:n.pos.x+.4,y:n.pos.y,z:n.pos.z}:at,contents);}});
@@ -775,10 +783,10 @@ let renderPrev:{x:number;z:number}|null=null;
 function visualGround(x:number,z:number,baseY:number){for(const st of map.stairs){if(!inside(st,x,z))continue;const k=Math.min(STAIR_STEPS-1,Math.floor(stairProgress(st,x,z)*STAIR_STEPS)),y=st.low+(k+1)*(st.high-st.low)/STAIR_STEPS;if(Math.abs(y-baseY)<1.2)return y;}
  // Called for every foot probe of 120 people, so no arrays: the nearest of the ground and the plates over this point.
  let best=0,gap=Math.abs(baseY);for(const f of map.floors){const d=Math.abs(f.y-baseY);if(d<gap&&f.areas.some(a=>x>=a.minX&&x<=a.maxX&&z>=a.minZ&&z<=a.maxZ)){best=f.y;gap=d;}}return best;}
-function animateActor(dt:number){crouchBlend=T.MathUtils.damp(crouchBlend,crouched?1:0,8,dt);if(!modelReady||dt<=0){if(lastPose)applyPose(lastPose);return;}
+function animateActor(dt:number){crouchBlend=T.MathUtils.damp(crouchBlend,crouched||m57.frame()?.duct?1:0,8,dt);if(!modelReady||dt<=0){if(lastPose)applyPose(lastPose);return;}
  const here={x:avatar.position.x,z:avatar.position.z};let distance=renderPrev?Math.hypot(here.x-renderPrev.x,here.z-renderPrev.z):0;if(distance>1)distance=0;renderPrev=here;
  gaitSpeed=T.MathUtils.damp(gaitSpeed,currentSpeed,10,dt);const baseY=avatar.position.y+.025,h=avatar.rotation.y,ground=(z:number)=>visualGround(here.x+Math.sin(h)*z,here.z+Math.cos(h)*z,baseY)-baseY;
- lastPose=locomotion.update(dt,{speed:gaitSpeed,crouch:m3.dragged?Math.max(.35,crouchBlend):crouchBlend,slope:T.MathUtils.clamp(slope,-.6,.6),turn:turnRate,distance,ground,actual:currentSpeed,reverse:!!m3.dragged});applyPose(lastPose);
+ lastPose=locomotion.update(dt,{speed:(m57.frame()?.duct&&dt>0?distance/dt:gaitSpeed),crouch:m3.dragged?Math.max(.35,crouchBlend):crouchBlend,slope:T.MathUtils.clamp(slope,-.6,.6),turn:turnRate,distance,ground,actual:currentSpeed,reverse:!!m3.dragged});applyPose(lastPose);
  // A tool in hand: the right arm holds it while the legs keep walking (hold-pose.ts).
  if(!detection.blend&&detection.held&&!combat.hand)holdPose(lastPose,holdKind(detection.held));
  // A swing, a stab or a punch (melee.ts): the right arm only, the take-down itself is M3System's.
@@ -792,7 +800,7 @@ function animateActor(dt:number){crouchBlend=T.MathUtils.damp(crouchBlend,crouch
  // Whole-body lean pivots at the feet: forward under acceleration, inward through turns.
  leanGroup.rotation.x=T.MathUtils.damp(leanGroup.rotation.x,T.MathUtils.clamp(forwardAccel*.018,-.1,.12),10,dt);leanGroup.rotation.z=T.MathUtils.damp(leanGroup.rotation.z,T.MathUtils.clamp(-turnRate*gaitSpeed*.022,-.16,.16),10,dt);}
 const supports=new Map<string,ReturnType<typeof traversalSupport>>();
-for(const link of map.traversals)supports.set(link.id,traversalSupport(link,rawMap.doors??[],map.floors));
+for(const link of map.traversals)if(link.kind!=='duct')supports.set(link.id,traversalSupport(link,rawMap.doors??[],map.floors));
 function playerTraversalFrame(){
  const a=m57.action,support=a&&supports.get(a.link.id);
  return a&&support?sampleContactTraversal(a.link,a.reverse,m57.progress,support):m57.frame();
@@ -838,7 +846,7 @@ function updateUi(now:number){if(now-lastUi<100)return;lastUi=now;updateSchedule
 function clearCoinProps(){coinPickups.clear();for(const c of thrownInFlight)c.obj.removeFromParent();thrownInFlight.length=0;for(const mesh of [...coinsInFlight.map(c=>c.mesh),...landedCoins,...ripples]){mesh.removeFromParent();mesh.geometry.dispose();(mesh.material as T.Material).dispose();}coinsInFlight.length=0;landedCoins.length=0;ripples.length=0;}
 // Thrown things fly in simulation time (fixedUpdate), so a hit does not wait for a drawn frame.
 function stepThrown(dt:number){for(let i=thrownInFlight.length-1;i>=0;i--){const c=thrownInFlight[i];c.t=Math.min(1,c.t+dt/.35);c.obj.position.lerpVectors(c.from,c.to,c.t);c.obj.position.y+=Math.sin(Math.PI*c.t)*.35;c.obj.rotation.x+=dt*14;if(c.t>=1){c.obj.removeFromParent();thrownInFlight.splice(i,1);c.land();}}}
-function animateProps(dt:number){for(let i=coinsInFlight.length-1;i>=0;i--){const c=coinsInFlight[i];c.t=Math.min(1,c.t+dt/.55);c.mesh.position.lerpVectors(c.from,c.to,c.t);c.mesh.position.y+=Math.sin(Math.PI*c.t)*1.1;c.mesh.rotation.x+=dt*18;if(c.t>=1){c.mesh.position.copy(c.to);c.mesh.rotation.set(0,0,0);coinsInFlight.splice(i,1);landedCoins.push(c.mesh);landCoin(c.mesh);}}
+function animateProps(dt:number){for(let i=coinsInFlight.length-1;i>=0;i--){const c=coinsInFlight[i];c.t=Math.min(1,c.t+dt/.55);c.mesh.position.lerpVectors(c.from,c.to,c.t);c.mesh.position.y+=Math.sin(Math.PI*c.t)*1.1;c.mesh.rotation.x+=dt*18;if(c.t>=1){c.mesh.position.copy(c.to);c.mesh.rotation.set(0,0,0);coinsInFlight.splice(i,1);if(waterAt(rawMap.water,c.to))c.mesh.removeFromParent();else{landedCoins.push(c.mesh);landCoin(c.mesh);}}}
  for(let i=ripples.length-1;i>=0;i--){const r=ripples[i];r.userData.age+=dt;const a=r.userData.age/1.4;r.scale.setScalar(1+a*14);(r.material as T.MeshBasicMaterial).opacity=.9*(1-a);if(a>=1){scene.remove(r);ripples.splice(i,1);}}
  const escaping=flow.phase==='escape',closed=escaping?combat.closedExits():[];
  exitRings.forEach((r,i)=>{r.visible=escaping&&!closed.includes(map.exits[i].id);if(r.visible)r.material.opacity=.55+.25*Math.sin(performance.now()/260);});}
@@ -890,7 +898,7 @@ function tick(now:number){lastNow=now;const start=performance.now(),elapsed=Math
  perf.simulationMs=T.MathUtils.lerp(perf.simulationMs,performance.now()-start,.08);
  perf.aiMs=T.MathUtils.lerp(perf.aiMs,frameAiMs,.08);
  perf.playerCollisionMs=T.MathUtils.lerp(perf.playerCollisionMs,frameCollisionMs,.08);
- const blend=accumulator/dt;avatar.position.set(T.MathUtils.lerp(previous.x,position.x,blend),T.MathUtils.lerp(previous.y,position.y,blend)-.025,T.MathUtils.lerp(previous.z,position.z,blend));avatar.rotation.y=frozen?heading:previousHeading+angleDelta(previousHeading,heading)*blend;animateActor(frozen?0:elapsed);for(const v of npcViews){const n=v.npc,o=n.fallOrigin,t=n.fall;const px=o&&t<1?T.MathUtils.lerp(o.x,n.pos.x,t):n.pos.x,py=o&&t<1?T.MathUtils.lerp(o.y,n.pos.y,t):n.pos.y,pz=o&&t<1?T.MathUtils.lerp(o.z,n.pos.z,t):n.pos.z;npcSphere.center.set(px,py+.9,pz);v.offscreen=!frustum.intersectsSphere(npcSphere);npcShadowSphere.center.copy(npcSphere.center);v.culled=!frustum.intersectsSphere(npcShadowSphere)||viewMode==='overhead'&&!npcLayerVisible(map,o&&t<1?{x:px,y:py,z:pz}:n.pos,currentFloor,camera.position,npcSphere.radius,rulesData.render.npcOcclusionMargin);v.render(frozen?0:elapsed*(training?1:clock.rate),frozen?1:blend,visualGround,training?undefined:devicePose(n),training?undefined:schedule.seats.get(n.id));}m3View.render(m3,rig,avatar,playerScene,npcViews,visualGround);if(!training){combatView.render(combat,clock.elapsed,npcViews);if(!training)detectionView.render(detection,m4.disguise,scene,rig,performance.now(),avatar);renderDevices(performance.now());renderDoors(frozen?0:elapsed);if(m53.locked&&rig){rig.rotate('upperarmr',-.75,0,1.1);rig.rotate('forearmr',0,1.4);}}if(playerScene&&rig){m4View.refresh(playerScene,rig,m4,agentLook,npcTemplates);m4View.bodies(m4,npcViews,npcTemplates);m4View.render(m4,rig,npcViews);}poseTraversal();if(doorMotion&&rig&&!renderedTraversal)doorMotion.pose(rig,avatar);renderHeldCoins(coinPickups.held,npcViews);if(!frozen){animateProps(elapsed);deco.step?.(now/1000,elapsed,lightsOut,clock.elapsed);}
+ const blend=accumulator/dt;avatar.position.set(T.MathUtils.lerp(previous.x,position.x,blend),T.MathUtils.lerp(previous.y,position.y,blend)-.025,T.MathUtils.lerp(previous.z,position.z,blend));avatar.rotation.y=frozen?heading:previousHeading+angleDelta(previousHeading,heading)*blend;animateActor(frozen?0:elapsed);for(const v of npcViews){const n=v.npc,o=n.fallOrigin,t=n.fall;const px=o&&t<1?T.MathUtils.lerp(o.x,n.pos.x,t):n.pos.x,py=o&&t<1?T.MathUtils.lerp(o.y,n.pos.y,t):n.pos.y,pz=o&&t<1?T.MathUtils.lerp(o.z,n.pos.z,t):n.pos.z;npcSphere.center.set(px,py+.9,pz);v.offscreen=!frustum.intersectsSphere(npcSphere);npcShadowSphere.center.copy(npcSphere.center);v.culled=!frustum.intersectsSphere(npcShadowSphere)||viewMode==='overhead'&&!npcLayerVisible(map,o&&t<1?{x:px,y:py,z:pz}:n.pos,currentFloor,camera.position,npcSphere.radius,rulesData.render.npcOcclusionMargin);v.render(frozen?0:elapsed*(training?1:clock.rate),frozen?1:blend,visualGround,training?undefined:devicePose(n),training?undefined:schedule.seats.get(n.id));}m3View.render(m3,rig,avatar,playerScene,npcViews,visualGround);if(!training){combatView.render(combat,clock.elapsed,npcViews);if(!training)detectionView.render(detection,m4.disguise,scene,rig,performance.now(),avatar);renderDevices(performance.now());renderDoors(frozen?0:elapsed);if(m53.locked&&rig){rig.rotate('upperarmr',-.75,0,1.1);rig.rotate('forearmr',0,1.4);}}if(playerScene&&rig){m4View.refresh(playerScene,rig,m4,agentLook,npcTemplates);m4View.bodies(m4,npcViews,npcTemplates);m4View.render(m4,rig,npcViews);}poseTraversal();if(doorMotion&&rig&&!renderedTraversal)doorMotion.pose(rig,avatar);renderHeldCoins(coinPickups.held,npcViews);if(!frozen){animateProps(elapsed);deco.step?.(now/1000,elapsed,lightsOut,clock.elapsed,m53.flags);}
  if(viewMode==='overhead'){for(const [f,g] of floorGroups)g.visible=f<=Math.max(0,currentFloor);const desiredTarget=new T.Vector3(avatar.position.x+(zoom===0?3:0),avatar.position.y+.8,avatar.position.z-(zoom===0?1:0));camTarget.lerp(desiredTarget,1-Math.exp(-9*elapsed));camDesired.copy(camTarget).add(offset(distanceForZoom()));camera.position.lerp(camDesired,1-Math.exp(-9*elapsed));camera.lookAt(camTarget);camera.updateMatrixWorld();}
  else{for(const g of floorGroups.values())g.visible=true;if(guideIndex>=0&&viewMode==='third'&&!frozen)camYaw+=angleDelta(camYaw,heading)*(1-Math.exp(-2.5*elapsed));placeViewCamera(frozen?0:elapsed);}
  // In first person the head collapses so the eye camera can sit inside it while the body stays visible.

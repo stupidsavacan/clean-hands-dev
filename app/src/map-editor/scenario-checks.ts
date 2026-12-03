@@ -159,13 +159,13 @@ export function checkScenario(input:ScenarioInput):ScenarioIssue[]{
  const probe=input.probe;
  if(probe){
   const spot=(p:Position)=>({x:p.x,z:p.z,floor:floorOf(p.y??0)});
-  const spawn=doc.spawn as {x:number;z:number};
+  const spawn=spot(doc.spawn as Position);
   for(const a of script.acts??[]){
-   const r=routeBetween(doc,probe,{x:spawn.x,z:spawn.z,floor:0},spot(a.at));
+   const r=routeBetween(doc,probe,spawn,spot(a.at));
    if(!r.path)add('error','到達',`長押し ${a.id}（${a.label}）に開始地点から歩いて行けません`);
   }
   for(const bl of script.duties?.blend??[]){
-   const r=routeBetween(doc,probe,{x:spawn.x,z:spawn.z,floor:0},{x:bl.x,z:bl.z,floor:bl.floor});
+   const r=routeBetween(doc,probe,spawn,{x:bl.x,z:bl.z,floor:bl.floor});
    if(!r.path)add('error','到達',`溶け込み場所 ${bl.id}（${bl.label}）に開始地点から歩いて行けません`);
   }
   const speed=rules.movementSpeed;

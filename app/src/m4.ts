@@ -5,7 +5,7 @@ import {segmentClear} from './sight.ts';
 import {defaultCarry,evaluateItemLegality,itemMaster,type ItemMaster,type WeaponPolicy} from './items.ts';
 // exempt: outfits waved through without a frisk (HITMAN: the checkpoint's own security uniform). weaponPolicy: what
 // may not be taken through even when the outfit may carry it.
-export type Checkpoint={id:string;label:string;x:number;y:number;z:number;normal:{x:number;z:number};width:number;zone:string;guardId:string;exempt?:string[];weaponPolicy?:WeaponPolicy};
+export type Checkpoint={id:string;label:string;x:number;y:number;z:number;normal:{x:number;z:number};width:number;zone:string;guardId:string;exempt?:string[];credential?:string;weaponPolicy?:WeaponPolicy};
 // legality: illegal | suspicious | normal (items.json).
 export type Item={legality:string;concealable:boolean;friskDetect?:boolean;allowedFor?:string[]};
 export type M4Rules={changeSeconds:number;friskSeconds:number;friskValidSeconds:number;friskRange:number;friskStandDistance:number;friskArrivalDistance:number;guardRadius:number;lootRadius:number;compromisedClearDistance:number;roleDisguise:Record<string,string>;uniformModels:Record<string,string>;uniformHides?:Record<string,string[]>;undressed?:{default:string;byModel:Record<string,string|null>};items:Record<string,Item>};
@@ -59,7 +59,7 @@ export class M4System{
   return [{id:n.id,disguise:n.outfit??this.rules.roleDisguise[n.role]??'suit',pos:h?{x:h.x+h.approach.x,y:h.y,z:h.z+h.approach.z}:n.pos,npc:n}];});return [...bodies,...this.clothes].filter(c=>c.disguise!==this.disguise&&distance(c.pos,p)<this.rules.lootRadius&&this.clear(p,c.pos)&&this.canPickUp(p,c.pos)).sort((a,b)=>distance(a.pos,p)-distance(b.pos,p))[0];}
  checkpoint(p:Position){return this.checkpoints.find(c=>{const t={x:-c.normal.z,z:c.normal.x},along=Math.max(-c.width/2,Math.min(c.width/2,(p.x-c.x)*t.x+(p.z-c.z)*t.z));return Math.abs(p.y-c.y)<.35&&distance(p,{x:c.x+t.x*along,z:c.z+t.z*along})<=this.rules.friskRange;});}
  attendant(c:Checkpoint){return this.director.npcs.find(n=>n.id===c.guardId&&n.active&&(!n.busy||n===this.action?.guard||this.returning.has(n))&&['patrol','curious'].includes(n.state)&&Math.abs(n.pos.y-c.y)<.35&&(n===this.action?.guard||this.returning.has(n)||distance(n.pos,c)<this.rules.guardRadius));}
- allowed(c:Checkpoint){return permission(this.director.rules,this.disguise,{id:c.id,label:c.label,floor:0,type:c.zone,minX:0,maxX:0,minZ:0,maxZ:0})!=='deny';}
+ allowed(c:Checkpoint){if(c.credential&&!c.exempt?.includes(this.disguise)&&!this.inventory().includes(c.credential))return false;return permission(this.director.rules,this.disguise,{id:c.id,label:c.label,floor:0,type:c.zone,minX:0,maxX:0,minZ:0,maxZ:0})!=='deny';}
  // Through without stopping: an exempt outfit carrying nothing this checkpoint bars, or a frisk passed in this outfit
  // with exactly these things (anything picked up or dropped since voids it).
  passed(c:Checkpoint){if(!this.requiresFrisk(c))return this.allowed(c)&&this.mayStartFrisk(c);const pass=this.passes.get(c.id);return !!pass&&pass.until>this.elapsed&&pass.disguise===this.disguise&&pass.carried===this.carried();}

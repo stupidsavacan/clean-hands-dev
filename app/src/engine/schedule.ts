@@ -19,7 +19,7 @@ export class TraversalSchedule extends ScheduleSystem {
              director: ScheduleSystem['director'], clock: ScheduleSystem['clock'],
              events: ScheduleSystem['events'], links: NpcTraversal[] = []) {
   super(data, places, director, clock, events);
-  this.links = links.filter(l => l.users?.length);
+  this.links = links.filter(l => l.kind !== 'duct' && l.users?.length);
  }
 
  /** Who is on a traversal now, and where. */

@@ -2,7 +2,7 @@ import {bounds,RADIUS,type Block,type CollisionWorld,type Position} from './worl
 import type {NavGrid} from './nav.ts';
 import {invalidateSight,segmentClear,type Aabb} from './sight.ts';
 
-export type DoorDef=Block&{label:string;kind?:'window';interactionY?:number;startsClosed?:boolean;key?:string;pryable?:boolean;guardAccess?:boolean};
+export type DoorDef=Block&{label:string;kind?:'window';interactionY?:number;startsClosed?:boolean;key?:string;pryable?:boolean;guardAccess?:boolean;users?:string[]};
 export type DoorState={def:DoorDef;closed:boolean;locked:boolean;box:Aabb};
 
 export type GuardDoorRoute={door:DoorState;approach:Position;path:Position[]};
@@ -30,14 +30,14 @@ export class DoorSystem{
     y:def.y+1,z:def.w<def.d?def.z:(p.z<def.z?box.minZ-.02:box.maxZ+.02)});
  }
  /** Try an operable door when the ordinary walking grid cannot reach the destination. */
- guardRoute(nav:NavGrid,from:Position,to:Position):GuardDoorRoute|null{
+ guardRoute(nav:NavGrid,from:Position,to:Position,user?:string):GuardDoorRoute|null{
   const route=(a:Position,b:Position)=>{
    if(nav.clear(a,b))return [b];
    const path=nav.find(a,b),end=path?.at(-1);
    return path&&end&&nav.clear(end,b)?[...path,b]:null;
   };
   for(const door of this.doors){
-   if(!this.guardCanOpen(door))continue;
+   if(!this.guardCanOpen(door,user))continue;
    const {x,y,z,w,d}=door.def;
    const offset=Math.min(w,d)/2+RADIUS+.18;
    const dx=w<d?offset:0,dz=w<d?0:offset;
@@ -49,8 +49,8 @@ export class DoorSystem{
   }
   return null;
  }
- openForGuard(door:DoorState,at:Position){
-  if(!this.guardCanOpen(door)||!this.reachable(door,at))return false;
+ openForGuard(door:DoorState,at:Position,user?:string){
+  if(!this.guardCanOpen(door,user)||!this.reachable(door,at))return false;
   this.guardClosures.set(door,{remaining:2,relock:door.locked});
   door.locked=false;
   this.setClosed(door,false);
@@ -65,7 +65,7 @@ export class DoorSystem{
    this.setClosed(door,true);
   }
  }
- private guardCanOpen(door:DoorState){return door.def.kind!=='window'&&door.closed&&(!door.locked||door.def.guardAccess===true);}
+ private guardCanOpen(door:DoorState,user?:string){return door.def.kind!=='window'&&door.closed&&(user!==undefined?door.def.users?.includes(user)===true:!door.locked||door.def.guardAccess===true);}
  soundClear(at:Position,listener:Position){
   return this.soundBoxes.length===0||segmentClear(this.soundBoxes,{...at,y:at.y+1},{...listener,y:listener.y+1});
  }
