@@ -1,0 +1,73 @@
+{
+  "toast_talk": {
+    "place": "toast_talk",
+    "speakers": [
+      "waiter1",
+      "waiter2"
+    ],
+    "lines": [
+      [
+        "waiter1",
+        "乾杯は五分過ぎ。会長のグラスは配膳室の盆に分けてある。"
+      ],
+      [
+        "waiter2",
+        "会長が着くまでは盆を動かさないで。"
+      ]
+    ],
+    "trigger": true
+  },
+  "engine_round": {
+    "place": "engine_board",
+    "speakers": [
+      "chief",
+      "engineer1"
+    ],
+    "lines": [
+      [
+        "chief",
+        "会長の視察は十時半。主機の弁の側を案内する。"
+      ],
+      [
+        "engineer1",
+        "予定表にも書いておきます。"
+      ]
+    ],
+    "trigger": true
+  },
+  "night_talk": {
+    "place": "night_talk",
+    "speakers": [
+      "driver1",
+      "driver2"
+    ],
+    "lines": [
+      [
+        "driver1",
+        "親方は夜中になると後部デッキへ出る。"
+      ],
+      [
+        "driver2",
+        "手すりの辺りで一人で一服しているな。"
+      ]
+    ],
+    "trigger": true
+  },
+  "private_meeting": {
+    "place": "meeting",
+    "speakers": [
+      "chair",
+      "broker"
+    ],
+    "lines": [
+      [
+        "broker",
+        "先にトラックの荷を調べました。"
+      ],
+      [
+        "chair",
+        "次の航路の話はこの部屋だけで。"
+      ]
+    ]
+  }
+}

@@ -1,0 +1,7898 @@
+{
+  "version": 1,
+  "name": "フェリー",
+  "ground": {
+    "minX": 0,
+    "maxX": 96,
+    "minZ": 0,
+    "maxZ": 24
+  },
+  "spawn": {
+    "x": 26,
+    "y": 3.5,
+    "z": 10
+  },
+  "spawnHeading": 1.57,
+  "rooms": [
+    {
+      "id": "steering",
+      "label": "操舵機室",
+      "floor": 0,
+      "type": "staff",
+      "social": "work",
+      "minX": 0,
+      "maxX": 12,
+      "minZ": 0,
+      "maxZ": 24,
+      "indoor": true,
+      "surface": "service",
+      "allowedDisguises": [
+        "engineer"
+      ]
+    },
+    {
+      "id": "engine",
+      "label": "機関室",
+      "floor": 0,
+      "type": "staff",
+      "social": "work",
+      "minX": 12,
+      "maxX": 40,
+      "minZ": 0,
+      "maxZ": 24,
+      "indoor": true,
+      "surface": "service",
+      "allowedDisguises": [
+        "engineer"
+      ]
+    },
+    {
+      "id": "control",
+      "label": "機関制御室",
+      "floor": 0,
+      "type": "staff",
+      "social": "work",
+      "minX": 40,
+      "maxX": 48,
+      "minZ": 0,
+      "maxZ": 12,
+      "indoor": true,
+      "surface": "service",
+      "allowedDisguises": [
+        "engineer"
+      ]
+    },
+    {
+      "id": "workshop",
+      "label": "工作室・倉庫",
+      "floor": 0,
+      "type": "staff",
+      "social": "work",
+      "minX": 40,
+      "maxX": 48,
+      "minZ": 12,
+      "maxZ": 24,
+      "indoor": true,
+      "surface": "service",
+      "allowedDisguises": [
+        "engineer",
+        "deckhand"
+      ]
+    },
+    {
+      "id": "garage",
+      "label": "車両甲板",
+      "floor": 0,
+      "type": "staff",
+      "social": "work",
+      "minX": 48,
+      "maxX": 96,
+      "minZ": 0,
+      "maxZ": 24,
+      "indoor": true,
+      "surface": "service",
+      "allowedDisguises": [
+        "deckhand",
+        "engineer",
+        "ferry_security"
+      ]
+    },
+    {
+      "id": "mooring",
+      "label": "後部係留甲板",
+      "floor": 1,
+      "type": "staff",
+      "social": "work",
+      "minX": 0,
+      "maxX": 12,
+      "minZ": 0,
+      "maxZ": 24,
+      "indoor": false,
+      "surface": "service",
+      "allowedDisguises": [
+        "deckhand"
+      ]
+    },
+    {
+      "id": "port_walk",
+      "label": "左舷の遊歩道",
+      "floor": 1,
+      "type": "public",
+      "social": "public",
+      "minX": 12,
+      "maxX": 96,
+      "minZ": 0,
+      "maxZ": 4,
+      "indoor": false,
+      "surface": "service",
+      "allowedDisguises": []
+    },
+    {
+      "id": "star_walk",
+      "label": "右舷の遊歩道",
+      "floor": 1,
+      "type": "public",
+      "social": "public",
+      "minX": 12,
+      "maxX": 96,
+      "minZ": 20,
+      "maxZ": 24,
+      "indoor": false,
+      "surface": "service",
+      "allowedDisguises": []
+    },
+    {
+      "id": "berths",
+      "label": "二等客室",
+      "floor": 1,
+      "type": "public",
+      "social": "private",
+      "minX": 12,
+      "maxX": 32,
+      "minZ": 4,
+      "maxZ": 12,
+      "indoor": true,
+      "surface": "carpet",
+      "allowedDisguises": []
+    },
+    {
+      "id": "laundry",
+      "label": "洗濯・リネン室",
+      "floor": 1,
+      "type": "staff",
+      "social": "work",
+      "minX": 32,
+      "maxX": 44,
+      "minZ": 4,
+      "maxZ": 12,
+      "indoor": true,
+      "surface": "service",
+      "allowedDisguises": [
+        "deckhand",
+        "engineer",
+        "navigator",
+        "ferry_captain",
+        "ferry_security",
+        "ferry_waiter",
+        "ferry_cook",
+        "ferry_cleaner",
+        "ferry_clerk",
+        "ferry_medic"
+      ]
+    },
+    {
+      "id": "crew_change",
+      "label": "船員控室・更衣室",
+      "floor": 1,
+      "type": "staff",
+      "social": "work",
+      "minX": 44,
+      "maxX": 56,
+      "minZ": 4,
+      "maxZ": 12,
+      "indoor": true,
+      "surface": "service",
+      "allowedDisguises": [
+        "deckhand",
+        "engineer",
+        "navigator",
+        "ferry_captain",
+        "ferry_security",
+        "ferry_waiter",
+        "ferry_cook",
+        "ferry_cleaner",
+        "ferry_clerk",
+        "ferry_medic"
+      ]
+    },
+    {
+      "id": "pantry",
+      "label": "配膳室・食料庫",
+      "floor": 1,
+      "type": "staff",
+      "social": "work",
+      "minX": 56,
+      "maxX": 68,
+      "minZ": 4,
+      "maxZ": 12,
+      "indoor": true,
+      "surface": "service",
+      "allowedDisguises": [
+        "ferry_waiter"
+      ]
+    },
+    {
+      "id": "kitchen",
+      "label": "厨房",
+      "floor": 1,
+      "type": "staff",
+      "social": "work",
+      "minX": 68,
+      "maxX": 82,
+      "minZ": 4,
+      "maxZ": 12,
+      "indoor": true,
+      "surface": "service",
+      "allowedDisguises": [
+        "ferry_cook",
+        "ferry_waiter"
+      ]
+    },
+    {
+      "id": "info",
+      "label": "案内所・事務室",
+      "floor": 1,
+      "type": "staff",
+      "social": "work",
+      "minX": 82,
+      "maxX": 96,
+      "minZ": 4,
+      "maxZ": 12,
+      "indoor": true,
+      "surface": "service",
+      "allowedDisguises": [
+        "deckhand",
+        "engineer",
+        "navigator",
+        "ferry_captain",
+        "ferry_security",
+        "ferry_waiter",
+        "ferry_cook",
+        "ferry_cleaner",
+        "ferry_clerk",
+        "ferry_medic"
+      ]
+    },
+    {
+      "id": "games",
+      "label": "売店・ゲームコーナー",
+      "floor": 1,
+      "type": "public",
+      "social": "public",
+      "minX": 12,
+      "maxX": 32,
+      "minZ": 12,
+      "maxZ": 20,
+      "indoor": true,
+      "surface": "carpet",
+      "allowedDisguises": []
+    },
+    {
+      "id": "medical",
+      "label": "医務室",
+      "floor": 1,
+      "type": "staff",
+      "social": "work",
+      "minX": 32,
+      "maxX": 44,
+      "minZ": 12,
+      "maxZ": 17.5,
+      "indoor": true,
+      "surface": "service",
+      "allowedDisguises": [
+        "deckhand",
+        "engineer",
+        "navigator",
+        "ferry_captain",
+        "ferry_security",
+        "ferry_waiter",
+        "ferry_cook",
+        "ferry_cleaner",
+        "ferry_clerk",
+        "ferry_medic"
+      ]
+    },
+    {
+      "id": "restaurant",
+      "label": "レストラン",
+      "floor": 1,
+      "type": "public",
+      "social": "purpose",
+      "minX": 44,
+      "maxX": 76,
+      "minZ": 12,
+      "maxZ": 20,
+      "indoor": true,
+      "surface": "carpet",
+      "allowedDisguises": []
+    },
+    {
+      "id": "atrium",
+      "label": "エントランスホール",
+      "floor": 1,
+      "type": "public",
+      "social": "public",
+      "minX": 76,
+      "maxX": 96,
+      "minZ": 12,
+      "maxZ": 20,
+      "indoor": true,
+      "surface": "carpet",
+      "allowedDisguises": []
+    },
+    {
+      "id": "crew_hall",
+      "label": "船員の廊下",
+      "floor": 2,
+      "type": "staff",
+      "social": "work",
+      "minX": 0,
+      "maxX": 96,
+      "minZ": 0,
+      "maxZ": 4,
+      "indoor": false,
+      "surface": "service",
+      "allowedDisguises": [
+        "deckhand",
+        "engineer",
+        "navigator",
+        "ferry_captain",
+        "ferry_security",
+        "ferry_waiter",
+        "ferry_cook",
+        "ferry_cleaner",
+        "ferry_clerk",
+        "ferry_medic"
+      ]
+    },
+    {
+      "id": "crew_hall",
+      "label": "船員の廊下",
+      "floor": 2,
+      "type": "staff",
+      "social": "work",
+      "minX": 82,
+      "maxX": 96,
+      "minZ": 4,
+      "maxZ": 12,
+      "indoor": true,
+      "surface": "service",
+      "allowedDisguises": [
+        "deckhand",
+        "engineer",
+        "navigator",
+        "ferry_captain",
+        "ferry_security",
+        "ferry_waiter",
+        "ferry_cook",
+        "ferry_cleaner",
+        "ferry_clerk",
+        "ferry_medic"
+      ]
+    },
+    {
+      "id": "bath",
+      "label": "大浴場",
+      "floor": 2,
+      "type": "public",
+      "social": "purpose",
+      "minX": 0,
+      "maxX": 26,
+      "minZ": 4,
+      "maxZ": 12,
+      "indoor": true,
+      "surface": "carpet",
+      "allowedDisguises": []
+    },
+    {
+      "id": "bath_rest",
+      "label": "浴場の休憩室",
+      "floor": 2,
+      "type": "public",
+      "social": "purpose",
+      "minX": 26,
+      "maxX": 40,
+      "minZ": 4,
+      "maxZ": 12,
+      "indoor": true,
+      "surface": "carpet",
+      "allowedDisguises": []
+    },
+    {
+      "id": "crew_living",
+      "label": "船員居住区",
+      "floor": 2,
+      "type": "staff",
+      "social": "work",
+      "minX": 40,
+      "maxX": 55,
+      "minZ": 4,
+      "maxZ": 12,
+      "indoor": true,
+      "surface": "service",
+      "allowedDisguises": [
+        "deckhand",
+        "engineer",
+        "navigator",
+        "ferry_captain",
+        "ferry_security",
+        "ferry_waiter",
+        "ferry_cook",
+        "ferry_cleaner",
+        "ferry_clerk",
+        "ferry_medic"
+      ]
+    },
+    {
+      "id": "broker_suite",
+      "label": "特等室（仲介人）",
+      "floor": 2,
+      "type": "staff",
+      "social": "personal",
+      "minX": 55,
+      "maxX": 69,
+      "minZ": 4,
+      "maxZ": 12,
+      "indoor": true,
+      "surface": "carpet",
+      "allowedDisguises": []
+    },
+    {
+      "id": "chair_suite",
+      "label": "特等室（会長）",
+      "floor": 2,
+      "type": "staff",
+      "social": "personal",
+      "minX": 69,
+      "maxX": 82,
+      "minZ": 4,
+      "maxZ": 12,
+      "indoor": true,
+      "surface": "carpet",
+      "allowedDisguises": [
+        "ferry_waiter",
+        "bodyguard"
+      ]
+    },
+    {
+      "id": "first_class",
+      "label": "一等客室の廊下",
+      "floor": 2,
+      "type": "public",
+      "social": "private",
+      "minX": 0,
+      "maxX": 29,
+      "minZ": 12,
+      "maxZ": 20,
+      "indoor": true,
+      "surface": "carpet",
+      "allowedDisguises": []
+    },
+    {
+      "id": "banquet",
+      "label": "祝宴ラウンジ",
+      "floor": 2,
+      "type": "staff",
+      "social": "regulated",
+      "minX": 29,
+      "maxX": 65,
+      "minZ": 12,
+      "maxZ": 20,
+      "indoor": true,
+      "surface": "carpet",
+      "allowedDisguises": [
+        "ferry_waiter",
+        "invitee",
+        "bodyguard"
+      ]
+    },
+    {
+      "id": "gallery",
+      "label": "吹き抜けの回廊",
+      "floor": 2,
+      "type": "public",
+      "social": "public",
+      "minX": 65,
+      "maxX": 96,
+      "minZ": 12,
+      "maxZ": 20,
+      "indoor": true,
+      "surface": "carpet",
+      "allowedDisguises": []
+    },
+    {
+      "id": "terrace",
+      "label": "ラウンジのテラス",
+      "floor": 2,
+      "type": "staff",
+      "social": "regulated",
+      "minX": 0,
+      "maxX": 96,
+      "minZ": 20,
+      "maxZ": 24,
+      "indoor": false,
+      "surface": "service",
+      "allowedDisguises": [
+        "ferry_waiter",
+        "invitee",
+        "bodyguard"
+      ]
+    },
+    {
+      "id": "port_boats",
+      "label": "左舷のボート甲板",
+      "floor": 3,
+      "type": "staff",
+      "social": "work",
+      "minX": 0,
+      "maxX": 96,
+      "minZ": 0,
+      "maxZ": 4,
+      "indoor": false,
+      "surface": "service",
+      "allowedDisguises": [
+        "deckhand"
+      ]
+    },
+    {
+      "id": "star_boats",
+      "label": "右舷のボート甲板",
+      "floor": 3,
+      "type": "public",
+      "social": "public",
+      "minX": 0,
+      "maxX": 96,
+      "minZ": 20,
+      "maxZ": 24,
+      "indoor": false,
+      "surface": "service",
+      "allowedDisguises": []
+    },
+    {
+      "id": "aft",
+      "label": "後部デッキ・喫煙所",
+      "floor": 3,
+      "type": "public",
+      "social": "public",
+      "minX": 0,
+      "maxX": 28,
+      "minZ": 4,
+      "maxZ": 20,
+      "indoor": false,
+      "surface": "service",
+      "allowedDisguises": []
+    },
+    {
+      "id": "stack",
+      "label": "煙突ケーシング・機械室",
+      "floor": 3,
+      "type": "staff",
+      "social": "work",
+      "minX": 28,
+      "maxX": 42,
+      "minZ": 4,
+      "maxZ": 20,
+      "indoor": true,
+      "surface": "service",
+      "allowedDisguises": [
+        "engineer"
+      ]
+    },
+    {
+      "id": "watch",
+      "label": "当直控室・無線室",
+      "floor": 3,
+      "type": "staff",
+      "social": "work",
+      "minX": 42,
+      "maxX": 58,
+      "minZ": 4,
+      "maxZ": 20,
+      "indoor": true,
+      "surface": "service",
+      "allowedDisguises": [
+        "navigator",
+        "ferry_captain"
+      ]
+    },
+    {
+      "id": "captain_room",
+      "label": "船長室",
+      "floor": 3,
+      "type": "staff",
+      "social": "personal",
+      "minX": 58,
+      "maxX": 68,
+      "minZ": 4,
+      "maxZ": 12,
+      "indoor": true,
+      "surface": "carpet",
+      "allowedDisguises": [
+        "ferry_captain"
+      ]
+    },
+    {
+      "id": "bridge",
+      "label": "操舵室",
+      "floor": 3,
+      "type": "staff",
+      "social": "work",
+      "minX": 68,
+      "maxX": 82,
+      "minZ": 4,
+      "maxZ": 20,
+      "indoor": true,
+      "surface": "service",
+      "allowedDisguises": [
+        "navigator",
+        "ferry_captain"
+      ]
+    },
+    {
+      "id": "lookout",
+      "label": "展望デッキ",
+      "floor": 3,
+      "type": "public",
+      "social": "public",
+      "minX": 82,
+      "maxX": 96,
+      "minZ": 4,
+      "maxZ": 20,
+      "indoor": false,
+      "surface": "service",
+      "allowedDisguises": []
+    },
+    {
+      "id": "watch",
+      "label": "当直控室・無線室",
+      "floor": 3,
+      "type": "staff",
+      "social": "work",
+      "minX": 58,
+      "maxX": 68,
+      "minZ": 12,
+      "maxZ": 20,
+      "indoor": true,
+      "surface": "service",
+      "allowedDisguises": [
+        "navigator",
+        "ferry_captain"
+      ]
+    },
+    {
+      "id": "restaurant",
+      "label": "レストラン",
+      "floor": 1,
+      "type": "public",
+      "social": "purpose",
+      "minX": 32,
+      "maxX": 44,
+      "minZ": 17.5,
+      "maxZ": 20,
+      "indoor": true,
+      "surface": "carpet",
+      "allowedDisguises": []
+    }
+  ],
+  "walls": [
+    {
+      "id": "wall-steering-engine-0",
+      "x": 12,
+      "z": 4.5625,
+      "w": 0.18,
+      "d": 9.125,
+      "h": 3.35,
+      "y": 0.0,
+      "floor": 0
+    },
+    {
+      "id": "wall-steering-engine-end",
+      "x": 12,
+      "z": 17.4375,
+      "w": 0.18,
+      "d": 13.125,
+      "h": 3.35,
+      "y": 0.0,
+      "floor": 0
+    },
+    {
+      "id": "wall-engine-control-0",
+      "x": 40,
+      "z": 2.5625,
+      "w": 0.18,
+      "d": 5.125,
+      "h": 3.35,
+      "y": 0.0,
+      "floor": 0
+    },
+    {
+      "id": "wall-engine-control-end",
+      "x": 40,
+      "z": 9.4375,
+      "w": 0.18,
+      "d": 5.125,
+      "h": 3.35,
+      "y": 0.0,
+      "floor": 0
+    },
+    {
+      "id": "wall-engine-workshop-0",
+      "x": 40,
+      "z": 14.0625,
+      "w": 0.18,
+      "d": 4.125,
+      "h": 3.35,
+      "y": 0.0,
+      "floor": 0
+    },
+    {
+      "id": "wall-engine-workshop-end",
+      "x": 40,
+      "z": 20.9375,
+      "w": 0.18,
+      "d": 6.125,
+      "h": 3.35,
+      "y": 0.0,
+      "floor": 0
+    },
+    {
+      "id": "wall-control-workshop-0",
+      "x": 41.5625,
+      "z": 12,
+      "w": 3.125,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 0.0,
+      "floor": 0
+    },
+    {
+      "id": "wall-control-workshop-end",
+      "x": 46.4375,
+      "z": 12,
+      "w": 3.125,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 0.0,
+      "floor": 0
+    },
+    {
+      "id": "wall-control-garage-0",
+      "x": 48,
+      "z": 2.5625,
+      "w": 0.18,
+      "d": 5.125,
+      "h": 3.35,
+      "y": 0.0,
+      "floor": 0
+    },
+    {
+      "id": "wall-control-garage-end",
+      "x": 48,
+      "z": 9.4375,
+      "w": 0.18,
+      "d": 5.125,
+      "h": 3.35,
+      "y": 0.0,
+      "floor": 0
+    },
+    {
+      "id": "wall-workshop-garage-0",
+      "x": 48,
+      "z": 14.0625,
+      "w": 0.18,
+      "d": 4.125,
+      "h": 3.35,
+      "y": 0.0,
+      "floor": 0
+    },
+    {
+      "id": "wall-workshop-garage-end",
+      "x": 48,
+      "z": 20.9375,
+      "w": 0.18,
+      "d": 6.125,
+      "h": 3.35,
+      "y": 0.0,
+      "floor": 0
+    },
+    {
+      "id": "wall-mooring-port_walk-0",
+      "x": 12,
+      "z": 0.4,
+      "w": 0.18,
+      "d": 0.8,
+      "h": 1.1,
+      "y": 3.5,
+      "floor": 1
+    },
+    {
+      "id": "wall-mooring-port_walk-end",
+      "x": 12,
+      "z": 3.6,
+      "w": 0.18,
+      "d": 0.7999999999999998,
+      "h": 1.1,
+      "y": 3.5,
+      "floor": 1
+    },
+    {
+      "id": "wall-mooring-star_walk-0",
+      "x": 12,
+      "z": 20.4,
+      "w": 0.18,
+      "d": 0.8000000000000007,
+      "h": 1.1,
+      "y": 3.5,
+      "floor": 1
+    },
+    {
+      "id": "wall-mooring-star_walk-end",
+      "x": 12,
+      "z": 23.6,
+      "w": 0.18,
+      "d": 0.8000000000000007,
+      "h": 1.1,
+      "y": 3.5,
+      "floor": 1
+    },
+    {
+      "id": "wall-mooring-berths-end",
+      "x": 12,
+      "z": 8.0,
+      "w": 0.18,
+      "d": 8,
+      "h": 3.35,
+      "y": 3.5,
+      "floor": 1
+    },
+    {
+      "id": "wall-mooring-games-end",
+      "x": 12,
+      "z": 16.0,
+      "w": 0.18,
+      "d": 8,
+      "h": 3.35,
+      "y": 3.5,
+      "floor": 1
+    },
+    {
+      "id": "wall-port_walk-berths-0",
+      "x": 16.5625,
+      "z": 4,
+      "w": 9.125,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 3.5,
+      "floor": 1
+    },
+    {
+      "id": "wall-port_walk-berths-end",
+      "x": 27.4375,
+      "z": 4,
+      "w": 9.125,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 3.5,
+      "floor": 1
+    },
+    {
+      "id": "wall-port_walk-laundry-0",
+      "x": 34.5625,
+      "z": 4,
+      "w": 5.125,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 3.5,
+      "floor": 1
+    },
+    {
+      "id": "wall-port_walk-laundry-end",
+      "x": 41.4375,
+      "z": 4,
+      "w": 5.125,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 3.5,
+      "floor": 1
+    },
+    {
+      "id": "wall-port_walk-crew_change-end",
+      "x": 50.0,
+      "z": 4,
+      "w": 12,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 3.5,
+      "floor": 1
+    },
+    {
+      "id": "wall-port_walk-pantry-end",
+      "x": 62.0,
+      "z": 4,
+      "w": 12,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 3.5,
+      "floor": 1
+    },
+    {
+      "id": "wall-port_walk-kitchen-end",
+      "x": 75.0,
+      "z": 4,
+      "w": 14,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 3.5,
+      "floor": 1
+    },
+    {
+      "id": "wall-port_walk-info-0",
+      "x": 87.0625,
+      "z": 4,
+      "w": 10.125,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 3.5,
+      "floor": 1
+    },
+    {
+      "id": "wall-port_walk-info-end",
+      "x": 94.9375,
+      "z": 4,
+      "w": 2.125,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 3.5,
+      "floor": 1
+    },
+    {
+      "id": "wall-star_walk-games-0",
+      "x": 18.0625,
+      "z": 20,
+      "w": 12.125,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 3.5,
+      "floor": 1
+    },
+    {
+      "id": "wall-star_walk-games-end",
+      "x": 28.9375,
+      "z": 20,
+      "w": 6.125,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 3.5,
+      "floor": 1
+    },
+    {
+      "id": "wall-star_walk-medical-end",
+      "x": 38.0,
+      "z": 20,
+      "w": 12,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 3.5,
+      "floor": 1
+    },
+    {
+      "id": "wall-star_walk-restaurant-0",
+      "x": 54.0625,
+      "z": 20,
+      "w": 20.125,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 3.5,
+      "floor": 1
+    },
+    {
+      "id": "wall-star_walk-restaurant-end",
+      "x": 70.9375,
+      "z": 20,
+      "w": 10.125,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 3.5,
+      "floor": 1
+    },
+    {
+      "id": "wall-star_walk-atrium-0",
+      "x": 83.5625,
+      "z": 20,
+      "w": 15.125,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 3.5,
+      "floor": 1
+    },
+    {
+      "id": "wall-star_walk-atrium-end",
+      "x": 94.4375,
+      "z": 20,
+      "w": 3.125,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 3.5,
+      "floor": 1
+    },
+    {
+      "id": "wall-berths-laundry-0",
+      "x": 32,
+      "z": 5.5625,
+      "w": 0.18,
+      "d": 3.125,
+      "h": 3.35,
+      "y": 3.5,
+      "floor": 1
+    },
+    {
+      "id": "wall-berths-laundry-end",
+      "x": 32,
+      "z": 10.4375,
+      "w": 0.18,
+      "d": 3.125,
+      "h": 3.35,
+      "y": 3.5,
+      "floor": 1
+    },
+    {
+      "id": "wall-berths-games-0",
+      "x": 16.0625,
+      "z": 12,
+      "w": 8.125,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 3.5,
+      "floor": 1
+    },
+    {
+      "id": "wall-berths-games-end",
+      "x": 26.9375,
+      "z": 12,
+      "w": 10.125,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 3.5,
+      "floor": 1
+    },
+    {
+      "id": "wall-laundry-crew_change-0",
+      "x": 44,
+      "z": 5.5625,
+      "w": 0.18,
+      "d": 3.125,
+      "h": 3.35,
+      "y": 3.5,
+      "floor": 1
+    },
+    {
+      "id": "wall-laundry-crew_change-end",
+      "x": 44,
+      "z": 10.4375,
+      "w": 0.18,
+      "d": 3.125,
+      "h": 3.35,
+      "y": 3.5,
+      "floor": 1
+    },
+    {
+      "id": "wall-laundry-medical-0",
+      "x": 35.0625,
+      "z": 12,
+      "w": 6.125,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 3.5,
+      "floor": 1
+    },
+    {
+      "id": "wall-laundry-medical-end",
+      "x": 41.9375,
+      "z": 12,
+      "w": 4.125,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 3.5,
+      "floor": 1
+    },
+    {
+      "id": "wall-crew_change-pantry-0",
+      "x": 56,
+      "z": 5.5625,
+      "w": 0.18,
+      "d": 3.125,
+      "h": 3.35,
+      "y": 3.5,
+      "floor": 1
+    },
+    {
+      "id": "wall-crew_change-pantry-end",
+      "x": 56,
+      "z": 10.4375,
+      "w": 0.18,
+      "d": 3.125,
+      "h": 3.35,
+      "y": 3.5,
+      "floor": 1
+    },
+    {
+      "id": "wall-crew_change-restaurant-0",
+      "x": 46.0625,
+      "z": 12,
+      "w": 4.125,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 3.5,
+      "floor": 1
+    },
+    {
+      "id": "wall-crew_change-restaurant-end",
+      "x": 52.9375,
+      "z": 12,
+      "w": 6.125,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 3.5,
+      "floor": 1
+    },
+    {
+      "id": "wall-pantry-kitchen-0",
+      "x": 68,
+      "z": 5.5625,
+      "w": 0.18,
+      "d": 3.125,
+      "h": 3.35,
+      "y": 3.5,
+      "floor": 1
+    },
+    {
+      "id": "wall-pantry-kitchen-end",
+      "x": 68,
+      "z": 10.4375,
+      "w": 0.18,
+      "d": 3.125,
+      "h": 3.35,
+      "y": 3.5,
+      "floor": 1
+    },
+    {
+      "id": "wall-pantry-restaurant-0",
+      "x": 58.5625,
+      "z": 12,
+      "w": 5.125,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 3.5,
+      "floor": 1
+    },
+    {
+      "id": "wall-pantry-restaurant-end",
+      "x": 65.4375,
+      "z": 12,
+      "w": 5.125,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 3.5,
+      "floor": 1
+    },
+    {
+      "id": "wall-kitchen-info-0",
+      "x": 82,
+      "z": 5.5625,
+      "w": 0.18,
+      "d": 3.125,
+      "h": 3.35,
+      "y": 3.5,
+      "floor": 1
+    },
+    {
+      "id": "wall-kitchen-info-end",
+      "x": 82,
+      "z": 10.4375,
+      "w": 0.18,
+      "d": 3.125,
+      "h": 3.35,
+      "y": 3.5,
+      "floor": 1
+    },
+    {
+      "id": "wall-kitchen-restaurant-0",
+      "x": 69.5625,
+      "z": 12,
+      "w": 3.125,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 3.5,
+      "floor": 1
+    },
+    {
+      "id": "wall-kitchen-restaurant-end",
+      "x": 74.4375,
+      "z": 12,
+      "w": 3.125,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 3.5,
+      "floor": 1
+    },
+    {
+      "id": "wall-kitchen-atrium-end",
+      "x": 79.0,
+      "z": 12,
+      "w": 6,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 3.5,
+      "floor": 1
+    },
+    {
+      "id": "wall-info-atrium-0",
+      "x": 87.0625,
+      "z": 12,
+      "w": 10.125,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 3.5,
+      "floor": 1
+    },
+    {
+      "id": "wall-info-atrium-end",
+      "x": 94.9375,
+      "z": 12,
+      "w": 2.125,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 3.5,
+      "floor": 1
+    },
+    {
+      "id": "wall-games-medical-0",
+      "x": 32,
+      "z": 13.5625,
+      "w": 0.18,
+      "d": 3.125,
+      "h": 3.35,
+      "y": 3.5,
+      "floor": 1
+    },
+    {
+      "id": "wall-medical-restaurant-0",
+      "x": 44,
+      "z": 13.5625,
+      "w": 0.18,
+      "d": 3.125,
+      "h": 3.35,
+      "y": 3.5,
+      "floor": 1
+    },
+    {
+      "id": "wall-restaurant-atrium-0",
+      "x": 76,
+      "z": 13.9,
+      "w": 0.18,
+      "d": 3.8000000000000007,
+      "h": 3.35,
+      "y": 3.5,
+      "floor": 1
+    },
+    {
+      "id": "wall-restaurant-atrium-end",
+      "x": 76,
+      "z": 19.1,
+      "w": 0.18,
+      "d": 1.8000000000000007,
+      "h": 3.35,
+      "y": 3.5,
+      "floor": 1
+    },
+    {
+      "id": "wall-crew_hall-bath-0",
+      "x": 6.5625,
+      "z": 4,
+      "w": 13.125,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 7.0,
+      "floor": 2
+    },
+    {
+      "id": "wall-crew_hall-bath-end",
+      "x": 20.4375,
+      "z": 4,
+      "w": 11.125,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 7.0,
+      "floor": 2
+    },
+    {
+      "id": "wall-crew_hall-bath_rest-end",
+      "x": 33.0,
+      "z": 4,
+      "w": 14,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 7.0,
+      "floor": 2
+    },
+    {
+      "id": "wall-crew_hall-crew_living-0",
+      "x": 41.5625,
+      "z": 4,
+      "w": 3.125,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 7.0,
+      "floor": 2
+    },
+    {
+      "id": "wall-crew_hall-crew_living-end",
+      "x": 48.3125,
+      "z": 4,
+      "w": 6.875,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 7.0,
+      "floor": 2
+    },
+    {
+      "id": "wall-crew_hall-broker_suite-0",
+      "x": 58.5625,
+      "z": 4,
+      "w": 7.125,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 7.0,
+      "floor": 2
+    },
+    {
+      "id": "sill-crew_hall-broker_suite",
+      "x": 63.0,
+      "z": 4,
+      "w": 1.75,
+      "d": 0.18,
+      "h": 0.9,
+      "y": 7.0,
+      "floor": 2
+    },
+    {
+      "id": "lintel-crew_hall-broker_suite",
+      "x": 63.0,
+      "z": 4,
+      "w": 1.75,
+      "d": 0.18,
+      "h": 1,
+      "y": 9.35,
+      "floor": 2
+    },
+    {
+      "id": "wall-crew_hall-broker_suite-end",
+      "x": 66.4375,
+      "z": 4,
+      "w": 5.125,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 7.0,
+      "floor": 2
+    },
+    {
+      "id": "wall-crew_hall-chair_suite-end",
+      "x": 75.5,
+      "z": 4,
+      "w": 13,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 7.0,
+      "floor": 2
+    },
+    {
+      "id": "wall-crew_hall-chair_suite-0",
+      "x": 82,
+      "z": 5.5625,
+      "w": 0.18,
+      "d": 3.125,
+      "h": 3.35,
+      "y": 7.0,
+      "floor": 2
+    },
+    {
+      "id": "wall-crew_hall-chair_suite-end",
+      "x": 82,
+      "z": 10.4375,
+      "w": 0.18,
+      "d": 3.125,
+      "h": 3.35,
+      "y": 7.0,
+      "floor": 2
+    },
+    {
+      "id": "wall-crew_hall-gallery-0",
+      "x": 86.0625,
+      "z": 12,
+      "w": 8.125,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 7.0,
+      "floor": 2
+    },
+    {
+      "id": "wall-crew_hall-gallery-end",
+      "x": 93.9375,
+      "z": 12,
+      "w": 4.125,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 7.0,
+      "floor": 2
+    },
+    {
+      "id": "wall-bath-bath_rest-0",
+      "x": 26,
+      "z": 5.5625,
+      "w": 0.18,
+      "d": 3.125,
+      "h": 3.35,
+      "y": 7.0,
+      "floor": 2
+    },
+    {
+      "id": "wall-bath-bath_rest-end",
+      "x": 26,
+      "z": 10.4375,
+      "w": 0.18,
+      "d": 3.125,
+      "h": 3.35,
+      "y": 7.0,
+      "floor": 2
+    },
+    {
+      "id": "wall-bath-first_class-0",
+      "x": 3.5625,
+      "z": 12,
+      "w": 7.125,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 7.0,
+      "floor": 2
+    },
+    {
+      "id": "wall-bath-first_class-end",
+      "x": 17.4375,
+      "z": 12,
+      "w": 17.125,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 7.0,
+      "floor": 2
+    },
+    {
+      "id": "wall-bath_rest-crew_living-0",
+      "x": 40,
+      "z": 5.5625,
+      "w": 0.18,
+      "d": 3.125,
+      "h": 3.35,
+      "y": 7.0,
+      "floor": 2
+    },
+    {
+      "id": "wall-bath_rest-crew_living-end",
+      "x": 40,
+      "z": 10.4375,
+      "w": 0.18,
+      "d": 3.125,
+      "h": 3.35,
+      "y": 7.0,
+      "floor": 2
+    },
+    {
+      "id": "wall-bath_rest-first_class-0",
+      "x": 26.0625,
+      "z": 12,
+      "w": 0.125,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 7.0,
+      "floor": 2
+    },
+    {
+      "id": "wall-bath_rest-first_class-end",
+      "x": 28.4375,
+      "z": 12,
+      "w": 1.125,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 7.0,
+      "floor": 2
+    },
+    {
+      "id": "wall-bath_rest-banquet-0",
+      "x": 31.0625,
+      "z": 12,
+      "w": 4.125,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 7.0,
+      "floor": 2
+    },
+    {
+      "id": "wall-bath_rest-banquet-end",
+      "x": 37.4375,
+      "z": 12,
+      "w": 5.125,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 7.0,
+      "floor": 2
+    },
+    {
+      "id": "wall-crew_living-broker_suite-end",
+      "x": 55,
+      "z": 8.0,
+      "w": 0.18,
+      "d": 8,
+      "h": 3.35,
+      "y": 7.0,
+      "floor": 2
+    },
+    {
+      "id": "wall-crew_living-banquet-0",
+      "x": 43.5625,
+      "z": 12,
+      "w": 7.125,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 7.0,
+      "floor": 2
+    },
+    {
+      "id": "wall-crew_living-banquet-end",
+      "x": 51.9375,
+      "z": 12,
+      "w": 6.125,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 7.0,
+      "floor": 2
+    },
+    {
+      "id": "wall-broker_suite-chair_suite-end",
+      "x": 69,
+      "z": 8.0,
+      "w": 0.18,
+      "d": 8,
+      "h": 3.35,
+      "y": 7.0,
+      "floor": 2
+    },
+    {
+      "id": "wall-broker_suite-banquet-end",
+      "x": 60.0,
+      "z": 12,
+      "w": 10,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 7.0,
+      "floor": 2
+    },
+    {
+      "id": "wall-broker_suite-gallery-0",
+      "x": 65.5625,
+      "z": 12,
+      "w": 1.125,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 7.0,
+      "floor": 2
+    },
+    {
+      "id": "wall-broker_suite-gallery-end",
+      "x": 68.4375,
+      "z": 12,
+      "w": 1.125,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 7.0,
+      "floor": 2
+    },
+    {
+      "id": "wall-chair_suite-gallery-0",
+      "x": 71.5625,
+      "z": 12,
+      "w": 5.125,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 7.0,
+      "floor": 2
+    },
+    {
+      "id": "wall-chair_suite-gallery-end",
+      "x": 78.9375,
+      "z": 12,
+      "w": 6.125,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 7.0,
+      "floor": 2
+    },
+    {
+      "id": "wall-first_class-banquet-0",
+      "x": 29,
+      "z": 12.5625,
+      "w": 0.18,
+      "d": 1.125,
+      "h": 3.35,
+      "y": 7.0,
+      "floor": 2
+    },
+    {
+      "id": "wall-first_class-banquet-end",
+      "x": 29,
+      "z": 17.4375,
+      "w": 0.18,
+      "d": 5.125,
+      "h": 3.35,
+      "y": 7.0,
+      "floor": 2
+    },
+    {
+      "id": "wall-first_class-terrace-0",
+      "x": 13.0625,
+      "z": 20,
+      "w": 26.125,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 7.0,
+      "floor": 2
+    },
+    {
+      "id": "wall-first_class-terrace-end",
+      "x": 28.4375,
+      "z": 20,
+      "w": 1.125,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 7.0,
+      "floor": 2
+    },
+    {
+      "id": "wall-banquet-gallery-0",
+      "x": 65,
+      "z": 13.4,
+      "w": 0.18,
+      "d": 2.8000000000000007,
+      "h": 3.35,
+      "y": 7.0,
+      "floor": 2
+    },
+    {
+      "id": "wall-banquet-gallery-end",
+      "x": 65,
+      "z": 18.6,
+      "w": 0.18,
+      "d": 2.8000000000000007,
+      "h": 3.35,
+      "y": 7.0,
+      "floor": 2
+    },
+    {
+      "id": "wall-banquet-terrace-0",
+      "x": 41.0625,
+      "z": 20,
+      "w": 24.125,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 7.0,
+      "floor": 2
+    },
+    {
+      "id": "wall-banquet-terrace-end",
+      "x": 59.9375,
+      "z": 20,
+      "w": 10.125,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 7.0,
+      "floor": 2
+    },
+    {
+      "id": "wall-gallery-terrace-0",
+      "x": 78.5625,
+      "z": 20,
+      "w": 27.125,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 7.0,
+      "floor": 2
+    },
+    {
+      "id": "wall-gallery-terrace-end",
+      "x": 94.9375,
+      "z": 20,
+      "w": 2.125,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 7.0,
+      "floor": 2
+    },
+    {
+      "id": "wall-port_boats-aft-0",
+      "x": 3.9,
+      "z": 4,
+      "w": 7.8,
+      "d": 0.18,
+      "h": 1.1,
+      "y": 10.5,
+      "floor": 3
+    },
+    {
+      "id": "wall-port_boats-aft-end",
+      "x": 19.1,
+      "z": 4,
+      "w": 17.8,
+      "d": 0.18,
+      "h": 1.1,
+      "y": 10.5,
+      "floor": 3
+    },
+    {
+      "id": "wall-port_boats-stack-0",
+      "x": 30.0625,
+      "z": 4,
+      "w": 4.125,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 10.5,
+      "floor": 3
+    },
+    {
+      "id": "wall-port_boats-stack-end",
+      "x": 37.9375,
+      "z": 4,
+      "w": 8.125,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 10.5,
+      "floor": 3
+    },
+    {
+      "id": "wall-port_boats-watch-0",
+      "x": 47.0625,
+      "z": 4,
+      "w": 10.125,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 10.5,
+      "floor": 3
+    },
+    {
+      "id": "wall-port_boats-watch-end",
+      "x": 55.9375,
+      "z": 4,
+      "w": 4.125,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 10.5,
+      "floor": 3
+    },
+    {
+      "id": "wall-port_boats-captain_room-end",
+      "x": 63.0,
+      "z": 4,
+      "w": 10,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 10.5,
+      "floor": 3
+    },
+    {
+      "id": "wall-port_boats-bridge-end",
+      "x": 75.0,
+      "z": 4,
+      "w": 14,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 10.5,
+      "floor": 3
+    },
+    {
+      "id": "wall-port_boats-lookout-0",
+      "x": 85.9,
+      "z": 4,
+      "w": 7.799999999999997,
+      "d": 0.18,
+      "h": 1.1,
+      "y": 10.5,
+      "floor": 3
+    },
+    {
+      "id": "wall-port_boats-lookout-end",
+      "x": 94.1,
+      "z": 4,
+      "w": 3.799999999999997,
+      "d": 0.18,
+      "h": 1.1,
+      "y": 10.5,
+      "floor": 3
+    },
+    {
+      "id": "wall-star_boats-aft-0",
+      "x": 7.4,
+      "z": 20,
+      "w": 14.8,
+      "d": 0.18,
+      "h": 1.1,
+      "y": 10.5,
+      "floor": 3
+    },
+    {
+      "id": "wall-star_boats-aft-end",
+      "x": 22.6,
+      "z": 20,
+      "w": 10.8,
+      "d": 0.18,
+      "h": 1.1,
+      "y": 10.5,
+      "floor": 3
+    },
+    {
+      "id": "wall-star_boats-stack-end",
+      "x": 35.0,
+      "z": 20,
+      "w": 14,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 10.5,
+      "floor": 3
+    },
+    {
+      "id": "wall-star_boats-watch-0",
+      "x": 44.5625,
+      "z": 20,
+      "w": 5.125,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 10.5,
+      "floor": 3
+    },
+    {
+      "id": "wall-star_boats-watch-end",
+      "x": 53.4375,
+      "z": 20,
+      "w": 9.125,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 10.5,
+      "floor": 3
+    },
+    {
+      "id": "wall-star_boats-captain_room-end",
+      "x": 63.0,
+      "z": 20,
+      "w": 10,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 10.5,
+      "floor": 3
+    },
+    {
+      "id": "wall-star_boats-lookout-0",
+      "x": 85.9,
+      "z": 20,
+      "w": 7.799999999999997,
+      "d": 0.18,
+      "h": 1.1,
+      "y": 10.5,
+      "floor": 3
+    },
+    {
+      "id": "wall-star_boats-lookout-end",
+      "x": 94.1,
+      "z": 20,
+      "w": 3.799999999999997,
+      "d": 0.18,
+      "h": 1.1,
+      "y": 10.5,
+      "floor": 3
+    },
+    {
+      "id": "wall-aft-stack-0",
+      "x": 28,
+      "z": 7.0625,
+      "w": 0.18,
+      "d": 6.125,
+      "h": 3.35,
+      "y": 10.5,
+      "floor": 3
+    },
+    {
+      "id": "wall-aft-stack-end",
+      "x": 28,
+      "z": 15.9375,
+      "w": 0.18,
+      "d": 8.125,
+      "h": 3.35,
+      "y": 10.5,
+      "floor": 3
+    },
+    {
+      "id": "wall-stack-watch-0",
+      "x": 42,
+      "z": 7.0625,
+      "w": 0.18,
+      "d": 6.125,
+      "h": 3.35,
+      "y": 10.5,
+      "floor": 3
+    },
+    {
+      "id": "wall-stack-watch-end",
+      "x": 42,
+      "z": 15.9375,
+      "w": 0.18,
+      "d": 8.125,
+      "h": 3.35,
+      "y": 10.5,
+      "floor": 3
+    },
+    {
+      "id": "wall-watch-captain_room-0",
+      "x": 58,
+      "z": 6.5625,
+      "w": 0.18,
+      "d": 5.125,
+      "h": 3.35,
+      "y": 10.5,
+      "floor": 3
+    },
+    {
+      "id": "wall-captain_room-bridge-0",
+      "x": 68,
+      "z": 6.5625,
+      "w": 0.18,
+      "d": 5.125,
+      "h": 3.35,
+      "y": 10.5,
+      "floor": 3
+    },
+    {
+      "id": "wall-bridge-lookout-0",
+      "x": 82,
+      "z": 7.0625,
+      "w": 0.18,
+      "d": 6.125,
+      "h": 3.35,
+      "y": 10.5,
+      "floor": 3
+    },
+    {
+      "id": "wall-bridge-lookout-end",
+      "x": 82,
+      "z": 15.9375,
+      "w": 0.18,
+      "d": 8.125,
+      "h": 3.35,
+      "y": 10.5,
+      "floor": 3
+    },
+    {
+      "id": "rail-0-x-0",
+      "x": 0,
+      "z": 12.0,
+      "w": 0.18,
+      "d": 24,
+      "h": 3.35,
+      "y": 0.0,
+      "floor": 0
+    },
+    {
+      "id": "rail-0-x-96",
+      "x": 96,
+      "z": 12.0,
+      "w": 0.18,
+      "d": 24,
+      "h": 3.35,
+      "y": 0.0,
+      "floor": 0
+    },
+    {
+      "id": "rail-0-z-0",
+      "x": 48.0,
+      "z": 0,
+      "w": 96,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 0.0,
+      "floor": 0
+    },
+    {
+      "id": "rail-0-z-24",
+      "x": 48.0,
+      "z": 24,
+      "w": 96,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 0.0,
+      "floor": 0
+    },
+    {
+      "id": "rail-1-x-0",
+      "x": 0,
+      "z": 12.0,
+      "w": 0.18,
+      "d": 24,
+      "h": 1.08,
+      "y": 3.5,
+      "floor": 1
+    },
+    {
+      "id": "rail-1-x-96",
+      "x": 96,
+      "z": 12.0,
+      "w": 0.18,
+      "d": 24,
+      "h": 1.08,
+      "y": 3.5,
+      "floor": 1
+    },
+    {
+      "id": "rail-1-z-0",
+      "x": 48.0,
+      "z": 0,
+      "w": 96,
+      "d": 0.18,
+      "h": 1.08,
+      "y": 3.5,
+      "floor": 1
+    },
+    {
+      "id": "rail-1-z-24",
+      "x": 48.0,
+      "z": 24,
+      "w": 96,
+      "d": 0.18,
+      "h": 1.08,
+      "y": 3.5,
+      "floor": 1
+    },
+    {
+      "id": "rail-2-x-0",
+      "x": 0,
+      "z": 12.0,
+      "w": 0.18,
+      "d": 24,
+      "h": 1.08,
+      "y": 7.0,
+      "floor": 2
+    },
+    {
+      "id": "rail-2-x-96",
+      "x": 96,
+      "z": 12.0,
+      "w": 0.18,
+      "d": 24,
+      "h": 1.08,
+      "y": 7.0,
+      "floor": 2
+    },
+    {
+      "id": "rail-2-z-0",
+      "x": 48.0,
+      "z": 0,
+      "w": 96,
+      "d": 0.18,
+      "h": 1.08,
+      "y": 7.0,
+      "floor": 2
+    },
+    {
+      "id": "rail-2-z-24",
+      "x": 48.0,
+      "z": 24,
+      "w": 96,
+      "d": 0.18,
+      "h": 1.08,
+      "y": 7.0,
+      "floor": 2
+    },
+    {
+      "id": "rail-3-x-0",
+      "x": 0,
+      "z": 12.0,
+      "w": 0.18,
+      "d": 24,
+      "h": 1.08,
+      "y": 10.5,
+      "floor": 3
+    },
+    {
+      "id": "rail-3-x-96",
+      "x": 96,
+      "z": 12.0,
+      "w": 0.18,
+      "d": 24,
+      "h": 1.08,
+      "y": 10.5,
+      "floor": 3
+    },
+    {
+      "id": "rail-3-z-0",
+      "x": 48.0,
+      "z": 0,
+      "w": 96,
+      "d": 0.18,
+      "h": 1.08,
+      "y": 10.5,
+      "floor": 3
+    },
+    {
+      "id": "rail-3-z-24",
+      "x": 48.0,
+      "z": 24,
+      "w": 96,
+      "d": 0.18,
+      "h": 1.08,
+      "y": 10.5,
+      "floor": 3
+    },
+    {
+      "id": "cabin-0-side",
+      "x": 2,
+      "z": 17.7,
+      "w": 0.18,
+      "d": 4.399999999999999,
+      "h": 3.35,
+      "y": 7.0,
+      "floor": 2
+    },
+    {
+      "id": "cabin-0-front",
+      "x": 2.575,
+      "z": 15.5,
+      "w": 1.15,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 7.0,
+      "floor": 2
+    },
+    {
+      "id": "cabin-1-side",
+      "x": 6,
+      "z": 17.7,
+      "w": 0.18,
+      "d": 4.399999999999999,
+      "h": 3.35,
+      "y": 7.0,
+      "floor": 2
+    },
+    {
+      "id": "cabin-1-front",
+      "x": 6.575,
+      "z": 15.5,
+      "w": 1.1500000000000004,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 7.0,
+      "floor": 2
+    },
+    {
+      "id": "cabin-2-side",
+      "x": 10,
+      "z": 17.7,
+      "w": 0.18,
+      "d": 4.399999999999999,
+      "h": 3.35,
+      "y": 7.0,
+      "floor": 2
+    },
+    {
+      "id": "cabin-2-front",
+      "x": 10.575,
+      "z": 15.5,
+      "w": 1.1500000000000004,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 7.0,
+      "floor": 2
+    },
+    {
+      "id": "cabin-3-side",
+      "x": 14,
+      "z": 17.7,
+      "w": 0.18,
+      "d": 4.399999999999999,
+      "h": 3.35,
+      "y": 7.0,
+      "floor": 2
+    },
+    {
+      "id": "cabin-3-front",
+      "x": 14.575,
+      "z": 15.5,
+      "w": 1.1500000000000004,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 7.0,
+      "floor": 2
+    },
+    {
+      "id": "cabin-4-side",
+      "x": 18,
+      "z": 17.7,
+      "w": 0.18,
+      "d": 4.399999999999999,
+      "h": 3.35,
+      "y": 7.0,
+      "floor": 2
+    },
+    {
+      "id": "cabin-4-front",
+      "x": 18.575,
+      "z": 15.5,
+      "w": 1.1499999999999986,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 7.0,
+      "floor": 2
+    },
+    {
+      "id": "cabin-5-side",
+      "x": 22,
+      "z": 17.7,
+      "w": 0.18,
+      "d": 4.399999999999999,
+      "h": 3.35,
+      "y": 7.0,
+      "floor": 2
+    },
+    {
+      "id": "cabin-5-front",
+      "x": 22.575,
+      "z": 15.5,
+      "w": 1.1499999999999986,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 7.0,
+      "floor": 2
+    },
+    {
+      "id": "cabin-last-side",
+      "x": 26,
+      "z": 17.7,
+      "w": 0.18,
+      "d": 4.399999999999999,
+      "h": 3.35,
+      "y": 7.0,
+      "floor": 2
+    },
+    {
+      "id": "wall-games-medical-right",
+      "x": 32,
+      "z": 17.1875,
+      "y": 3.5,
+      "w": 0.18,
+      "d": 0.625,
+      "h": 3.35,
+      "floor": 1
+    },
+    {
+      "id": "wall-games-restaurant-right",
+      "x": 32,
+      "z": 19.825,
+      "y": 3.5,
+      "w": 0.18,
+      "d": 0.3500000000000014,
+      "h": 3.35,
+      "floor": 1
+    },
+    {
+      "id": "wall-games-restaurant-left",
+      "x": 32,
+      "z": 17.675,
+      "y": 3.5,
+      "w": 0.18,
+      "d": 0.3500000000000014,
+      "h": 3.35,
+      "floor": 1
+    },
+    {
+      "id": "wall-medical-restaurant-right",
+      "x": 44,
+      "z": 17.1875,
+      "y": 3.5,
+      "w": 0.18,
+      "d": 0.625,
+      "h": 3.35,
+      "floor": 1
+    },
+    {
+      "id": "wall-medical-lobby",
+      "x": 38.0,
+      "z": 17.5,
+      "y": 3.5,
+      "w": 12,
+      "d": 0.18,
+      "h": 3.35,
+      "floor": 1
+    },
+    {
+      "id": "wall-watch-captain-right",
+      "x": 58,
+      "z": 11.4375,
+      "y": 10.5,
+      "w": 0.18,
+      "d": 1.125,
+      "h": 3.35,
+      "floor": 3
+    },
+    {
+      "id": "wall-captain-bridge-right",
+      "x": 68,
+      "z": 11.4375,
+      "y": 10.5,
+      "w": 0.18,
+      "d": 1.125,
+      "h": 3.35,
+      "floor": 3
+    },
+    {
+      "id": "wall-captain-watch-north",
+      "x": 63.0,
+      "z": 12,
+      "y": 10.5,
+      "w": 10,
+      "d": 0.18,
+      "h": 3.35,
+      "floor": 3
+    },
+    {
+      "id": "wall-watch-bridge-near",
+      "x": 68,
+      "z": 13.0,
+      "y": 10.5,
+      "w": 0.18,
+      "d": 2,
+      "h": 3.35,
+      "floor": 3
+    },
+    {
+      "id": "wall-watch-bridge-far",
+      "x": 68,
+      "z": 18.2,
+      "y": 10.5,
+      "w": 0.18,
+      "d": 3.6000000000000014,
+      "h": 3.35,
+      "floor": 3
+    },
+    {
+      "id": "wall-bridge-wing-left",
+      "x": 69.45,
+      "z": 20,
+      "y": 10.5,
+      "w": 2.9000000000000057,
+      "d": 0.18,
+      "h": 3.35,
+      "floor": 3
+    },
+    {
+      "id": "wall-bridge-wing-right",
+      "x": 77.3,
+      "z": 20,
+      "y": 10.5,
+      "w": 9.400000000000006,
+      "d": 0.18,
+      "h": 3.35,
+      "floor": 3
+    },
+    {
+      "id": "wall-bridge-wing-sill",
+      "x": 71.75,
+      "z": 20,
+      "y": 10.5,
+      "w": 1.6999999999999886,
+      "d": 0.18,
+      "h": 1.1,
+      "floor": 3
+    },
+    {
+      "id": "wall-closed-first_class-banquet",
+      "x": 29,
+      "y": 7.0,
+      "z": 14,
+      "floor": 2,
+      "h": 3.35,
+      "w": 0.18,
+      "d": 1.75
+    },
+    {
+      "id": "wall-closed-bath_rest-banquet",
+      "x": 34,
+      "y": 7.0,
+      "z": 12,
+      "floor": 2,
+      "h": 3.35,
+      "w": 1.75,
+      "d": 0.18
+    },
+    {
+      "id": "wall-closed-crew_living-banquet",
+      "x": 48,
+      "y": 7.0,
+      "z": 12,
+      "floor": 2,
+      "h": 3.35,
+      "w": 1.75,
+      "d": 0.18
+    },
+    {
+      "id": "wall-crew-living-second-door-end",
+      "x": 54.5,
+      "z": 4,
+      "w": 1,
+      "d": 0.18,
+      "h": 3.35,
+      "y": 7.0,
+      "floor": 2
+    }
+  ],
+  "furniture": [
+    {
+      "id": "garage-vehicle-0-0",
+      "x": 54,
+      "y": 0.0,
+      "z": 5.8,
+      "floor": 0,
+      "w": 4.5,
+      "d": 2.1,
+      "h": 1.7
+    },
+    {
+      "id": "garage-vehicle-0-1",
+      "x": 54,
+      "y": 0.0,
+      "z": 11,
+      "floor": 0,
+      "w": 4.5,
+      "d": 2.1,
+      "h": 1.7
+    },
+    {
+      "id": "garage-vehicle-0-2",
+      "x": 54,
+      "y": 0.0,
+      "z": 20,
+      "floor": 0,
+      "w": 4.5,
+      "d": 2.1,
+      "h": 1.7
+    },
+    {
+      "id": "garage-vehicle-1-0",
+      "x": 63,
+      "y": 0.0,
+      "z": 5.8,
+      "floor": 0,
+      "w": 4.5,
+      "d": 2.1,
+      "h": 1.7
+    },
+    {
+      "id": "garage-vehicle-1-1",
+      "x": 63,
+      "y": 0.0,
+      "z": 11,
+      "floor": 0,
+      "w": 4.5,
+      "d": 2.1,
+      "h": 1.7
+    },
+    {
+      "id": "garage-vehicle-1-2",
+      "x": 63,
+      "y": 0.0,
+      "z": 20,
+      "floor": 0,
+      "w": 4.5,
+      "d": 2.1,
+      "h": 1.7
+    },
+    {
+      "id": "garage-vehicle-2-0",
+      "x": 72,
+      "y": 0.0,
+      "z": 5.8,
+      "floor": 0,
+      "w": 6.1,
+      "d": 2.1,
+      "h": 2.5
+    },
+    {
+      "id": "garage-vehicle-2-1",
+      "x": 72,
+      "y": 0.0,
+      "z": 11,
+      "floor": 0,
+      "w": 6.1,
+      "d": 2.1,
+      "h": 2.5
+    },
+    {
+      "id": "garage-vehicle-2-2",
+      "x": 72,
+      "y": 0.0,
+      "z": 20,
+      "floor": 0,
+      "w": 6.1,
+      "d": 2.1,
+      "h": 2.5
+    },
+    {
+      "id": "garage-vehicle-3-0",
+      "x": 79.5,
+      "y": 0.0,
+      "z": 5.8,
+      "floor": 0,
+      "w": 4.5,
+      "d": 2.1,
+      "h": 1.7
+    },
+    {
+      "id": "garage-vehicle-3-1",
+      "x": 81,
+      "y": 0.0,
+      "z": 11,
+      "floor": 0,
+      "w": 4.5,
+      "d": 2.1,
+      "h": 1.7
+    },
+    {
+      "id": "garage-vehicle-3-2",
+      "x": 81,
+      "y": 0.0,
+      "z": 20,
+      "floor": 0,
+      "w": 4.5,
+      "d": 2.1,
+      "h": 1.7
+    },
+    {
+      "id": "garage-vehicle-4-0",
+      "x": 90,
+      "y": 0.0,
+      "z": 5.8,
+      "floor": 0,
+      "w": 4.5,
+      "d": 2.1,
+      "h": 1.7
+    },
+    {
+      "id": "garage-vehicle-4-1",
+      "x": 90,
+      "y": 0.0,
+      "z": 11,
+      "floor": 0,
+      "w": 4.5,
+      "d": 2.1,
+      "h": 1.7
+    },
+    {
+      "id": "garage-vehicle-4-2",
+      "x": 90,
+      "y": 0.0,
+      "z": 20,
+      "floor": 0,
+      "w": 4.5,
+      "d": 2.1,
+      "h": 1.7
+    },
+    {
+      "id": "engine-20",
+      "x": 20,
+      "y": 0.0,
+      "z": 11,
+      "floor": 0,
+      "w": 5,
+      "d": 5,
+      "h": 2.5
+    },
+    {
+      "id": "engine-30",
+      "x": 30,
+      "y": 0.0,
+      "z": 11,
+      "floor": 0,
+      "w": 5,
+      "d": 5,
+      "h": 2.5
+    },
+    {
+      "id": "restaurant-divider-52",
+      "x": 52,
+      "y": 3.5,
+      "z": 16,
+      "floor": 1,
+      "w": 0.45,
+      "d": 3.3,
+      "h": 1.7
+    },
+    {
+      "id": "restaurant-divider-61",
+      "x": 61,
+      "y": 3.5,
+      "z": 16,
+      "floor": 1,
+      "w": 0.45,
+      "d": 3.3,
+      "h": 1.7
+    },
+    {
+      "id": "restaurant-divider-70",
+      "x": 70,
+      "y": 3.5,
+      "z": 16,
+      "floor": 1,
+      "w": 0.45,
+      "d": 3.3,
+      "h": 1.7
+    },
+    {
+      "id": "berth-16",
+      "x": 16,
+      "y": 3.5,
+      "z": 8,
+      "floor": 1,
+      "w": 1.8,
+      "d": 2.4,
+      "h": 1.75
+    },
+    {
+      "id": "berth-20",
+      "x": 20,
+      "y": 3.5,
+      "z": 8,
+      "floor": 1,
+      "w": 1.8,
+      "d": 2.4,
+      "h": 1.75
+    },
+    {
+      "id": "berth-24",
+      "x": 24,
+      "y": 3.5,
+      "z": 8,
+      "floor": 1,
+      "w": 1.8,
+      "d": 2.4,
+      "h": 1.75
+    },
+    {
+      "id": "berth-28",
+      "x": 28,
+      "y": 3.5,
+      "z": 8,
+      "floor": 1,
+      "w": 1.8,
+      "d": 2.4,
+      "h": 1.75
+    },
+    {
+      "id": "bath-partition-7",
+      "x": 7,
+      "y": 7.0,
+      "z": 8.3,
+      "floor": 2,
+      "w": 0.25,
+      "d": 3,
+      "h": 1.8
+    },
+    {
+      "id": "bath-partition-13",
+      "x": 13,
+      "y": 7.0,
+      "z": 8.3,
+      "floor": 2,
+      "w": 0.25,
+      "d": 3,
+      "h": 1.8
+    },
+    {
+      "id": "bath-partition-19",
+      "x": 19,
+      "y": 7.0,
+      "z": 8.3,
+      "floor": 2,
+      "w": 0.25,
+      "d": 3,
+      "h": 1.8
+    },
+    {
+      "id": "banquet-divider-34",
+      "x": 34,
+      "y": 7.0,
+      "z": 17.6,
+      "floor": 2,
+      "w": 0.45,
+      "d": 2,
+      "h": 1.65
+    },
+    {
+      "id": "banquet-divider-43",
+      "x": 43,
+      "y": 7.0,
+      "z": 17.6,
+      "floor": 2,
+      "w": 0.45,
+      "d": 2,
+      "h": 1.65
+    },
+    {
+      "id": "banquet-divider-51",
+      "x": 51,
+      "y": 7.0,
+      "z": 17.6,
+      "floor": 2,
+      "w": 0.45,
+      "d": 2,
+      "h": 1.65
+    },
+    {
+      "id": "banquet-divider-59",
+      "x": 59,
+      "y": 7.0,
+      "z": 17.6,
+      "floor": 2,
+      "w": 0.45,
+      "d": 2,
+      "h": 1.65
+    },
+    {
+      "id": "aft-windbreak-10",
+      "x": 10,
+      "y": 10.5,
+      "z": 11,
+      "floor": 3,
+      "w": 0.5,
+      "d": 4.2,
+      "h": 1.75
+    },
+    {
+      "id": "aft-windbreak-20",
+      "x": 20,
+      "y": 10.5,
+      "z": 11,
+      "floor": 3,
+      "w": 0.5,
+      "d": 4.2,
+      "h": 1.75
+    },
+    {
+      "id": "aft-windbreak-27",
+      "x": 27,
+      "y": 10.5,
+      "z": 11,
+      "floor": 3,
+      "w": 0.5,
+      "d": 4.2,
+      "h": 1.75
+    },
+    {
+      "id": "terrace-screen-17",
+      "x": 17,
+      "y": 7.0,
+      "z": 21,
+      "floor": 2,
+      "w": 0.4,
+      "d": 1.05,
+      "h": 1.7
+    },
+    {
+      "id": "terrace-screen-37",
+      "x": 37,
+      "y": 7.0,
+      "z": 21,
+      "floor": 2,
+      "w": 0.4,
+      "d": 1.05,
+      "h": 1.7
+    },
+    {
+      "id": "terrace-screen-61",
+      "x": 61,
+      "y": 7.0,
+      "z": 21,
+      "floor": 2,
+      "w": 0.4,
+      "d": 1.05,
+      "h": 1.7
+    },
+    {
+      "id": "terrace-screen-84",
+      "x": 84,
+      "y": 7.0,
+      "z": 21,
+      "floor": 2,
+      "w": 0.4,
+      "d": 1.05,
+      "h": 1.7
+    },
+    {
+      "id": "deck-screen-1-33-2",
+      "x": 33,
+      "y": 3.5,
+      "z": 1.05,
+      "floor": 1,
+      "w": 0.35,
+      "d": 1,
+      "h": 1.8
+    },
+    {
+      "id": "deck-screen-1-52-2",
+      "x": 52,
+      "y": 3.5,
+      "z": 1.05,
+      "floor": 1,
+      "w": 0.35,
+      "d": 1,
+      "h": 1.8
+    },
+    {
+      "id": "deck-screen-1-85-2",
+      "x": 85,
+      "y": 3.5,
+      "z": 1.05,
+      "floor": 1,
+      "w": 0.35,
+      "d": 1,
+      "h": 1.8
+    },
+    {
+      "id": "deck-screen-1-33-22",
+      "x": 33,
+      "y": 3.5,
+      "z": 21.05,
+      "floor": 1,
+      "w": 0.35,
+      "d": 1,
+      "h": 1.8
+    },
+    {
+      "id": "deck-screen-1-52-22",
+      "x": 52,
+      "y": 3.5,
+      "z": 21.05,
+      "floor": 1,
+      "w": 0.35,
+      "d": 1,
+      "h": 1.8
+    },
+    {
+      "id": "deck-screen-1-85-22",
+      "x": 85,
+      "y": 3.5,
+      "z": 21.05,
+      "floor": 1,
+      "w": 0.35,
+      "d": 1,
+      "h": 1.8
+    },
+    {
+      "id": "deck-screen-3-33-2",
+      "x": 33,
+      "y": 10.5,
+      "z": 1.05,
+      "floor": 3,
+      "w": 0.35,
+      "d": 1,
+      "h": 1.8
+    },
+    {
+      "id": "deck-screen-3-52-2",
+      "x": 52,
+      "y": 10.5,
+      "z": 1.05,
+      "floor": 3,
+      "w": 0.35,
+      "d": 1,
+      "h": 1.8
+    },
+    {
+      "id": "deck-screen-3-85-2",
+      "x": 85,
+      "y": 10.5,
+      "z": 1.05,
+      "floor": 3,
+      "w": 0.35,
+      "d": 1,
+      "h": 1.8
+    },
+    {
+      "id": "deck-screen-3-33-22",
+      "x": 33,
+      "y": 10.5,
+      "z": 21.05,
+      "floor": 3,
+      "w": 0.35,
+      "d": 1,
+      "h": 1.8
+    },
+    {
+      "id": "deck-screen-3-52-22",
+      "x": 52,
+      "y": 10.5,
+      "z": 21.05,
+      "floor": 3,
+      "w": 0.35,
+      "d": 1,
+      "h": 1.8
+    },
+    {
+      "id": "deck-screen-3-85-22",
+      "x": 85,
+      "y": 10.5,
+      "z": 21.05,
+      "floor": 3,
+      "w": 0.35,
+      "d": 1,
+      "h": 1.8
+    },
+    {
+      "id": "crew-corridor-screen-21",
+      "x": 21,
+      "y": 7.0,
+      "z": 3.05,
+      "floor": 2,
+      "w": 0.35,
+      "d": 1.05,
+      "h": 1.65
+    },
+    {
+      "id": "crew-corridor-screen-38",
+      "x": 38,
+      "y": 7.0,
+      "z": 3.05,
+      "floor": 2,
+      "w": 0.35,
+      "d": 1.05,
+      "h": 1.65
+    },
+    {
+      "id": "crew-corridor-screen-59",
+      "x": 59,
+      "y": 7.0,
+      "z": 3.05,
+      "floor": 2,
+      "w": 0.35,
+      "d": 1.05,
+      "h": 1.65
+    },
+    {
+      "id": "crew-corridor-screen-81",
+      "x": 81,
+      "y": 7.0,
+      "z": 3.05,
+      "floor": 2,
+      "w": 0.35,
+      "d": 1.05,
+      "h": 1.65
+    },
+    {
+      "id": "gallery-planter-70",
+      "x": 70,
+      "y": 7.0,
+      "z": 15.3,
+      "floor": 2,
+      "w": 0.8,
+      "d": 0.8,
+      "h": 1.6
+    },
+    {
+      "id": "gallery-planter-75",
+      "x": 75,
+      "y": 7.0,
+      "z": 15.3,
+      "floor": 2,
+      "w": 0.8,
+      "d": 0.8,
+      "h": 1.6
+    },
+    {
+      "id": "gallery-planter-80",
+      "x": 80,
+      "y": 7.0,
+      "z": 15.3,
+      "floor": 2,
+      "w": 0.8,
+      "d": 0.8,
+      "h": 1.6
+    },
+    {
+      "id": "cabin-0-bunk",
+      "x": 4,
+      "y": 7.0,
+      "z": 18.5,
+      "floor": 2,
+      "w": 1.6,
+      "d": 1.6,
+      "h": 1.15
+    },
+    {
+      "id": "cabin-1-bunk",
+      "x": 8,
+      "y": 7.0,
+      "z": 18.5,
+      "floor": 2,
+      "w": 1.6,
+      "d": 1.6,
+      "h": 1.15
+    },
+    {
+      "id": "cabin-2-bunk",
+      "x": 12,
+      "y": 7.0,
+      "z": 18.5,
+      "floor": 2,
+      "w": 1.6,
+      "d": 1.6,
+      "h": 1.15
+    },
+    {
+      "id": "cabin-3-bunk",
+      "x": 16,
+      "y": 7.0,
+      "z": 18.5,
+      "floor": 2,
+      "w": 1.6,
+      "d": 1.6,
+      "h": 1.15
+    },
+    {
+      "id": "cabin-4-bunk",
+      "x": 20,
+      "y": 7.0,
+      "z": 18.5,
+      "floor": 2,
+      "w": 1.6,
+      "d": 1.6,
+      "h": 1.15
+    },
+    {
+      "id": "cabin-5-bunk",
+      "x": 24,
+      "y": 7.0,
+      "z": 18.5,
+      "floor": 2,
+      "w": 1.6,
+      "d": 1.6,
+      "h": 1.15
+    },
+    {
+      "id": "locker-ferry-1",
+      "x": 4,
+      "y": 0.0,
+      "z": 17,
+      "floor": 0,
+      "w": 0.9,
+      "d": 0.62,
+      "h": 1.95,
+      "prefab": "locker"
+    },
+    {
+      "id": "locker-ferry-2",
+      "x": 19,
+      "y": 0.0,
+      "z": 20,
+      "floor": 0,
+      "w": 0.9,
+      "d": 0.62,
+      "h": 1.95,
+      "prefab": "locker"
+    },
+    {
+      "id": "locker-ferry-3",
+      "x": 39,
+      "y": 0.0,
+      "z": 2,
+      "floor": 0,
+      "w": 0.9,
+      "d": 0.62,
+      "h": 1.95,
+      "prefab": "locker"
+    },
+    {
+      "id": "locker-ferry-4",
+      "x": 44,
+      "y": 0.0,
+      "z": 22,
+      "floor": 0,
+      "w": 0.9,
+      "d": 0.62,
+      "h": 1.95,
+      "prefab": "locker"
+    },
+    {
+      "id": "locker-ferry-5",
+      "x": 13,
+      "y": 3.5,
+      "z": 5,
+      "floor": 1,
+      "w": 0.9,
+      "d": 0.62,
+      "h": 1.95,
+      "prefab": "locker"
+    },
+    {
+      "id": "locker-ferry-6",
+      "x": 34,
+      "y": 3.5,
+      "z": 10.8,
+      "floor": 1,
+      "w": 0.9,
+      "d": 0.62,
+      "h": 1.95,
+      "prefab": "locker"
+    },
+    {
+      "id": "locker-ferry-7",
+      "x": 47,
+      "y": 3.5,
+      "z": 10.8,
+      "floor": 1,
+      "w": 0.9,
+      "d": 0.62,
+      "h": 1.95,
+      "prefab": "locker"
+    },
+    {
+      "id": "locker-ferry-8",
+      "x": 58,
+      "y": 3.5,
+      "z": 10.8,
+      "floor": 1,
+      "w": 0.9,
+      "d": 0.62,
+      "h": 1.95,
+      "prefab": "locker"
+    },
+    {
+      "id": "locker-ferry-9",
+      "x": 79,
+      "y": 3.5,
+      "z": 5,
+      "floor": 1,
+      "w": 0.9,
+      "d": 0.62,
+      "h": 1.95,
+      "prefab": "locker"
+    },
+    {
+      "id": "locker-ferry-10",
+      "x": 10,
+      "y": 7.0,
+      "z": 10.5,
+      "floor": 2,
+      "w": 0.9,
+      "d": 0.62,
+      "h": 1.95,
+      "prefab": "locker"
+    },
+    {
+      "id": "locker-ferry-11",
+      "x": 52,
+      "y": 7.0,
+      "z": 10.6,
+      "floor": 2,
+      "w": 0.9,
+      "d": 0.62,
+      "h": 1.95,
+      "prefab": "locker"
+    },
+    {
+      "id": "locker-ferry-12",
+      "x": 72,
+      "y": 7.0,
+      "z": 5,
+      "floor": 2,
+      "w": 0.9,
+      "d": 0.62,
+      "h": 1.95,
+      "prefab": "locker"
+    },
+    {
+      "id": "locker-ferry-13",
+      "x": 65,
+      "y": 7.0,
+      "z": 10,
+      "floor": 2,
+      "w": 0.9,
+      "d": 0.62,
+      "h": 1.95,
+      "prefab": "locker"
+    },
+    {
+      "id": "locker-ferry-14",
+      "x": 62,
+      "y": 10.5,
+      "z": 15,
+      "floor": 3,
+      "w": 0.9,
+      "d": 0.62,
+      "h": 1.95,
+      "prefab": "locker"
+    },
+    {
+      "id": "locker-ferry-15",
+      "x": 18,
+      "y": 10.5,
+      "z": 6,
+      "floor": 3,
+      "w": 0.9,
+      "d": 0.62,
+      "h": 1.95,
+      "prefab": "locker"
+    },
+    {
+      "id": "locker-ferry-16",
+      "x": 91,
+      "y": 10.5,
+      "z": 3.4,
+      "floor": 3,
+      "w": 0.9,
+      "d": 0.62,
+      "h": 1.95,
+      "prefab": "locker"
+    },
+    {
+      "id": "control-console",
+      "x": 46.5,
+      "y": 0.0,
+      "z": 9,
+      "floor": 0,
+      "w": 1.1,
+      "d": 3,
+      "h": 1.2
+    },
+    {
+      "id": "crew-spare",
+      "x": 49,
+      "y": 7.0,
+      "z": 4.6,
+      "floor": 2,
+      "w": 3,
+      "d": 0.55,
+      "h": 1.9
+    },
+    {
+      "id": "starboat-cradle",
+      "x": 92,
+      "y": 10.5,
+      "z": 21,
+      "floor": 3,
+      "w": 0.7,
+      "d": 1,
+      "h": 1.65
+    },
+    {
+      "id": "portboat-cradle",
+      "x": 87,
+      "y": 10.5,
+      "z": 3.1,
+      "floor": 3,
+      "w": 0.7,
+      "d": 1,
+      "h": 1.65
+    },
+    {
+      "id": "lookout-bench-row",
+      "x": 89,
+      "y": 10.5,
+      "z": 10,
+      "floor": 3,
+      "w": 1.25,
+      "d": 4,
+      "h": 1.6
+    },
+    {
+      "id": "stack-machinery",
+      "x": 38.5,
+      "y": 10.5,
+      "z": 13.9,
+      "floor": 3,
+      "w": 3,
+      "d": 2.3,
+      "h": 1.9
+    },
+    {
+      "id": "bridge-console-bank",
+      "x": 76.5,
+      "y": 10.5,
+      "z": 8,
+      "floor": 3,
+      "w": 4,
+      "d": 1.2,
+      "h": 1.55
+    },
+    {
+      "id": "steering-actuator-a",
+      "x": 4,
+      "y": 0.0,
+      "z": 11,
+      "floor": 0,
+      "w": 2,
+      "d": 2,
+      "h": 1.72
+    },
+    {
+      "id": "steering-actuator-b",
+      "x": 8,
+      "y": 0.0,
+      "z": 14,
+      "floor": 0,
+      "w": 2,
+      "d": 2,
+      "h": 1.72
+    },
+    {
+      "id": "mooring-windbreak-a",
+      "x": 7.6,
+      "y": 3.5,
+      "z": 5,
+      "floor": 1,
+      "w": 0.5,
+      "d": 2.5,
+      "h": 1.72
+    },
+    {
+      "id": "mooring-windbreak-b",
+      "x": 8,
+      "y": 3.5,
+      "z": 15,
+      "floor": 1,
+      "w": 0.5,
+      "d": 2.5,
+      "h": 1.72
+    },
+    {
+      "id": "game-cabinets-a",
+      "x": 18,
+      "y": 3.5,
+      "z": 17.4,
+      "floor": 1,
+      "w": 3,
+      "d": 0.6,
+      "h": 1.72
+    },
+    {
+      "id": "game-cabinets-b",
+      "x": 28.5,
+      "y": 3.5,
+      "z": 16.9,
+      "floor": 1,
+      "w": 2,
+      "d": 0.6,
+      "h": 1.72
+    },
+    {
+      "id": "atrium-screen-a",
+      "x": 77.3,
+      "y": 3.5,
+      "z": 14.25,
+      "floor": 1,
+      "w": 1.1,
+      "d": 0.6,
+      "h": 1.72
+    },
+    {
+      "id": "atrium-screen-b",
+      "x": 94.5,
+      "y": 3.5,
+      "z": 14.25,
+      "floor": 1,
+      "w": 1.2,
+      "d": 0.6,
+      "h": 1.72
+    },
+    {
+      "id": "first-class-linen",
+      "x": 27.3,
+      "y": 7.0,
+      "z": 16.9,
+      "floor": 2,
+      "w": 0.45,
+      "d": 1.1,
+      "h": 1.72
+    },
+    {
+      "id": "first-class-divider",
+      "x": 2,
+      "y": 7.0,
+      "z": 14.6,
+      "floor": 2,
+      "w": 0.5,
+      "d": 1,
+      "h": 1.72
+    },
+    {
+      "id": "stack-condenser",
+      "x": 31,
+      "y": 10.5,
+      "z": 8.2,
+      "floor": 3,
+      "w": 2.1,
+      "d": 1.3,
+      "h": 1.72
+    },
+    {
+      "id": "watch-rack-a",
+      "x": 55,
+      "y": 10.5,
+      "z": 16.4,
+      "floor": 3,
+      "w": 0.75,
+      "d": 2.2,
+      "h": 1.72
+    },
+    {
+      "id": "watch-rack-b",
+      "x": 62.5,
+      "y": 10.5,
+      "z": 17.7,
+      "floor": 3,
+      "w": 0.75,
+      "d": 2.2,
+      "h": 1.72
+    },
+    {
+      "id": "bridge-chart-case",
+      "x": 78,
+      "y": 10.5,
+      "z": 15,
+      "floor": 3,
+      "w": 3,
+      "d": 0.55,
+      "h": 1.72
+    },
+    {
+      "id": "lookout-screen",
+      "x": 91.6,
+      "y": 10.5,
+      "z": 14.7,
+      "floor": 3,
+      "w": 0.5,
+      "d": 2.55,
+      "h": 1.72
+    }
+  ],
+  "stairs": [
+    {
+      "id": "front_guest",
+      "a": "garage",
+      "b": "atrium",
+      "style": "public",
+      "minX": 79,
+      "maxX": 88,
+      "minZ": 15,
+      "maxZ": 17.5,
+      "low": 0.0,
+      "high": 3.5,
+      "rise": "+x",
+      "floor": 0
+    },
+    {
+      "id": "front_crew_lower",
+      "a": "garage",
+      "b": "info",
+      "style": "staff",
+      "minX": 83,
+      "maxX": 92,
+      "minZ": 5.5,
+      "maxZ": 8,
+      "low": 0.0,
+      "high": 3.5,
+      "rise": "+x",
+      "floor": 0
+    },
+    {
+      "id": "rear_engine_lower",
+      "a": "engine",
+      "b": "crew_change",
+      "style": "staff",
+      "minX": 37.5,
+      "maxX": 47.5,
+      "minZ": 5,
+      "maxZ": 7.5,
+      "low": 0.0,
+      "high": 3.5,
+      "rise": "+x",
+      "floor": 0
+    },
+    {
+      "id": "grand",
+      "a": "atrium",
+      "b": "gallery",
+      "style": "public",
+      "minX": 77,
+      "maxX": 86,
+      "minZ": 17.5,
+      "maxZ": 20,
+      "low": 3.5,
+      "high": 7.0,
+      "rise": "+x",
+      "floor": 1
+    },
+    {
+      "id": "front_crew_upper",
+      "a": "info",
+      "b": "crew_hall",
+      "style": "staff",
+      "minX": 83,
+      "maxX": 92,
+      "minZ": 8.5,
+      "maxZ": 11,
+      "low": 3.5,
+      "high": 7.0,
+      "rise": "+x",
+      "floor": 1
+    },
+    {
+      "id": "rear_engine_upper",
+      "a": "laundry",
+      "b": "crew_hall",
+      "style": "staff",
+      "minX": 34.2,
+      "maxX": 36.6,
+      "minZ": 2,
+      "maxZ": 10.5,
+      "low": 3.5,
+      "high": 7.0,
+      "rise": "-z",
+      "floor": 1
+    },
+    {
+      "id": "star_lower",
+      "a": "star_walk",
+      "b": "terrace",
+      "style": "outdoor",
+      "minX": 59,
+      "maxX": 68,
+      "minZ": 20.6,
+      "maxZ": 23.4,
+      "low": 3.5,
+      "high": 7.0,
+      "rise": "+x",
+      "floor": 1
+    },
+    {
+      "id": "port_lower",
+      "a": "port_walk",
+      "b": "crew_hall",
+      "style": "outdoor",
+      "minX": 20,
+      "maxX": 29,
+      "minZ": 0.6,
+      "maxZ": 3.4,
+      "low": 3.5,
+      "high": 7.0,
+      "rise": "+x",
+      "floor": 1
+    },
+    {
+      "id": "star_upper",
+      "a": "terrace",
+      "b": "star_boats",
+      "style": "outdoor",
+      "minX": 73.5,
+      "maxX": 82.5,
+      "minZ": 21.05,
+      "maxZ": 23.65,
+      "low": 7.0,
+      "high": 10.5,
+      "rise": "+x",
+      "floor": 2
+    },
+    {
+      "id": "port_upper",
+      "a": "crew_hall",
+      "b": "port_boats",
+      "style": "outdoor",
+      "minX": 66,
+      "maxX": 75,
+      "minZ": 0.6,
+      "maxZ": 3.4,
+      "low": 7.0,
+      "high": 10.5,
+      "rise": "+x",
+      "floor": 2
+    },
+    {
+      "id": "watch_stair",
+      "a": "crew_living",
+      "b": "watch",
+      "style": "staff",
+      "minX": 45,
+      "maxX": 47.5,
+      "minZ": 5.5,
+      "maxZ": 14.5,
+      "low": 7.0,
+      "high": 10.5,
+      "rise": "+z",
+      "floor": 2
+    }
+  ],
+  "traversals": [
+    {
+      "id": "emergency",
+      "kind": "ladder",
+      "a": "garage",
+      "b": "port_walk",
+      "start": {
+        "x": 58,
+        "y": 0.0,
+        "z": 2.9
+      },
+      "end": {
+        "x": 58,
+        "y": 3.5,
+        "z": 2.9
+      },
+      "via": [
+        {
+          "x": 58,
+          "y": 0.0,
+          "z": 1.5
+        },
+        {
+          "x": 58,
+          "y": 3.5,
+          "z": 1.5
+        }
+      ],
+      "facing": 3.14159265,
+      "users": [
+        "deckhand1",
+        "deckhand2"
+      ]
+    },
+    {
+      "id": "steering_ladder",
+      "kind": "ladder",
+      "a": "steering",
+      "b": "mooring",
+      "start": {
+        "x": 6,
+        "y": 0.0,
+        "z": 8.4
+      },
+      "end": {
+        "x": 6,
+        "y": 3.5,
+        "z": 8.4
+      },
+      "via": [
+        {
+          "x": 6,
+          "y": 0.0,
+          "z": 7
+        },
+        {
+          "x": 6,
+          "y": 3.5,
+          "z": 7
+        }
+      ],
+      "facing": 3.14159265,
+      "users": [
+        "engineer1"
+      ]
+    },
+    {
+      "id": "bath_pipe",
+      "kind": "drainpipe",
+      "a": "bath",
+      "b": "aft",
+      "start": {
+        "x": 3,
+        "y": 7.0,
+        "z": 7.4
+      },
+      "end": {
+        "x": 3,
+        "y": 10.5,
+        "z": 7.4
+      },
+      "via": [
+        {
+          "x": 3,
+          "y": 7.0,
+          "z": 6
+        },
+        {
+          "x": 3,
+          "y": 10.5,
+          "z": 6
+        }
+      ],
+      "facing": 3.14159265
+    },
+    {
+      "id": "stack_ladder",
+      "kind": "ladder",
+      "a": "engine",
+      "b": "stack",
+      "start": {
+        "x": 33,
+        "y": 0.0,
+        "z": 11.4
+      },
+      "end": {
+        "x": 33,
+        "y": 10.5,
+        "z": 11.4
+      },
+      "via": [
+        {
+          "x": 33,
+          "y": 0.0,
+          "z": 10
+        },
+        {
+          "x": 33,
+          "y": 10.5,
+          "z": 10
+        }
+      ],
+      "facing": 3.14159265,
+      "users": [
+        "engineer1",
+        "engineer2"
+      ]
+    },
+    {
+      "id": "galley_duct",
+      "kind": "duct",
+      "a": "kitchen",
+      "b": "banquet",
+      "start": {
+        "x": 70,
+        "y": 3.5,
+        "z": 9.2
+      },
+      "end": {
+        "x": 62.5,
+        "y": 7.0,
+        "z": 14
+      },
+      "via": [
+        {
+          "x": 67.2,
+          "y": 3.5,
+          "z": 10
+        },
+        {
+          "x": 64,
+          "y": 7.0,
+          "z": 13
+        }
+      ],
+      "seconds": 5
+    },
+    {
+      "id": "suite_duct",
+      "kind": "duct",
+      "a": "crew_living",
+      "b": "chair_suite",
+      "start": {
+        "x": 53,
+        "y": 7.0,
+        "z": 9.6
+      },
+      "end": {
+        "x": 70.5,
+        "y": 7.0,
+        "z": 8
+      },
+      "via": [
+        {
+          "x": 56,
+          "y": 7.0,
+          "z": 9.6
+        },
+        {
+          "x": 67,
+          "y": 7.0,
+          "z": 8
+        }
+      ],
+      "seconds": 7
+    },
+    {
+      "id": "bridge_wing",
+      "kind": "ledge",
+      "a": "star_boats",
+      "b": "bridge",
+      "start": {
+        "x": 71.75,
+        "y": 10.5,
+        "z": 21.5
+      },
+      "end": {
+        "x": 71.75,
+        "y": 10.5,
+        "z": 18.5
+      },
+      "via": [
+        {
+          "x": 71.75,
+          "y": 10.5,
+          "z": 20
+        }
+      ],
+      "seconds": 2
+    },
+    {
+      "id": "suite_window",
+      "kind": "window",
+      "a": "crew_hall",
+      "b": "broker_suite",
+      "start": {
+        "x": 63,
+        "y": 7.0,
+        "z": 2.6
+      },
+      "end": {
+        "x": 63,
+        "y": 7.0,
+        "z": 5.4
+      },
+      "via": [
+        {
+          "x": 63,
+          "y": 7.945,
+          "z": 3.8
+        },
+        {
+          "x": 63,
+          "y": 7.945,
+          "z": 4.2
+        }
+      ],
+      "seconds": 2,
+      "door": "door-crew_hall-broker_suite"
+    }
+  ],
+  "geometry": {
+    "floors": [
+      {
+        "floor": 1,
+        "y": 3.5
+      },
+      {
+        "floor": 2,
+        "y": 7.0
+      },
+      {
+        "floor": 3,
+        "y": 10.5
+      }
+    ],
+    "shafts": [
+      {
+        "minX": 87,
+        "maxX": 94,
+        "minZ": 13,
+        "maxZ": 17,
+        "floor": 2
+      },
+      {
+        "minX": 57.35,
+        "maxX": 58.65,
+        "minZ": 0.85,
+        "maxZ": 2.15,
+        "floor": 1
+      },
+      {
+        "minX": 5.35,
+        "maxX": 6.65,
+        "minZ": 6.35,
+        "maxZ": 7.65,
+        "floor": 1
+      },
+      {
+        "minX": 2.35,
+        "maxX": 3.65,
+        "minZ": 5.35,
+        "maxZ": 6.65,
+        "floor": 3
+      },
+      {
+        "minX": 32.35,
+        "maxX": 33.65,
+        "minZ": 9.35,
+        "maxZ": 10.65,
+        "floor": 1
+      },
+      {
+        "minX": 32.35,
+        "maxX": 33.65,
+        "minZ": 9.35,
+        "maxZ": 10.65,
+        "floor": 2
+      },
+      {
+        "minX": 32.35,
+        "maxX": 33.65,
+        "minZ": 9.35,
+        "maxZ": 10.65,
+        "floor": 3
+      }
+    ]
+  },
+  "openings": [
+    {
+      "a": "steering",
+      "b": "engine",
+      "axis": "x",
+      "at": {
+        "x": 12,
+        "y": 0.0,
+        "z": 10
+      },
+      "kind": "door"
+    },
+    {
+      "a": "engine",
+      "b": "control",
+      "axis": "x",
+      "at": {
+        "x": 40,
+        "y": 0.0,
+        "z": 6
+      },
+      "kind": "door"
+    },
+    {
+      "a": "engine",
+      "b": "workshop",
+      "axis": "x",
+      "at": {
+        "x": 40,
+        "y": 0.0,
+        "z": 17
+      },
+      "kind": "door"
+    },
+    {
+      "a": "control",
+      "b": "garage",
+      "axis": "x",
+      "at": {
+        "x": 48,
+        "y": 0.0,
+        "z": 6
+      },
+      "kind": "restricted"
+    },
+    {
+      "a": "workshop",
+      "b": "garage",
+      "axis": "x",
+      "at": {
+        "x": 48,
+        "y": 0.0,
+        "z": 17
+      },
+      "kind": "restricted"
+    },
+    {
+      "a": "control",
+      "b": "workshop",
+      "axis": "z",
+      "at": {
+        "x": 44,
+        "y": 0.0,
+        "z": 12
+      },
+      "kind": "door"
+    },
+    {
+      "a": "mooring",
+      "b": "port_walk",
+      "axis": "x",
+      "at": {
+        "x": 12,
+        "y": 3.5,
+        "z": 2
+      },
+      "kind": "open"
+    },
+    {
+      "a": "mooring",
+      "b": "star_walk",
+      "axis": "x",
+      "at": {
+        "x": 12,
+        "y": 3.5,
+        "z": 22
+      },
+      "kind": "open"
+    },
+    {
+      "a": "berths",
+      "b": "laundry",
+      "axis": "x",
+      "at": {
+        "x": 32,
+        "y": 3.5,
+        "z": 8
+      },
+      "kind": "door"
+    },
+    {
+      "a": "laundry",
+      "b": "crew_change",
+      "axis": "x",
+      "at": {
+        "x": 44,
+        "y": 3.5,
+        "z": 8
+      },
+      "kind": "door"
+    },
+    {
+      "a": "crew_change",
+      "b": "pantry",
+      "axis": "x",
+      "at": {
+        "x": 56,
+        "y": 3.5,
+        "z": 8
+      },
+      "kind": "door"
+    },
+    {
+      "a": "pantry",
+      "b": "kitchen",
+      "axis": "x",
+      "at": {
+        "x": 68,
+        "y": 3.5,
+        "z": 8
+      },
+      "kind": "restricted"
+    },
+    {
+      "a": "kitchen",
+      "b": "info",
+      "axis": "x",
+      "at": {
+        "x": 82,
+        "y": 3.5,
+        "z": 8
+      },
+      "kind": "door"
+    },
+    {
+      "a": "games",
+      "b": "medical",
+      "axis": "x",
+      "at": {
+        "x": 32,
+        "y": 3.5,
+        "z": 16
+      },
+      "kind": "door"
+    },
+    {
+      "a": "medical",
+      "b": "restaurant",
+      "axis": "x",
+      "at": {
+        "x": 44,
+        "y": 3.5,
+        "z": 16
+      },
+      "kind": "door"
+    },
+    {
+      "a": "restaurant",
+      "b": "atrium",
+      "axis": "x",
+      "at": {
+        "x": 76,
+        "y": 3.5,
+        "z": 17
+      },
+      "kind": "open"
+    },
+    {
+      "a": "port_walk",
+      "b": "berths",
+      "axis": "z",
+      "at": {
+        "x": 22,
+        "y": 3.5,
+        "z": 4
+      },
+      "kind": "door"
+    },
+    {
+      "a": "port_walk",
+      "b": "laundry",
+      "axis": "z",
+      "at": {
+        "x": 38,
+        "y": 3.5,
+        "z": 4
+      },
+      "kind": "door"
+    },
+    {
+      "a": "port_walk",
+      "b": "info",
+      "axis": "z",
+      "at": {
+        "x": 93,
+        "y": 3.5,
+        "z": 4
+      },
+      "kind": "door"
+    },
+    {
+      "a": "berths",
+      "b": "games",
+      "axis": "z",
+      "at": {
+        "x": 21,
+        "y": 3.5,
+        "z": 12
+      },
+      "kind": "door"
+    },
+    {
+      "a": "laundry",
+      "b": "medical",
+      "axis": "z",
+      "at": {
+        "x": 39,
+        "y": 3.5,
+        "z": 12
+      },
+      "kind": "door"
+    },
+    {
+      "a": "crew_change",
+      "b": "restaurant",
+      "axis": "z",
+      "at": {
+        "x": 49,
+        "y": 3.5,
+        "z": 12
+      },
+      "kind": "door"
+    },
+    {
+      "a": "pantry",
+      "b": "restaurant",
+      "axis": "z",
+      "at": {
+        "x": 62,
+        "y": 3.5,
+        "z": 12
+      },
+      "kind": "door"
+    },
+    {
+      "a": "kitchen",
+      "b": "restaurant",
+      "axis": "z",
+      "at": {
+        "x": 72,
+        "y": 3.5,
+        "z": 12
+      },
+      "kind": "door"
+    },
+    {
+      "a": "info",
+      "b": "atrium",
+      "axis": "z",
+      "at": {
+        "x": 93,
+        "y": 3.5,
+        "z": 12
+      },
+      "kind": "door"
+    },
+    {
+      "a": "games",
+      "b": "star_walk",
+      "axis": "z",
+      "at": {
+        "x": 25,
+        "y": 3.5,
+        "z": 20
+      },
+      "kind": "door"
+    },
+    {
+      "a": "restaurant",
+      "b": "star_walk",
+      "axis": "z",
+      "at": {
+        "x": 65,
+        "y": 3.5,
+        "z": 20
+      },
+      "kind": "door"
+    },
+    {
+      "a": "atrium",
+      "b": "star_walk",
+      "axis": "z",
+      "at": {
+        "x": 92,
+        "y": 3.5,
+        "z": 20
+      },
+      "kind": "door"
+    },
+    {
+      "a": "bath",
+      "b": "bath_rest",
+      "axis": "x",
+      "at": {
+        "x": 26,
+        "y": 7.0,
+        "z": 8
+      },
+      "kind": "door"
+    },
+    {
+      "a": "bath_rest",
+      "b": "crew_living",
+      "axis": "x",
+      "at": {
+        "x": 40,
+        "y": 7.0,
+        "z": 8
+      },
+      "kind": "door"
+    },
+    {
+      "a": "crew_hall",
+      "b": "chair_suite",
+      "axis": "x",
+      "at": {
+        "x": 82,
+        "y": 7.0,
+        "z": 8
+      },
+      "kind": "key",
+      "key": "keycard"
+    },
+    {
+      "a": "banquet",
+      "b": "gallery",
+      "axis": "x",
+      "at": {
+        "x": 65,
+        "y": 7.0,
+        "z": 16
+      },
+      "kind": "checkpoint"
+    },
+    {
+      "a": "crew_hall",
+      "b": "bath",
+      "axis": "z",
+      "at": {
+        "x": 14,
+        "y": 7.0,
+        "z": 4
+      },
+      "kind": "door"
+    },
+    {
+      "a": "crew_hall",
+      "b": "crew_living",
+      "axis": "z",
+      "at": {
+        "x": 44,
+        "y": 7.0,
+        "z": 4
+      },
+      "kind": "door"
+    },
+    {
+      "a": "crew_hall",
+      "b": "broker_suite",
+      "axis": "z",
+      "at": {
+        "x": 63,
+        "y": 7.0,
+        "z": 4
+      },
+      "kind": "window"
+    },
+    {
+      "a": "bath",
+      "b": "first_class",
+      "axis": "z",
+      "at": {
+        "x": 8,
+        "y": 7.0,
+        "z": 12
+      },
+      "kind": "door"
+    },
+    {
+      "a": "bath_rest",
+      "b": "first_class",
+      "axis": "z",
+      "at": {
+        "x": 27,
+        "y": 7.0,
+        "z": 12
+      },
+      "kind": "door"
+    },
+    {
+      "a": "broker_suite",
+      "b": "gallery",
+      "axis": "z",
+      "at": {
+        "x": 67,
+        "y": 7.0,
+        "z": 12
+      },
+      "kind": "door"
+    },
+    {
+      "a": "crew_hall",
+      "b": "gallery",
+      "axis": "z",
+      "at": {
+        "x": 91,
+        "y": 7.0,
+        "z": 12
+      },
+      "kind": "door"
+    },
+    {
+      "a": "chair_suite",
+      "b": "gallery",
+      "axis": "z",
+      "at": {
+        "x": 75,
+        "y": 7.0,
+        "z": 12
+      },
+      "kind": "key",
+      "key": "keycard"
+    },
+    {
+      "a": "first_class",
+      "b": "terrace",
+      "axis": "z",
+      "at": {
+        "x": 27,
+        "y": 7.0,
+        "z": 20
+      },
+      "kind": "door"
+    },
+    {
+      "a": "banquet",
+      "b": "terrace",
+      "axis": "z",
+      "at": {
+        "x": 54,
+        "y": 7.0,
+        "z": 20
+      },
+      "kind": "door"
+    },
+    {
+      "a": "gallery",
+      "b": "terrace",
+      "axis": "z",
+      "at": {
+        "x": 93,
+        "y": 7.0,
+        "z": 20
+      },
+      "kind": "door"
+    },
+    {
+      "a": "aft",
+      "b": "stack",
+      "axis": "x",
+      "at": {
+        "x": 28,
+        "y": 10.5,
+        "z": 11
+      },
+      "kind": "door"
+    },
+    {
+      "a": "stack",
+      "b": "watch",
+      "axis": "x",
+      "at": {
+        "x": 42,
+        "y": 10.5,
+        "z": 11
+      },
+      "kind": "door"
+    },
+    {
+      "a": "watch",
+      "b": "captain_room",
+      "axis": "x",
+      "at": {
+        "x": 58,
+        "y": 10.5,
+        "z": 10
+      },
+      "kind": "door"
+    },
+    {
+      "a": "captain_room",
+      "b": "bridge",
+      "axis": "x",
+      "at": {
+        "x": 68,
+        "y": 10.5,
+        "z": 10
+      },
+      "kind": "door"
+    },
+    {
+      "a": "bridge",
+      "b": "lookout",
+      "axis": "x",
+      "at": {
+        "x": 82,
+        "y": 10.5,
+        "z": 11
+      },
+      "kind": "door"
+    },
+    {
+      "a": "port_boats",
+      "b": "aft",
+      "axis": "z",
+      "at": {
+        "x": 9,
+        "y": 10.5,
+        "z": 4
+      },
+      "kind": "open"
+    },
+    {
+      "a": "port_boats",
+      "b": "stack",
+      "axis": "z",
+      "at": {
+        "x": 33,
+        "y": 10.5,
+        "z": 4
+      },
+      "kind": "door"
+    },
+    {
+      "a": "port_boats",
+      "b": "watch",
+      "axis": "z",
+      "at": {
+        "x": 53,
+        "y": 10.5,
+        "z": 4
+      },
+      "kind": "restricted"
+    },
+    {
+      "a": "port_boats",
+      "b": "lookout",
+      "axis": "z",
+      "at": {
+        "x": 91,
+        "y": 10.5,
+        "z": 4
+      },
+      "kind": "open"
+    },
+    {
+      "a": "aft",
+      "b": "star_boats",
+      "axis": "z",
+      "at": {
+        "x": 16,
+        "y": 10.5,
+        "z": 20
+      },
+      "kind": "open"
+    },
+    {
+      "a": "watch",
+      "b": "star_boats",
+      "axis": "z",
+      "at": {
+        "x": 48,
+        "y": 10.5,
+        "z": 20
+      },
+      "kind": "door"
+    },
+    {
+      "a": "lookout",
+      "b": "star_boats",
+      "axis": "z",
+      "at": {
+        "x": 91,
+        "y": 10.5,
+        "z": 20
+      },
+      "kind": "open"
+    },
+    {
+      "a": "games",
+      "b": "restaurant",
+      "axis": "x",
+      "at": {
+        "x": 32,
+        "y": 3.5,
+        "z": 18.75
+      },
+      "kind": "open"
+    },
+    {
+      "a": "watch",
+      "b": "bridge",
+      "axis": "x",
+      "at": {
+        "x": 68,
+        "y": 10.5,
+        "z": 15.2
+      },
+      "kind": "open"
+    },
+    {
+      "a": "crew_hall",
+      "b": "crew_living",
+      "axis": "z",
+      "at": {
+        "x": 52.875,
+        "y": 7,
+        "z": 4
+      },
+      "kind": "open"
+    }
+  ],
+  "water": [
+    {
+      "minX": -210,
+      "maxX": 250,
+      "minZ": -210,
+      "maxZ": 230,
+      "y": -3,
+      "dry": {
+        "minX": 0,
+        "maxX": 96,
+        "minZ": 0,
+        "maxZ": 24
+      }
+    }
+  ],
+  "doors": [
+    {
+      "id": "door-steering-engine",
+      "label": "機関室の扉",
+      "x": 12,
+      "y": 0.0,
+      "z": 10,
+      "w": 0.16,
+      "d": 1.75,
+      "h": 2.2,
+      "floor": 0,
+      "startsClosed": false
+    },
+    {
+      "id": "door-engine-control",
+      "label": "機関制御室の扉",
+      "x": 40,
+      "y": 0.0,
+      "z": 6,
+      "w": 0.16,
+      "d": 1.75,
+      "h": 2.2,
+      "floor": 0,
+      "startsClosed": false
+    },
+    {
+      "id": "door-engine-workshop",
+      "label": "工作室・倉庫の扉",
+      "x": 40,
+      "y": 0.0,
+      "z": 17,
+      "w": 0.16,
+      "d": 1.75,
+      "h": 2.2,
+      "floor": 0,
+      "startsClosed": false
+    },
+    {
+      "id": "door-control-workshop",
+      "label": "工作室・倉庫の扉",
+      "x": 44,
+      "y": 0.0,
+      "z": 12,
+      "w": 1.75,
+      "d": 0.16,
+      "h": 2.2,
+      "floor": 0,
+      "startsClosed": false
+    },
+    {
+      "id": "door-control-garage",
+      "label": "車両甲板の扉",
+      "x": 48,
+      "y": 0.0,
+      "z": 6,
+      "w": 0.16,
+      "d": 1.75,
+      "h": 2.2,
+      "floor": 0,
+      "startsClosed": false
+    },
+    {
+      "id": "door-workshop-garage",
+      "label": "車両甲板の扉",
+      "x": 48,
+      "y": 0.0,
+      "z": 17,
+      "w": 0.16,
+      "d": 1.75,
+      "h": 2.2,
+      "floor": 0,
+      "startsClosed": false
+    },
+    {
+      "id": "door-port_walk-berths",
+      "label": "二等客室の扉",
+      "x": 22,
+      "y": 3.5,
+      "z": 4,
+      "w": 1.75,
+      "d": 0.16,
+      "h": 2.2,
+      "floor": 1,
+      "startsClosed": false
+    },
+    {
+      "id": "door-port_walk-laundry",
+      "label": "洗濯・リネン室の扉",
+      "x": 38,
+      "y": 3.5,
+      "z": 4,
+      "w": 1.75,
+      "d": 0.16,
+      "h": 2.2,
+      "floor": 1,
+      "startsClosed": false
+    },
+    {
+      "id": "door-port_walk-info",
+      "label": "案内所・事務室の扉",
+      "x": 93,
+      "y": 3.5,
+      "z": 4,
+      "w": 1.75,
+      "d": 0.16,
+      "h": 2.2,
+      "floor": 1,
+      "startsClosed": false
+    },
+    {
+      "id": "door-star_walk-games",
+      "label": "売店・ゲームコーナーの扉",
+      "x": 25,
+      "y": 3.5,
+      "z": 20,
+      "w": 1.75,
+      "d": 0.16,
+      "h": 2.2,
+      "floor": 1,
+      "startsClosed": false
+    },
+    {
+      "id": "door-star_walk-restaurant",
+      "label": "レストランの扉",
+      "x": 65,
+      "y": 3.5,
+      "z": 20,
+      "w": 1.75,
+      "d": 0.16,
+      "h": 2.2,
+      "floor": 1,
+      "startsClosed": false
+    },
+    {
+      "id": "door-star_walk-atrium",
+      "label": "エントランスホールの扉",
+      "x": 92,
+      "y": 3.5,
+      "z": 20,
+      "w": 1.75,
+      "d": 0.16,
+      "h": 2.2,
+      "floor": 1,
+      "startsClosed": false
+    },
+    {
+      "id": "door-berths-laundry",
+      "label": "洗濯・リネン室の扉",
+      "x": 32,
+      "y": 3.5,
+      "z": 8,
+      "w": 0.16,
+      "d": 1.75,
+      "h": 2.2,
+      "floor": 1,
+      "startsClosed": false
+    },
+    {
+      "id": "door-berths-games",
+      "label": "売店・ゲームコーナーの扉",
+      "x": 21,
+      "y": 3.5,
+      "z": 12,
+      "w": 1.75,
+      "d": 0.16,
+      "h": 2.2,
+      "floor": 1,
+      "startsClosed": false
+    },
+    {
+      "id": "door-laundry-crew_change",
+      "label": "船員控室・更衣室の扉",
+      "x": 44,
+      "y": 3.5,
+      "z": 8,
+      "w": 0.16,
+      "d": 1.75,
+      "h": 2.2,
+      "floor": 1,
+      "startsClosed": false
+    },
+    {
+      "id": "door-laundry-medical",
+      "label": "医務室の扉",
+      "x": 39,
+      "y": 3.5,
+      "z": 12,
+      "w": 1.75,
+      "d": 0.16,
+      "h": 2.2,
+      "floor": 1,
+      "startsClosed": false
+    },
+    {
+      "id": "door-crew_change-pantry",
+      "label": "配膳室・食料庫の扉",
+      "x": 56,
+      "y": 3.5,
+      "z": 8,
+      "w": 0.16,
+      "d": 1.75,
+      "h": 2.2,
+      "floor": 1,
+      "startsClosed": false
+    },
+    {
+      "id": "door-crew_change-restaurant",
+      "label": "レストランの扉",
+      "x": 49,
+      "y": 3.5,
+      "z": 12,
+      "w": 1.75,
+      "d": 0.16,
+      "h": 2.2,
+      "floor": 1,
+      "startsClosed": false
+    },
+    {
+      "id": "door-pantry-kitchen",
+      "label": "厨房の扉",
+      "x": 68,
+      "y": 3.5,
+      "z": 8,
+      "w": 0.16,
+      "d": 1.75,
+      "h": 2.2,
+      "floor": 1,
+      "startsClosed": false
+    },
+    {
+      "id": "door-pantry-restaurant",
+      "label": "レストランの扉",
+      "x": 62,
+      "y": 3.5,
+      "z": 12,
+      "w": 1.75,
+      "d": 0.16,
+      "h": 2.2,
+      "floor": 1,
+      "startsClosed": false
+    },
+    {
+      "id": "door-kitchen-info",
+      "label": "案内所・事務室の扉",
+      "x": 82,
+      "y": 3.5,
+      "z": 8,
+      "w": 0.16,
+      "d": 1.75,
+      "h": 2.2,
+      "floor": 1,
+      "startsClosed": false
+    },
+    {
+      "id": "door-kitchen-restaurant",
+      "label": "レストランの扉",
+      "x": 72,
+      "y": 3.5,
+      "z": 12,
+      "w": 1.75,
+      "d": 0.16,
+      "h": 2.2,
+      "floor": 1,
+      "startsClosed": false
+    },
+    {
+      "id": "door-info-atrium",
+      "label": "エントランスホールの扉",
+      "x": 93,
+      "y": 3.5,
+      "z": 12,
+      "w": 1.75,
+      "d": 0.16,
+      "h": 2.2,
+      "floor": 1,
+      "startsClosed": false
+    },
+    {
+      "id": "door-games-medical",
+      "label": "医務室の扉",
+      "x": 32,
+      "y": 3.5,
+      "z": 16,
+      "w": 0.16,
+      "d": 1.75,
+      "h": 2.2,
+      "floor": 1,
+      "startsClosed": false
+    },
+    {
+      "id": "door-medical-restaurant",
+      "label": "レストランの扉",
+      "x": 44,
+      "y": 3.5,
+      "z": 16,
+      "w": 0.16,
+      "d": 1.75,
+      "h": 2.2,
+      "floor": 1,
+      "startsClosed": false
+    },
+    {
+      "id": "door-crew_hall-bath",
+      "label": "大浴場の扉",
+      "x": 14,
+      "y": 7.0,
+      "z": 4,
+      "w": 1.75,
+      "d": 0.16,
+      "h": 2.2,
+      "floor": 2,
+      "startsClosed": false
+    },
+    {
+      "id": "door-crew_hall-crew_living",
+      "label": "船員居住区の扉",
+      "x": 44,
+      "y": 7.0,
+      "z": 4,
+      "w": 1.75,
+      "d": 0.16,
+      "h": 2.2,
+      "floor": 2,
+      "startsClosed": false
+    },
+    {
+      "id": "door-crew_hall-broker_suite",
+      "label": "特等室（仲介人）の窓",
+      "x": 63,
+      "y": 7.9,
+      "z": 4,
+      "w": 1.75,
+      "d": 0.16,
+      "h": 1.45,
+      "floor": 2,
+      "startsClosed": true,
+      "kind": "window",
+      "interactionY": 7.0
+    },
+    {
+      "id": "door-crew_hall-chair_suite",
+      "label": "特等室（会長）の扉",
+      "x": 82,
+      "y": 7.0,
+      "z": 8,
+      "w": 0.16,
+      "d": 1.75,
+      "h": 2.2,
+      "floor": 2,
+      "startsClosed": true,
+      "key": "keycard",
+      "guardAccess": true,
+      "pryable": true,
+      "users": [
+        "chair",
+        "broker",
+        "secretary"
+      ]
+    },
+    {
+      "id": "door-crew_hall-gallery",
+      "label": "吹き抜けの回廊の扉",
+      "x": 91,
+      "y": 7.0,
+      "z": 12,
+      "w": 1.75,
+      "d": 0.16,
+      "h": 2.2,
+      "floor": 2,
+      "startsClosed": false
+    },
+    {
+      "id": "door-bath-bath_rest",
+      "label": "浴場の休憩室の扉",
+      "x": 26,
+      "y": 7.0,
+      "z": 8,
+      "w": 0.16,
+      "d": 1.75,
+      "h": 2.2,
+      "floor": 2,
+      "startsClosed": false
+    },
+    {
+      "id": "door-bath-first_class",
+      "label": "一等客室の廊下の扉",
+      "x": 8,
+      "y": 7.0,
+      "z": 12,
+      "w": 1.75,
+      "d": 0.16,
+      "h": 2.2,
+      "floor": 2,
+      "startsClosed": false
+    },
+    {
+      "id": "door-bath_rest-crew_living",
+      "label": "船員居住区の扉",
+      "x": 40,
+      "y": 7.0,
+      "z": 8,
+      "w": 0.16,
+      "d": 1.75,
+      "h": 2.2,
+      "floor": 2,
+      "startsClosed": false
+    },
+    {
+      "id": "door-bath_rest-first_class",
+      "label": "一等客室の廊下の扉",
+      "x": 27,
+      "y": 7.0,
+      "z": 12,
+      "w": 1.75,
+      "d": 0.16,
+      "h": 2.2,
+      "floor": 2,
+      "startsClosed": false
+    },
+    {
+      "id": "door-broker_suite-gallery",
+      "label": "吹き抜けの回廊の扉",
+      "x": 67,
+      "y": 7.0,
+      "z": 12,
+      "w": 1.75,
+      "d": 0.16,
+      "h": 2.2,
+      "floor": 2,
+      "startsClosed": false
+    },
+    {
+      "id": "door-chair_suite-gallery",
+      "label": "吹き抜けの回廊の扉",
+      "x": 75,
+      "y": 7.0,
+      "z": 12,
+      "w": 1.75,
+      "d": 0.16,
+      "h": 2.2,
+      "floor": 2,
+      "startsClosed": true,
+      "key": "keycard",
+      "guardAccess": true,
+      "pryable": true,
+      "users": [
+        "chair",
+        "broker",
+        "secretary"
+      ]
+    },
+    {
+      "id": "door-first_class-terrace",
+      "label": "ラウンジのテラスの扉",
+      "x": 27,
+      "y": 7.0,
+      "z": 20,
+      "w": 1.75,
+      "d": 0.16,
+      "h": 2.2,
+      "floor": 2,
+      "startsClosed": false
+    },
+    {
+      "id": "door-banquet-terrace",
+      "label": "ラウンジのテラスの扉",
+      "x": 54,
+      "y": 7.0,
+      "z": 20,
+      "w": 1.75,
+      "d": 0.16,
+      "h": 2.2,
+      "floor": 2,
+      "startsClosed": false
+    },
+    {
+      "id": "door-gallery-terrace",
+      "label": "ラウンジのテラスの扉",
+      "x": 93,
+      "y": 7.0,
+      "z": 20,
+      "w": 1.75,
+      "d": 0.16,
+      "h": 2.2,
+      "floor": 2,
+      "startsClosed": false
+    },
+    {
+      "id": "door-port_boats-stack",
+      "label": "煙突ケーシング・機械室の扉",
+      "x": 33,
+      "y": 10.5,
+      "z": 4,
+      "w": 1.75,
+      "d": 0.16,
+      "h": 2.2,
+      "floor": 3,
+      "startsClosed": false
+    },
+    {
+      "id": "door-port_boats-watch",
+      "label": "当直控室・無線室の扉",
+      "x": 53,
+      "y": 10.5,
+      "z": 4,
+      "w": 1.75,
+      "d": 0.16,
+      "h": 2.2,
+      "floor": 3,
+      "startsClosed": false
+    },
+    {
+      "id": "door-star_boats-watch",
+      "label": "当直控室・無線室の扉",
+      "x": 48,
+      "y": 10.5,
+      "z": 20,
+      "w": 1.75,
+      "d": 0.16,
+      "h": 2.2,
+      "floor": 3,
+      "startsClosed": false
+    },
+    {
+      "id": "door-aft-stack",
+      "label": "煙突ケーシング・機械室の扉",
+      "x": 28,
+      "y": 10.5,
+      "z": 11,
+      "w": 0.16,
+      "d": 1.75,
+      "h": 2.2,
+      "floor": 3,
+      "startsClosed": false
+    },
+    {
+      "id": "door-stack-watch",
+      "label": "当直控室・無線室の扉",
+      "x": 42,
+      "y": 10.5,
+      "z": 11,
+      "w": 0.16,
+      "d": 1.75,
+      "h": 2.2,
+      "floor": 3,
+      "startsClosed": false
+    },
+    {
+      "id": "door-watch-captain_room",
+      "label": "船長室の扉",
+      "x": 58,
+      "y": 10.5,
+      "z": 10,
+      "w": 0.16,
+      "d": 1.75,
+      "h": 2.2,
+      "floor": 3,
+      "startsClosed": false
+    },
+    {
+      "id": "door-captain_room-bridge",
+      "label": "操舵室の扉",
+      "x": 68,
+      "y": 10.5,
+      "z": 10,
+      "w": 0.16,
+      "d": 1.75,
+      "h": 2.2,
+      "floor": 3,
+      "startsClosed": false
+    },
+    {
+      "id": "door-bridge-lookout",
+      "label": "展望デッキの扉",
+      "x": 82,
+      "y": 10.5,
+      "z": 11,
+      "w": 0.16,
+      "d": 1.75,
+      "h": 2.2,
+      "floor": 3,
+      "startsClosed": false
+    }
+  ],
+  "hides": [
+    {
+      "id": "locker-ferry-1",
+      "label": "収納庫",
+      "x": 4,
+      "y": 0.0,
+      "z": 17,
+      "heading": 0,
+      "capacity": 2,
+      "approach": {
+        "x": 0,
+        "z": -1
+      },
+      "size": {
+        "w": 0.9,
+        "d": 0.62,
+        "h": 1.95
+      }
+    },
+    {
+      "id": "locker-ferry-2",
+      "label": "収納庫",
+      "x": 19,
+      "y": 0.0,
+      "z": 20,
+      "heading": 0,
+      "capacity": 2,
+      "approach": {
+        "x": 0,
+        "z": -1
+      },
+      "size": {
+        "w": 0.9,
+        "d": 0.62,
+        "h": 1.95
+      }
+    },
+    {
+      "id": "locker-ferry-3",
+      "label": "収納庫",
+      "x": 39,
+      "y": 0.0,
+      "z": 2,
+      "heading": 0,
+      "capacity": 2,
+      "approach": {
+        "x": 0,
+        "z": -1
+      },
+      "size": {
+        "w": 0.9,
+        "d": 0.62,
+        "h": 1.95
+      }
+    },
+    {
+      "id": "locker-ferry-4",
+      "label": "収納庫",
+      "x": 44,
+      "y": 0.0,
+      "z": 22,
+      "heading": 0,
+      "capacity": 2,
+      "approach": {
+        "x": 0,
+        "z": -1
+      },
+      "size": {
+        "w": 0.9,
+        "d": 0.62,
+        "h": 1.95
+      }
+    },
+    {
+      "id": "locker-ferry-5",
+      "label": "収納庫",
+      "x": 13,
+      "y": 3.5,
+      "z": 5,
+      "heading": 0,
+      "capacity": 2,
+      "approach": {
+        "x": 0,
+        "z": -1
+      },
+      "size": {
+        "w": 0.9,
+        "d": 0.62,
+        "h": 1.95
+      }
+    },
+    {
+      "id": "locker-ferry-6",
+      "label": "リネンかご",
+      "x": 34,
+      "y": 3.5,
+      "z": 10.8,
+      "heading": 0,
+      "capacity": 2,
+      "approach": {
+        "x": 0,
+        "z": -1
+      },
+      "size": {
+        "w": 0.9,
+        "d": 0.62,
+        "h": 1.95
+      }
+    },
+    {
+      "id": "locker-ferry-7",
+      "label": "収納庫",
+      "x": 47,
+      "y": 3.5,
+      "z": 10.8,
+      "heading": 0,
+      "capacity": 2,
+      "approach": {
+        "x": 0,
+        "z": -1
+      },
+      "size": {
+        "w": 0.9,
+        "d": 0.62,
+        "h": 1.95
+      }
+    },
+    {
+      "id": "locker-ferry-8",
+      "label": "収納庫",
+      "x": 58,
+      "y": 3.5,
+      "z": 10.8,
+      "heading": 0,
+      "capacity": 2,
+      "approach": {
+        "x": 0,
+        "z": -1
+      },
+      "size": {
+        "w": 0.9,
+        "d": 0.62,
+        "h": 1.95
+      }
+    },
+    {
+      "id": "locker-ferry-9",
+      "label": "収納庫",
+      "x": 79,
+      "y": 3.5,
+      "z": 5,
+      "heading": 0,
+      "capacity": 2,
+      "approach": {
+        "x": 0,
+        "z": -1
+      },
+      "size": {
+        "w": 0.9,
+        "d": 0.62,
+        "h": 1.95
+      }
+    },
+    {
+      "id": "locker-ferry-10",
+      "label": "収納庫",
+      "x": 10,
+      "y": 7.0,
+      "z": 10.5,
+      "heading": 0,
+      "capacity": 2,
+      "approach": {
+        "x": 0,
+        "z": -1
+      },
+      "size": {
+        "w": 0.9,
+        "d": 0.62,
+        "h": 1.95
+      }
+    },
+    {
+      "id": "locker-ferry-11",
+      "label": "収納庫",
+      "x": 52,
+      "y": 7.0,
+      "z": 10.6,
+      "heading": 0,
+      "capacity": 2,
+      "approach": {
+        "x": 0,
+        "z": -1
+      },
+      "size": {
+        "w": 0.9,
+        "d": 0.62,
+        "h": 1.95
+      }
+    },
+    {
+      "id": "locker-ferry-12",
+      "label": "収納庫",
+      "x": 72,
+      "y": 7.0,
+      "z": 5,
+      "heading": 0,
+      "capacity": 2,
+      "approach": {
+        "x": 0,
+        "z": -1
+      },
+      "size": {
+        "w": 0.9,
+        "d": 0.62,
+        "h": 1.95
+      }
+    },
+    {
+      "id": "locker-ferry-13",
+      "label": "収納庫",
+      "x": 65,
+      "y": 7.0,
+      "z": 10,
+      "heading": 0,
+      "capacity": 2,
+      "approach": {
+        "x": 0,
+        "z": -1
+      },
+      "size": {
+        "w": 0.9,
+        "d": 0.62,
+        "h": 1.95
+      }
+    },
+    {
+      "id": "locker-ferry-14",
+      "label": "収納庫",
+      "x": 62,
+      "y": 10.5,
+      "z": 15,
+      "heading": 0,
+      "capacity": 2,
+      "approach": {
+        "x": 0,
+        "z": -1
+      },
+      "size": {
+        "w": 0.9,
+        "d": 0.62,
+        "h": 1.95
+      }
+    },
+    {
+      "id": "locker-ferry-15",
+      "label": "収納庫",
+      "x": 18,
+      "y": 10.5,
+      "z": 6,
+      "heading": 0,
+      "capacity": 2,
+      "approach": {
+        "x": 0,
+        "z": -1
+      },
+      "size": {
+        "w": 0.9,
+        "d": 0.62,
+        "h": 1.95
+      }
+    },
+    {
+      "id": "locker-ferry-16",
+      "label": "収納庫",
+      "x": 91,
+      "y": 10.5,
+      "z": 3.4,
+      "heading": 0,
+      "capacity": 2,
+      "approach": {
+        "x": 0,
+        "z": -1
+      },
+      "size": {
+        "w": 0.9,
+        "d": 0.62,
+        "h": 1.95
+      }
+    }
+  ],
+  "devices": [
+    {
+      "id": "aft_breaker",
+      "kind": "breaker",
+      "label": "後部デッキのブレーカー",
+      "x": 24,
+      "y": 1,
+      "z": 5,
+      "floor": 3,
+      "heading": 0,
+      "approach": {
+        "x": 24,
+        "z": 6
+      },
+      "switchable": false
+    }
+  ],
+  "worldItems": [
+    {
+      "id": "engineer_wrench",
+      "item": "wrench",
+      "x": 45.5,
+      "z": 20,
+      "floor": 0
+    },
+    {
+      "id": "office_card",
+      "item": "keycard",
+      "x": 94,
+      "z": 6,
+      "floor": 1
+    },
+    {
+      "id": "captain_gate_key",
+      "item": "cellar_key",
+      "x": 63,
+      "z": 8,
+      "floor": 3
+    }
+  ],
+  "npcs": [
+    {
+      "id": "chair",
+      "label": "船会社の会長",
+      "role": "guest",
+      "outfit": "chair",
+      "model": "oil_magnate",
+      "floor": 2,
+      "route": [
+        [
+          75,
+          8,
+          2
+        ]
+      ],
+      "look": [
+        76,
+        8
+      ],
+      "faction": "ferry",
+      "securityRole": "",
+      "combatProfile": "civilian",
+      "disguiseId": "chair",
+      "knowsFaces": [],
+      "target": true
+    },
+    {
+      "id": "broker",
+      "label": "密輸の仲介人",
+      "role": "guest",
+      "outfit": "broker",
+      "model": "lawyer",
+      "floor": 2,
+      "route": [
+        [
+          65,
+          8,
+          2
+        ]
+      ],
+      "look": [
+        66,
+        8
+      ],
+      "faction": "ferry",
+      "securityRole": "",
+      "combatProfile": "civilian",
+      "disguiseId": "broker",
+      "knowsFaces": [],
+      "target": true
+    },
+    {
+      "id": "secretary",
+      "label": "会長の秘書",
+      "role": "guest",
+      "outfit": "secretary",
+      "model": "guest_dress",
+      "floor": 2,
+      "route": [
+        [
+          57.5,
+          15,
+          2
+        ]
+      ],
+      "look": [
+        58.5,
+        15
+      ],
+      "faction": "ferry",
+      "securityRole": "",
+      "combatProfile": "civilian",
+      "disguiseId": "secretary",
+      "knowsFaces": [
+        "chair"
+      ]
+    },
+    {
+      "id": "guard1",
+      "label": "会長の護衛",
+      "role": "guard",
+      "outfit": "bodyguard",
+      "model": "bodyguard",
+      "floor": 2,
+      "route": [
+        [
+          77,
+          9,
+          2
+        ]
+      ],
+      "look": [
+        78,
+        9
+      ],
+      "faction": "ferry_security",
+      "securityRole": "patrol",
+      "combatProfile": "guard",
+      "disguiseId": "bodyguard",
+      "knowsFaces": [
+        "chair",
+        "bodyguard"
+      ],
+      "loadout": "pistol_guard"
+    },
+    {
+      "id": "guard2",
+      "label": "会長の護衛",
+      "role": "guard",
+      "outfit": "bodyguard",
+      "model": "bodyguard",
+      "floor": 2,
+      "route": [
+        [
+          73,
+          9,
+          2
+        ]
+      ],
+      "look": [
+        74,
+        9
+      ],
+      "faction": "ferry_security",
+      "securityRole": "patrol",
+      "combatProfile": "guard",
+      "disguiseId": "bodyguard",
+      "knowsFaces": [
+        "chair",
+        "bodyguard"
+      ],
+      "loadout": "pistol_guard"
+    },
+    {
+      "id": "captain",
+      "label": "船長",
+      "role": "guest",
+      "outfit": "ferry_captain",
+      "model": "ferry_captain",
+      "floor": 3,
+      "route": [
+        [
+          76.0,
+          13.0,
+          3
+        ]
+      ],
+      "look": [
+        77.0,
+        13.0
+      ],
+      "faction": "ferry",
+      "securityRole": "",
+      "combatProfile": "civilian",
+      "disguiseId": "ferry_captain",
+      "knowsFaces": [
+        "chair"
+      ]
+    },
+    {
+      "id": "navigator1",
+      "label": "航海士",
+      "role": "guest",
+      "outfit": "navigator",
+      "model": "pilot",
+      "floor": 3,
+      "route": [
+        [
+          48.0,
+          10.0,
+          3
+        ]
+      ],
+      "look": [
+        49.0,
+        10.0
+      ],
+      "faction": "ferry",
+      "securityRole": "",
+      "combatProfile": "civilian",
+      "disguiseId": "navigator",
+      "knowsFaces": []
+    },
+    {
+      "id": "navigator2",
+      "label": "航海士",
+      "role": "guest",
+      "outfit": "navigator",
+      "model": "pilot",
+      "floor": 3,
+      "route": [
+        [
+          73.0,
+          14.0,
+          3
+        ]
+      ],
+      "look": [
+        74.0,
+        14.0
+      ],
+      "faction": "ferry",
+      "securityRole": "",
+      "combatProfile": "civilian",
+      "disguiseId": "navigator",
+      "knowsFaces": []
+    },
+    {
+      "id": "deckchief",
+      "label": "甲板長",
+      "role": "guest",
+      "outfit": "deckhand",
+      "model": "fisher",
+      "floor": 0,
+      "route": [
+        [
+          71,
+          14,
+          0
+        ]
+      ],
+      "look": [
+        72,
+        14
+      ],
+      "faction": "ferry",
+      "securityRole": "",
+      "combatProfile": "civilian",
+      "disguiseId": "deckhand",
+      "knowsFaces": [
+        "broker"
+      ]
+    },
+    {
+      "id": "deckhand1",
+      "label": "甲板員",
+      "role": "guest",
+      "outfit": "deckhand",
+      "model": "fisher",
+      "floor": 1,
+      "route": [
+        [
+          4.5,
+          16.0,
+          1
+        ]
+      ],
+      "look": [
+        5.5,
+        16.0
+      ],
+      "faction": "ferry",
+      "securityRole": "",
+      "combatProfile": "civilian",
+      "disguiseId": "deckhand",
+      "knowsFaces": []
+    },
+    {
+      "id": "deckhand2",
+      "label": "甲板員",
+      "role": "guest",
+      "outfit": "deckhand",
+      "model": "fisher",
+      "floor": 3,
+      "route": [
+        [
+          49.0,
+          2.0,
+          3
+        ]
+      ],
+      "look": [
+        50.0,
+        2.0
+      ],
+      "faction": "ferry",
+      "securityRole": "",
+      "combatProfile": "civilian",
+      "disguiseId": "deckhand",
+      "knowsFaces": []
+    },
+    {
+      "id": "chief",
+      "label": "機関長",
+      "role": "guest",
+      "outfit": "engineer",
+      "model": "club_technician",
+      "floor": 0,
+      "route": [
+        [
+          44.0,
+          8.0,
+          0
+        ]
+      ],
+      "look": [
+        45.0,
+        8.0
+      ],
+      "faction": "ferry",
+      "securityRole": "",
+      "combatProfile": "civilian",
+      "disguiseId": "engineer",
+      "knowsFaces": []
+    },
+    {
+      "id": "engineer1",
+      "label": "機関士",
+      "role": "guest",
+      "outfit": "engineer",
+      "model": "club_technician",
+      "floor": 0,
+      "route": [
+        [
+          44.0,
+          17.0,
+          0
+        ]
+      ],
+      "look": [
+        45.0,
+        17.0
+      ],
+      "faction": "ferry",
+      "securityRole": "",
+      "combatProfile": "civilian",
+      "disguiseId": "engineer",
+      "knowsFaces": []
+    },
+    {
+      "id": "engineer2",
+      "label": "機関士",
+      "role": "guest",
+      "outfit": "engineer",
+      "model": "club_technician",
+      "floor": 0,
+      "route": [
+        [
+          25.0,
+          17.0,
+          0
+        ]
+      ],
+      "look": [
+        26.0,
+        17.0
+      ],
+      "faction": "ferry",
+      "securityRole": "",
+      "combatProfile": "civilian",
+      "disguiseId": "engineer",
+      "knowsFaces": []
+    },
+    {
+      "id": "head_cook",
+      "label": "料理長",
+      "role": "waiter",
+      "outfit": "ferry_cook",
+      "model": "chef",
+      "floor": 1,
+      "route": [
+        [
+          77.4,
+          9,
+          1
+        ]
+      ],
+      "look": [
+        78.4,
+        9
+      ],
+      "faction": "ferry",
+      "securityRole": "",
+      "combatProfile": "civilian",
+      "disguiseId": "ferry_cook",
+      "knowsFaces": []
+    },
+    {
+      "id": "cook1",
+      "label": "料理人",
+      "role": "waiter",
+      "outfit": "ferry_cook",
+      "model": "chef",
+      "floor": 1,
+      "route": [
+        [
+          75,
+          7,
+          1
+        ]
+      ],
+      "look": [
+        76,
+        7
+      ],
+      "faction": "ferry",
+      "securityRole": "",
+      "combatProfile": "civilian",
+      "disguiseId": "ferry_cook",
+      "knowsFaces": []
+    },
+    {
+      "id": "cook2",
+      "label": "料理人",
+      "role": "waiter",
+      "outfit": "ferry_cook",
+      "model": "chef",
+      "floor": 1,
+      "route": [
+        [
+          77,
+          7,
+          1
+        ]
+      ],
+      "look": [
+        78,
+        7
+      ],
+      "faction": "ferry",
+      "securityRole": "",
+      "combatProfile": "civilian",
+      "disguiseId": "ferry_cook",
+      "knowsFaces": []
+    },
+    {
+      "id": "waiter1",
+      "label": "給仕",
+      "role": "waiter",
+      "outfit": "ferry_waiter",
+      "model": "waiter",
+      "floor": 1,
+      "route": [
+        [
+          57.35,
+          14,
+          1
+        ]
+      ],
+      "look": [
+        58.35,
+        14
+      ],
+      "faction": "ferry",
+      "securityRole": "",
+      "combatProfile": "civilian",
+      "disguiseId": "ferry_waiter",
+      "knowsFaces": []
+    },
+    {
+      "id": "waiter2",
+      "label": "給仕",
+      "role": "waiter",
+      "outfit": "ferry_waiter",
+      "model": "waiter",
+      "floor": 1,
+      "route": [
+        [
+          58.65,
+          14,
+          1
+        ]
+      ],
+      "look": [
+        59.65,
+        14
+      ],
+      "faction": "ferry",
+      "securityRole": "",
+      "combatProfile": "civilian",
+      "disguiseId": "ferry_waiter",
+      "knowsFaces": []
+    },
+    {
+      "id": "waiter3",
+      "label": "給仕",
+      "role": "waiter",
+      "outfit": "ferry_waiter",
+      "model": "waiter",
+      "floor": 1,
+      "route": [
+        [
+          58.2,
+          17.0,
+          1
+        ]
+      ],
+      "look": [
+        59.2,
+        17.0
+      ],
+      "faction": "ferry",
+      "securityRole": "",
+      "combatProfile": "civilian",
+      "disguiseId": "ferry_waiter",
+      "knowsFaces": []
+    },
+    {
+      "id": "clerk",
+      "label": "案内係",
+      "role": "guest",
+      "outfit": "ferry_clerk",
+      "model": "waiter",
+      "floor": 1,
+      "route": [
+        [
+          94,
+          7.8,
+          1
+        ]
+      ],
+      "look": [
+        95,
+        7.8
+      ],
+      "faction": "ferry",
+      "securityRole": "",
+      "combatProfile": "civilian",
+      "disguiseId": "ferry_clerk",
+      "knowsFaces": []
+    },
+    {
+      "id": "cleaner",
+      "label": "清掃係",
+      "role": "guest",
+      "outfit": "ferry_cleaner",
+      "model": "cleaner",
+      "floor": 1,
+      "route": [
+        [
+          38.0,
+          10.0,
+          1
+        ]
+      ],
+      "look": [
+        39.0,
+        10.0
+      ],
+      "faction": "ferry",
+      "securityRole": "",
+      "combatProfile": "civilian",
+      "disguiseId": "ferry_cleaner",
+      "knowsFaces": []
+    },
+    {
+      "id": "medic",
+      "label": "医務係",
+      "role": "guest",
+      "outfit": "ferry_medic",
+      "model": "waiter",
+      "floor": 1,
+      "route": [
+        [
+          39.5,
+          18.0,
+          1
+        ]
+      ],
+      "look": [
+        40.5,
+        18.0
+      ],
+      "faction": "ferry",
+      "securityRole": "",
+      "combatProfile": "civilian",
+      "disguiseId": "ferry_medic",
+      "knowsFaces": []
+    },
+    {
+      "id": "security1",
+      "label": "検問担当",
+      "role": "guard",
+      "outfit": "ferry_security",
+      "model": "guard",
+      "floor": 2,
+      "route": [
+        [
+          66.4,
+          16.6,
+          2
+        ]
+      ],
+      "look": [
+        70,
+        16.6
+      ],
+      "faction": "ferry_security",
+      "securityRole": "post",
+      "combatProfile": "guard",
+      "disguiseId": "ferry_security",
+      "knowsFaces": [],
+      "loadout": "pistol_guard"
+    },
+    {
+      "id": "security2",
+      "label": "保安係",
+      "role": "guard",
+      "outfit": "ferry_security",
+      "model": "guard",
+      "floor": 1,
+      "route": [
+        [
+          90,
+          16.5,
+          1
+        ]
+      ],
+      "look": [
+        91,
+        16.5
+      ],
+      "faction": "ferry_security",
+      "securityRole": "patrol",
+      "combatProfile": "guard",
+      "disguiseId": "ferry_security",
+      "knowsFaces": [],
+      "loadout": "pistol_guard"
+    },
+    {
+      "id": "security3",
+      "label": "保安係",
+      "role": "guard",
+      "outfit": "ferry_security",
+      "model": "guard",
+      "floor": 0,
+      "route": [
+        [
+          76,
+          17.5,
+          0
+        ]
+      ],
+      "look": [
+        77,
+        17.5
+      ],
+      "faction": "ferry_security",
+      "securityRole": "patrol",
+      "combatProfile": "guard",
+      "disguiseId": "ferry_security",
+      "knowsFaces": [],
+      "loadout": "pistol_guard"
+    },
+    {
+      "id": "driver1",
+      "label": "運転手",
+      "role": "guest",
+      "outfit": "driver",
+      "model": "driver",
+      "floor": 1,
+      "route": [
+        [
+          23.35,
+          15,
+          1
+        ]
+      ],
+      "look": [
+        24.35,
+        15
+      ],
+      "faction": "ferry",
+      "securityRole": "",
+      "combatProfile": "civilian",
+      "disguiseId": "driver",
+      "knowsFaces": [
+        "driver"
+      ]
+    },
+    {
+      "id": "driver2",
+      "label": "運転手",
+      "role": "guest",
+      "outfit": "driver",
+      "model": "driver",
+      "floor": 1,
+      "route": [
+        [
+          24.65,
+          15,
+          1
+        ]
+      ],
+      "look": [
+        25.65,
+        15
+      ],
+      "faction": "ferry",
+      "securityRole": "",
+      "combatProfile": "civilian",
+      "disguiseId": "driver",
+      "knowsFaces": [
+        "driver"
+      ]
+    },
+    {
+      "id": "invitee1",
+      "label": "祝宴の招待客",
+      "role": "guest",
+      "outfit": "invitee",
+      "model": "guest_suit",
+      "floor": 2,
+      "route": [
+        [
+          43.2,
+          14.5,
+          2
+        ]
+      ],
+      "look": [
+        44.2,
+        14.5
+      ],
+      "faction": "ferry",
+      "securityRole": "",
+      "combatProfile": "civilian",
+      "disguiseId": "invitee",
+      "knowsFaces": []
+    },
+    {
+      "id": "invitee2",
+      "label": "祝宴の招待客",
+      "role": "guest",
+      "outfit": "invitee",
+      "model": "guest_dress",
+      "floor": 2,
+      "route": [
+        [
+          45,
+          15.1,
+          2
+        ]
+      ],
+      "look": [
+        46,
+        15.1
+      ],
+      "faction": "ferry",
+      "securityRole": "",
+      "combatProfile": "civilian",
+      "disguiseId": "invitee",
+      "knowsFaces": []
+    },
+    {
+      "id": "invitee3",
+      "label": "祝宴の招待客",
+      "role": "guest",
+      "outfit": "invitee",
+      "model": "guest_suit",
+      "floor": 2,
+      "route": [
+        [
+          48.0,
+          14,
+          2
+        ]
+      ],
+      "look": [
+        49.0,
+        14
+      ],
+      "faction": "ferry",
+      "securityRole": "",
+      "combatProfile": "civilian",
+      "disguiseId": "invitee",
+      "knowsFaces": []
+    },
+    {
+      "id": "invitee4",
+      "label": "祝宴の招待客",
+      "role": "guest",
+      "outfit": "invitee",
+      "model": "guest_dress",
+      "floor": 2,
+      "route": [
+        [
+          49.5,
+          14,
+          2
+        ]
+      ],
+      "look": [
+        50.5,
+        14
+      ],
+      "faction": "ferry",
+      "securityRole": "",
+      "combatProfile": "civilian",
+      "disguiseId": "invitee",
+      "knowsFaces": []
+    },
+    {
+      "id": "passenger_01",
+      "label": "乗客",
+      "role": "guest",
+      "outfit": "suit",
+      "model": "guest_suit",
+      "floor": 1,
+      "route": [
+        [
+          16.4,
+          15.4,
+          1
+        ]
+      ],
+      "look": [
+        17.4,
+        15.4
+      ],
+      "faction": "ferry",
+      "securityRole": "",
+      "combatProfile": "civilian",
+      "disguiseId": "suit",
+      "knowsFaces": []
+    },
+    {
+      "id": "passenger_02",
+      "label": "乗客",
+      "role": "guest",
+      "outfit": "suit",
+      "model": "guest_dress",
+      "floor": 1,
+      "route": [
+        [
+          42,
+          1.8,
+          1
+        ]
+      ],
+      "look": [
+        43,
+        1.8
+      ],
+      "faction": "ferry",
+      "securityRole": "",
+      "combatProfile": "civilian",
+      "disguiseId": "suit",
+      "knowsFaces": []
+    },
+    {
+      "id": "passenger_03",
+      "label": "乗客",
+      "role": "guest",
+      "outfit": "suit",
+      "model": "guest_suit",
+      "floor": 1,
+      "route": [
+        [
+          25,
+          10.3,
+          1
+        ]
+      ],
+      "look": [
+        26,
+        10.3
+      ],
+      "faction": "ferry",
+      "securityRole": "",
+      "combatProfile": "civilian",
+      "disguiseId": "suit",
+      "knowsFaces": []
+    },
+    {
+      "id": "passenger_04",
+      "label": "乗客",
+      "role": "guest",
+      "outfit": "suit",
+      "model": "guest_dress",
+      "floor": 1,
+      "route": [
+        [
+          63.4,
+          15.6,
+          1
+        ]
+      ],
+      "look": [
+        64.4,
+        15.6
+      ],
+      "faction": "ferry",
+      "securityRole": "",
+      "combatProfile": "civilian",
+      "disguiseId": "suit",
+      "knowsFaces": []
+    },
+    {
+      "id": "passenger_05",
+      "label": "乗客",
+      "role": "guest",
+      "outfit": "suit",
+      "model": "guest_suit",
+      "floor": 2,
+      "route": [
+        [
+          16.4,
+          5.4,
+          2
+        ]
+      ],
+      "look": [
+        17.4,
+        5.4
+      ],
+      "faction": "ferry",
+      "securityRole": "",
+      "combatProfile": "civilian",
+      "disguiseId": "suit",
+      "knowsFaces": []
+    },
+    {
+      "id": "passenger_06",
+      "label": "乗客",
+      "role": "guest",
+      "outfit": "suit",
+      "model": "guest_dress",
+      "floor": 1,
+      "route": [
+        [
+          17.2,
+          16.6,
+          1
+        ]
+      ],
+      "look": [
+        18.2,
+        16.6
+      ],
+      "faction": "ferry",
+      "securityRole": "",
+      "combatProfile": "civilian",
+      "disguiseId": "suit",
+      "knowsFaces": []
+    },
+    {
+      "id": "passenger_07",
+      "label": "乗客",
+      "role": "guest",
+      "outfit": "suit",
+      "model": "guest_suit",
+      "floor": 1,
+      "route": [
+        [
+          34.2,
+          1.4,
+          1
+        ]
+      ],
+      "look": [
+        35.2,
+        1.4
+      ],
+      "faction": "ferry",
+      "securityRole": "",
+      "combatProfile": "civilian",
+      "disguiseId": "suit",
+      "knowsFaces": []
+    },
+    {
+      "id": "passenger_08",
+      "label": "乗客",
+      "role": "guest",
+      "outfit": "suit",
+      "model": "guest_dress",
+      "floor": 1,
+      "route": [
+        [
+          25.2,
+          10.6,
+          1
+        ]
+      ],
+      "look": [
+        26.2,
+        10.6
+      ],
+      "faction": "ferry",
+      "securityRole": "",
+      "combatProfile": "civilian",
+      "disguiseId": "suit",
+      "knowsFaces": []
+    },
+    {
+      "id": "passenger_09",
+      "label": "乗客",
+      "role": "guest",
+      "outfit": "suit",
+      "model": "guest_suit",
+      "floor": 1,
+      "route": [
+        [
+          64.2,
+          14.4,
+          1
+        ]
+      ],
+      "look": [
+        65.2,
+        14.4
+      ],
+      "faction": "ferry",
+      "securityRole": "",
+      "combatProfile": "civilian",
+      "disguiseId": "suit",
+      "knowsFaces": []
+    },
+    {
+      "id": "passenger_10",
+      "label": "乗客",
+      "role": "guest",
+      "outfit": "suit",
+      "model": "guest_dress",
+      "floor": 2,
+      "route": [
+        [
+          17.2,
+          6.6,
+          2
+        ]
+      ],
+      "look": [
+        18.2,
+        6.6
+      ],
+      "faction": "ferry",
+      "securityRole": "",
+      "combatProfile": "civilian",
+      "disguiseId": "suit",
+      "knowsFaces": []
+    },
+    {
+      "id": "passenger_11",
+      "label": "乗客",
+      "role": "guest",
+      "outfit": "suit",
+      "model": "guest_suit",
+      "floor": 1,
+      "route": [
+        [
+          18.0,
+          15.4,
+          1
+        ]
+      ],
+      "look": [
+        19.0,
+        15.4
+      ],
+      "faction": "ferry",
+      "securityRole": "",
+      "combatProfile": "civilian",
+      "disguiseId": "suit",
+      "knowsFaces": []
+    },
+    {
+      "id": "passenger_12",
+      "label": "乗客",
+      "role": "guest",
+      "outfit": "suit",
+      "model": "guest_dress",
+      "floor": 1,
+      "route": [
+        [
+          45,
+          1.6,
+          1
+        ]
+      ],
+      "look": [
+        46,
+        1.6
+      ],
+      "faction": "ferry",
+      "securityRole": "",
+      "combatProfile": "civilian",
+      "disguiseId": "suit",
+      "knowsFaces": []
+    },
+    {
+      "id": "passenger_13",
+      "label": "乗客",
+      "role": "guest",
+      "outfit": "suit",
+      "model": "guest_suit",
+      "floor": 1,
+      "route": [
+        [
+          26.0,
+          9.4,
+          1
+        ]
+      ],
+      "look": [
+        27.0,
+        9.4
+      ],
+      "faction": "ferry",
+      "securityRole": "",
+      "combatProfile": "civilian",
+      "disguiseId": "suit",
+      "knowsFaces": []
+    },
+    {
+      "id": "passenger_14",
+      "label": "乗客",
+      "role": "guest",
+      "outfit": "suit",
+      "model": "guest_dress",
+      "floor": 1,
+      "route": [
+        [
+          65.0,
+          15.6,
+          1
+        ]
+      ],
+      "look": [
+        66.0,
+        15.6
+      ],
+      "faction": "ferry",
+      "securityRole": "",
+      "combatProfile": "civilian",
+      "disguiseId": "suit",
+      "knowsFaces": []
+    },
+    {
+      "id": "passenger_15",
+      "label": "乗客",
+      "role": "guest",
+      "outfit": "suit",
+      "model": "guest_suit",
+      "floor": 2,
+      "route": [
+        [
+          18.0,
+          5.4,
+          2
+        ]
+      ],
+      "look": [
+        19.0,
+        5.4
+      ],
+      "faction": "ferry",
+      "securityRole": "",
+      "combatProfile": "civilian",
+      "disguiseId": "suit",
+      "knowsFaces": []
+    },
+    {
+      "id": "passenger_16",
+      "label": "乗客",
+      "role": "guest",
+      "outfit": "suit",
+      "model": "guest_dress",
+      "floor": 1,
+      "route": [
+        [
+          18.8,
+          16.6,
+          1
+        ]
+      ],
+      "look": [
+        19.8,
+        16.6
+      ],
+      "faction": "ferry",
+      "securityRole": "",
+      "combatProfile": "civilian",
+      "disguiseId": "suit",
+      "knowsFaces": []
+    },
+    {
+      "id": "passenger_17",
+      "label": "乗客",
+      "role": "guest",
+      "outfit": "suit",
+      "model": "guest_suit",
+      "floor": 1,
+      "route": [
+        [
+          35.8,
+          1.4,
+          1
+        ]
+      ],
+      "look": [
+        36.8,
+        1.4
+      ],
+      "faction": "ferry",
+      "securityRole": "",
+      "combatProfile": "civilian",
+      "disguiseId": "suit",
+      "knowsFaces": []
+    },
+    {
+      "id": "passenger_18",
+      "label": "乗客",
+      "role": "guest",
+      "outfit": "suit",
+      "model": "guest_dress",
+      "floor": 1,
+      "route": [
+        [
+          26.8,
+          10.6,
+          1
+        ]
+      ],
+      "look": [
+        27.8,
+        10.6
+      ],
+      "faction": "ferry",
+      "securityRole": "",
+      "combatProfile": "civilian",
+      "disguiseId": "suit",
+      "knowsFaces": []
+    },
+    {
+      "id": "passenger_19",
+      "label": "乗客",
+      "role": "guest",
+      "outfit": "suit",
+      "model": "guest_suit",
+      "floor": 1,
+      "route": [
+        [
+          65.8,
+          14.4,
+          1
+        ]
+      ],
+      "look": [
+        66.8,
+        14.4
+      ],
+      "faction": "ferry",
+      "securityRole": "",
+      "combatProfile": "civilian",
+      "disguiseId": "suit",
+      "knowsFaces": []
+    },
+    {
+      "id": "passenger_20",
+      "label": "乗客",
+      "role": "guest",
+      "outfit": "suit",
+      "model": "guest_dress",
+      "floor": 2,
+      "route": [
+        [
+          17.8,
+          6.6,
+          2
+        ]
+      ],
+      "look": [
+        18.8,
+        6.6
+      ],
+      "faction": "ferry",
+      "securityRole": "",
+      "combatProfile": "civilian",
+      "disguiseId": "suit",
+      "knowsFaces": []
+    },
+    {
+      "id": "passenger_21",
+      "label": "乗客",
+      "role": "guest",
+      "outfit": "suit",
+      "model": "guest_suit",
+      "floor": 1,
+      "route": [
+        [
+          19.6,
+          15.4,
+          1
+        ]
+      ],
+      "look": [
+        20.6,
+        15.4
+      ],
+      "faction": "ferry",
+      "securityRole": "",
+      "combatProfile": "civilian",
+      "disguiseId": "suit",
+      "knowsFaces": []
+    },
+    {
+      "id": "passenger_22",
+      "label": "乗客",
+      "role": "guest",
+      "outfit": "suit",
+      "model": "guest_dress",
+      "floor": 1,
+      "route": [
+        [
+          46,
+          2.6,
+          1
+        ]
+      ],
+      "look": [
+        47,
+        2.6
+      ],
+      "faction": "ferry",
+      "securityRole": "",
+      "combatProfile": "civilian",
+      "disguiseId": "suit",
+      "knowsFaces": []
+    }
+  ],
+  "schedulePlaces": {
+    "steering": {
+      "x": 6.0,
+      "y": 0.0,
+      "z": 12.0,
+      "label": "操舵機室",
+      "outdoor": false,
+      "heading": 0
+    },
+    "engine": {
+      "x": 26.0,
+      "y": 0.0,
+      "z": 12.0,
+      "label": "機関室",
+      "outdoor": false,
+      "heading": 0
+    },
+    "control": {
+      "x": 43,
+      "y": 0.0,
+      "z": 8.3,
+      "label": "機関制御室",
+      "outdoor": false,
+      "heading": 0
+    },
+    "workshop": {
+      "x": 44.0,
+      "y": 0.0,
+      "z": 18.0,
+      "label": "工作室・倉庫",
+      "outdoor": false,
+      "heading": 0
+    },
+    "garage": {
+      "x": 70,
+      "y": 0.0,
+      "z": 13.5,
+      "label": "車両甲板",
+      "outdoor": false,
+      "heading": 0
+    },
+    "mooring": {
+      "x": 6.0,
+      "y": 3.5,
+      "z": 12.0,
+      "label": "後部係留甲板",
+      "outdoor": true,
+      "heading": 0
+    },
+    "port_walk": {
+      "x": 54.0,
+      "y": 3.5,
+      "z": 2.0,
+      "label": "左舷の遊歩道",
+      "outdoor": true,
+      "heading": 0
+    },
+    "star_walk": {
+      "x": 54.0,
+      "y": 3.5,
+      "z": 22.0,
+      "label": "右舷の遊歩道",
+      "outdoor": true,
+      "heading": 0
+    },
+    "berths": {
+      "x": 26,
+      "y": 3.5,
+      "z": 10,
+      "label": "二等客室",
+      "outdoor": false,
+      "heading": 0
+    },
+    "laundry": {
+      "x": 38.0,
+      "y": 3.5,
+      "z": 8.0,
+      "label": "洗濯・リネン室",
+      "outdoor": false,
+      "heading": 0
+    },
+    "crew_change": {
+      "x": 48,
+      "y": 3.5,
+      "z": 8.3,
+      "label": "船員控室・更衣室",
+      "outdoor": false,
+      "heading": 0
+    },
+    "pantry": {
+      "x": 62.0,
+      "y": 3.5,
+      "z": 8.0,
+      "label": "配膳室・食料庫",
+      "outdoor": false,
+      "heading": 0
+    },
+    "kitchen": {
+      "x": 75.0,
+      "y": 3.5,
+      "z": 8.0,
+      "label": "厨房",
+      "outdoor": false,
+      "heading": 0
+    },
+    "info": {
+      "x": 94,
+      "y": 3.5,
+      "z": 8,
+      "label": "案内所・事務室",
+      "outdoor": false,
+      "heading": 0
+    },
+    "games": {
+      "x": 22.0,
+      "y": 3.5,
+      "z": 16.0,
+      "label": "売店・ゲームコーナー",
+      "outdoor": false,
+      "heading": 0
+    },
+    "medical": {
+      "x": 38.0,
+      "y": 3.5,
+      "z": 16.0,
+      "label": "医務室",
+      "outdoor": false,
+      "heading": 0
+    },
+    "restaurant": {
+      "x": 60.0,
+      "y": 3.5,
+      "z": 16.0,
+      "label": "レストラン",
+      "outdoor": false,
+      "heading": 0
+    },
+    "atrium": {
+      "x": 91,
+      "y": 3.5,
+      "z": 17,
+      "label": "エントランスホール",
+      "outdoor": false,
+      "heading": 0
+    },
+    "crew_hall": {
+      "x": 48.0,
+      "y": 7.0,
+      "z": 2.0,
+      "label": "船員の廊下",
+      "outdoor": true,
+      "heading": 0
+    },
+    "bath": {
+      "x": 14.4,
+      "y": 7.0,
+      "z": 8,
+      "label": "大浴場",
+      "outdoor": false,
+      "heading": 0
+    },
+    "bath_rest": {
+      "x": 33.0,
+      "y": 7.0,
+      "z": 8.0,
+      "label": "浴場の休憩室",
+      "outdoor": false,
+      "heading": 0
+    },
+    "crew_living": {
+      "x": 52,
+      "y": 7.0,
+      "z": 8.2,
+      "label": "船員居住区",
+      "outdoor": false,
+      "heading": 0
+    },
+    "broker_suite": {
+      "x": 62.0,
+      "y": 7.0,
+      "z": 8.0,
+      "label": "特等室（仲介人）",
+      "outdoor": false,
+      "heading": 0
+    },
+    "chair_suite": {
+      "x": 75.5,
+      "y": 7.0,
+      "z": 8.0,
+      "label": "特等室（会長）",
+      "outdoor": false,
+      "heading": 0
+    },
+    "first_class": {
+      "x": 12,
+      "y": 7.0,
+      "z": 14,
+      "label": "一等客室の廊下",
+      "outdoor": false,
+      "heading": 0
+    },
+    "banquet": {
+      "x": 47.0,
+      "y": 7.0,
+      "z": 16.0,
+      "label": "祝宴ラウンジ",
+      "outdoor": false,
+      "heading": 0
+    },
+    "gallery": {
+      "x": 80.5,
+      "y": 7.0,
+      "z": 16.0,
+      "label": "吹き抜けの回廊",
+      "outdoor": false,
+      "heading": 0
+    },
+    "terrace": {
+      "x": 48.0,
+      "y": 7.0,
+      "z": 22.0,
+      "label": "ラウンジのテラス",
+      "outdoor": true,
+      "heading": 0
+    },
+    "port_boats": {
+      "x": 48.0,
+      "y": 10.5,
+      "z": 2.0,
+      "label": "左舷のボート甲板",
+      "outdoor": true,
+      "heading": 0
+    },
+    "star_boats": {
+      "x": 48.0,
+      "y": 10.5,
+      "z": 22.0,
+      "label": "右舷のボート甲板",
+      "outdoor": true,
+      "heading": 0
+    },
+    "aft": {
+      "x": 14.0,
+      "y": 10.5,
+      "z": 12.0,
+      "label": "後部デッキ・喫煙所",
+      "outdoor": true,
+      "heading": 0
+    },
+    "stack": {
+      "x": 35.0,
+      "y": 10.5,
+      "z": 12.0,
+      "label": "煙突ケーシング・機械室",
+      "outdoor": false,
+      "heading": 0
+    },
+    "watch": {
+      "x": 50.0,
+      "y": 10.5,
+      "z": 12.0,
+      "label": "当直控室・無線室",
+      "outdoor": false,
+      "heading": 0
+    },
+    "captain_room": {
+      "x": 62,
+      "y": 10.5,
+      "z": 9,
+      "label": "船長室",
+      "outdoor": false,
+      "heading": 0
+    },
+    "bridge": {
+      "x": 75.0,
+      "y": 10.5,
+      "z": 12.0,
+      "label": "操舵室",
+      "outdoor": false,
+      "heading": 0
+    },
+    "lookout": {
+      "x": 90.5,
+      "y": 10.5,
+      "z": 12,
+      "label": "展望デッキ",
+      "outdoor": true,
+      "heading": 0
+    },
+    "chair_cabin": {
+      "x": 75,
+      "y": 7.0,
+      "z": 8,
+      "label": "特等室（会長）",
+      "outdoor": false,
+      "heading": 0
+    },
+    "broker_cabin": {
+      "x": 65,
+      "y": 7.0,
+      "z": 8,
+      "label": "特等室（仲介人）",
+      "outdoor": false,
+      "heading": 0
+    },
+    "toast": {
+      "x": 55,
+      "y": 7.0,
+      "z": 15,
+      "label": "祝宴ラウンジ",
+      "outdoor": false,
+      "heading": 0
+    },
+    "inspection": {
+      "x": 26,
+      "y": 0.0,
+      "z": 8,
+      "label": "機関室",
+      "outdoor": false,
+      "heading": 0
+    },
+    "bridge_visit": {
+      "x": 75,
+      "y": 10.5,
+      "z": 12,
+      "label": "操舵室",
+      "outdoor": false,
+      "heading": 0
+    },
+    "bath_visit": {
+      "x": 16,
+      "y": 7.0,
+      "z": 6,
+      "label": "大浴場",
+      "outdoor": false,
+      "heading": 0
+    },
+    "meeting": {
+      "x": 60,
+      "y": 7.0,
+      "z": 9.5,
+      "label": "特等室（仲介人）",
+      "outdoor": false,
+      "heading": 1.57
+    },
+    "truck": {
+      "x": 72,
+      "y": 0.0,
+      "z": 8.5,
+      "label": "車両甲板",
+      "outdoor": false,
+      "heading": 0
+    },
+    "smoke": {
+      "x": 1.05,
+      "y": 10.5,
+      "z": 10,
+      "label": "後部デッキ・喫煙所",
+      "outdoor": true,
+      "heading": -1.570796
+    },
+    "engine_board": {
+      "x": 43,
+      "y": 0.0,
+      "z": 9,
+      "label": "機関制御室",
+      "outdoor": false,
+      "heading": 0
+    },
+    "toast_tray": {
+      "x": 65,
+      "y": 3.5,
+      "z": 7,
+      "label": "配膳室・食料庫",
+      "outdoor": false,
+      "heading": 0
+    },
+    "steam_valve": {
+      "x": 25,
+      "y": 0.0,
+      "z": 7,
+      "label": "機関室",
+      "outdoor": false,
+      "heading": 0
+    },
+    "toast_talk": {
+      "x": 58,
+      "y": 3.5,
+      "z": 14,
+      "label": "レストラン",
+      "outdoor": false,
+      "heading": 0
+    },
+    "night_talk": {
+      "x": 24,
+      "y": 3.5,
+      "z": 15,
+      "label": "売店・ゲームコーナー",
+      "outdoor": false,
+      "heading": 0
+    },
+    "breaker_point": {
+      "x": 24,
+      "y": 10.5,
+      "z": 6,
+      "label": "後部デッキ・喫煙所",
+      "outdoor": true,
+      "heading": 0
+    },
+    "galley_port": {
+      "x": 76,
+      "y": 3.5,
+      "z": 8,
+      "label": "厨房",
+      "outdoor": false,
+      "heading": 0
+    },
+    "casino_guest": {
+      "x": 18,
+      "y": 3.5,
+      "z": 16,
+      "label": "売店・ゲームコーナー",
+      "outdoor": false,
+      "heading": 0
+    },
+    "port_guest": {
+      "x": 45,
+      "y": 3.5,
+      "z": 1.9,
+      "label": "左舷の遊歩道",
+      "outdoor": true,
+      "heading": 0
+    },
+    "second_guest": {
+      "x": 26,
+      "y": 3.5,
+      "z": 10,
+      "label": "二等客室",
+      "outdoor": false,
+      "heading": 0
+    },
+    "meal_guest": {
+      "x": 65,
+      "y": 3.5,
+      "z": 15,
+      "label": "レストラン",
+      "outdoor": false,
+      "heading": 0
+    },
+    "spa_guest": {
+      "x": 18,
+      "y": 7.0,
+      "z": 6,
+      "label": "大浴場",
+      "outdoor": false,
+      "heading": 0
+    },
+    "chair_home": {
+      "x": 75,
+      "y": 7.0,
+      "z": 8,
+      "label": "特等室（会長）",
+      "outdoor": false,
+      "heading": 0
+    },
+    "broker_home": {
+      "x": 65,
+      "y": 7.0,
+      "z": 8,
+      "label": "特等室（仲介人）",
+      "outdoor": false,
+      "heading": 0
+    },
+    "secretary_home": {
+      "x": 57.5,
+      "y": 7.0,
+      "z": 15,
+      "label": "祝宴ラウンジ",
+      "outdoor": false,
+      "heading": 0
+    },
+    "guard1_home": {
+      "x": 77,
+      "y": 7.0,
+      "z": 9,
+      "label": "特等室（会長）",
+      "outdoor": false,
+      "heading": 0
+    },
+    "guard2_home": {
+      "x": 73,
+      "y": 7.0,
+      "z": 9,
+      "label": "特等室（会長）",
+      "outdoor": false,
+      "heading": 0
+    },
+    "captain_home": {
+      "x": 76.0,
+      "y": 10.5,
+      "z": 13.0,
+      "label": "操舵室",
+      "outdoor": false,
+      "heading": 0
+    },
+    "navigator1_home": {
+      "x": 48.0,
+      "y": 10.5,
+      "z": 10.0,
+      "label": "当直控室・無線室",
+      "outdoor": false,
+      "heading": 0
+    },
+    "navigator2_home": {
+      "x": 73.0,
+      "y": 10.5,
+      "z": 14.0,
+      "label": "操舵室",
+      "outdoor": false,
+      "heading": 0
+    },
+    "deckchief_home": {
+      "x": 71,
+      "y": 0.0,
+      "z": 14,
+      "label": "車両甲板",
+      "outdoor": false,
+      "heading": 0
+    },
+    "deckhand1_home": {
+      "x": 4.5,
+      "y": 3.5,
+      "z": 16.0,
+      "label": "後部係留甲板",
+      "outdoor": true,
+      "heading": 0
+    },
+    "deckhand2_home": {
+      "x": 49.0,
+      "y": 10.5,
+      "z": 2.0,
+      "label": "左舷のボート甲板",
+      "outdoor": true,
+      "heading": 0
+    },
+    "chief_home": {
+      "x": 44.0,
+      "y": 0.0,
+      "z": 8.0,
+      "label": "機関制御室",
+      "outdoor": false,
+      "heading": 0
+    },
+    "engineer1_home": {
+      "x": 44.0,
+      "y": 0.0,
+      "z": 17.0,
+      "label": "工作室・倉庫",
+      "outdoor": false,
+      "heading": 0
+    },
+    "engineer2_home": {
+      "x": 25.0,
+      "y": 0.0,
+      "z": 17.0,
+      "label": "機関室",
+      "outdoor": false,
+      "heading": 0
+    },
+    "head_cook_home": {
+      "x": 77.4,
+      "y": 3.5,
+      "z": 9,
+      "label": "厨房",
+      "outdoor": false,
+      "heading": 0
+    },
+    "cook1_home": {
+      "x": 75,
+      "y": 3.5,
+      "z": 7,
+      "label": "厨房",
+      "outdoor": false,
+      "heading": 0
+    },
+    "cook2_home": {
+      "x": 77,
+      "y": 3.5,
+      "z": 7,
+      "label": "厨房",
+      "outdoor": false,
+      "heading": 0
+    },
+    "waiter1_home": {
+      "x": 57.35,
+      "y": 3.5,
+      "z": 14,
+      "label": "レストラン",
+      "outdoor": false,
+      "heading": 0
+    },
+    "waiter2_home": {
+      "x": 58.65,
+      "y": 3.5,
+      "z": 14,
+      "label": "レストラン",
+      "outdoor": false,
+      "heading": 0
+    },
+    "waiter3_home": {
+      "x": 58.2,
+      "y": 3.5,
+      "z": 17.0,
+      "label": "レストラン",
+      "outdoor": false,
+      "heading": 0
+    },
+    "clerk_home": {
+      "x": 94,
+      "y": 3.5,
+      "z": 7.8,
+      "label": "案内所・事務室",
+      "outdoor": false,
+      "heading": 0
+    },
+    "cleaner_home": {
+      "x": 38.0,
+      "y": 3.5,
+      "z": 10.0,
+      "label": "洗濯・リネン室",
+      "outdoor": false,
+      "heading": 0
+    },
+    "medic_home": {
+      "x": 39.5,
+      "y": 3.5,
+      "z": 18.0,
+      "label": "医務室",
+      "outdoor": false,
+      "heading": 0
+    },
+    "security1_home": {
+      "x": 66.4,
+      "y": 7.0,
+      "z": 16.6,
+      "label": "吹き抜けの回廊",
+      "outdoor": false,
+      "heading": 1.57
+    },
+    "security2_home": {
+      "x": 90,
+      "y": 3.5,
+      "z": 16.5,
+      "label": "エントランスホール",
+      "outdoor": false,
+      "heading": 0
+    },
+    "security3_home": {
+      "x": 76,
+      "y": 0.0,
+      "z": 17.5,
+      "label": "車両甲板",
+      "outdoor": false,
+      "heading": 0
+    },
+    "driver1_home": {
+      "x": 23.35,
+      "y": 3.5,
+      "z": 15,
+      "label": "売店・ゲームコーナー",
+      "outdoor": false,
+      "heading": 0
+    },
+    "driver2_home": {
+      "x": 24.65,
+      "y": 3.5,
+      "z": 15,
+      "label": "売店・ゲームコーナー",
+      "outdoor": false,
+      "heading": 0
+    },
+    "invitee1_home": {
+      "x": 43.2,
+      "y": 7.0,
+      "z": 14.5,
+      "label": "祝宴ラウンジ",
+      "outdoor": false,
+      "heading": 0
+    },
+    "invitee2_home": {
+      "x": 45,
+      "y": 7.0,
+      "z": 15.1,
+      "label": "祝宴ラウンジ",
+      "outdoor": false,
+      "heading": 0
+    },
+    "invitee3_home": {
+      "x": 48.0,
+      "y": 7.0,
+      "z": 14,
+      "label": "祝宴ラウンジ",
+      "outdoor": false,
+      "heading": 0
+    },
+    "invitee4_home": {
+      "x": 49.5,
+      "y": 7.0,
+      "z": 14,
+      "label": "祝宴ラウンジ",
+      "outdoor": false,
+      "heading": 0
+    },
+    "passenger_01_home": {
+      "x": 16.4,
+      "y": 3.5,
+      "z": 15.4,
+      "label": "売店・ゲームコーナー",
+      "outdoor": false,
+      "heading": 0
+    },
+    "passenger_02_home": {
+      "x": 42,
+      "y": 3.5,
+      "z": 1.8,
+      "label": "左舷の遊歩道",
+      "outdoor": true,
+      "heading": 0
+    },
+    "passenger_03_home": {
+      "x": 25,
+      "y": 3.5,
+      "z": 10.3,
+      "label": "二等客室",
+      "outdoor": false,
+      "heading": 0
+    },
+    "passenger_04_home": {
+      "x": 63.4,
+      "y": 3.5,
+      "z": 15.6,
+      "label": "レストラン",
+      "outdoor": false,
+      "heading": 0
+    },
+    "passenger_05_home": {
+      "x": 16.4,
+      "y": 7.0,
+      "z": 5.4,
+      "label": "大浴場",
+      "outdoor": false,
+      "heading": 0
+    },
+    "passenger_06_home": {
+      "x": 17.2,
+      "y": 3.5,
+      "z": 16.6,
+      "label": "売店・ゲームコーナー",
+      "outdoor": false,
+      "heading": 0
+    },
+    "passenger_07_home": {
+      "x": 34.2,
+      "y": 3.5,
+      "z": 1.4,
+      "label": "左舷の遊歩道",
+      "outdoor": true,
+      "heading": 0
+    },
+    "passenger_08_home": {
+      "x": 25.2,
+      "y": 3.5,
+      "z": 10.6,
+      "label": "二等客室",
+      "outdoor": false,
+      "heading": 0
+    },
+    "passenger_09_home": {
+      "x": 64.2,
+      "y": 3.5,
+      "z": 14.4,
+      "label": "レストラン",
+      "outdoor": false,
+      "heading": 0
+    },
+    "passenger_10_home": {
+      "x": 17.2,
+      "y": 7.0,
+      "z": 6.6,
+      "label": "大浴場",
+      "outdoor": false,
+      "heading": 0
+    },
+    "passenger_11_home": {
+      "x": 18.0,
+      "y": 3.5,
+      "z": 15.4,
+      "label": "売店・ゲームコーナー",
+      "outdoor": false,
+      "heading": 0
+    },
+    "passenger_12_home": {
+      "x": 45,
+      "y": 3.5,
+      "z": 1.6,
+      "label": "左舷の遊歩道",
+      "outdoor": true,
+      "heading": 0
+    },
+    "passenger_13_home": {
+      "x": 26.0,
+      "y": 3.5,
+      "z": 9.4,
+      "label": "二等客室",
+      "outdoor": false,
+      "heading": 0
+    },
+    "passenger_14_home": {
+      "x": 65.0,
+      "y": 3.5,
+      "z": 15.6,
+      "label": "レストラン",
+      "outdoor": false,
+      "heading": 0
+    },
+    "passenger_15_home": {
+      "x": 18.0,
+      "y": 7.0,
+      "z": 5.4,
+      "label": "大浴場",
+      "outdoor": false,
+      "heading": 0
+    },
+    "passenger_16_home": {
+      "x": 18.8,
+      "y": 3.5,
+      "z": 16.6,
+      "label": "売店・ゲームコーナー",
+      "outdoor": false,
+      "heading": 0
+    },
+    "passenger_17_home": {
+      "x": 35.8,
+      "y": 3.5,
+      "z": 1.4,
+      "label": "左舷の遊歩道",
+      "outdoor": true,
+      "heading": 0
+    },
+    "passenger_18_home": {
+      "x": 26.8,
+      "y": 3.5,
+      "z": 10.6,
+      "label": "二等客室",
+      "outdoor": false,
+      "heading": 0
+    },
+    "passenger_19_home": {
+      "x": 65.8,
+      "y": 3.5,
+      "z": 14.4,
+      "label": "レストラン",
+      "outdoor": false,
+      "heading": 0
+    },
+    "passenger_20_home": {
+      "x": 17.8,
+      "y": 7.0,
+      "z": 6.6,
+      "label": "大浴場",
+      "outdoor": false,
+      "heading": 0
+    },
+    "passenger_21_home": {
+      "x": 19.6,
+      "y": 3.5,
+      "z": 15.4,
+      "label": "売店・ゲームコーナー",
+      "outdoor": false,
+      "heading": 0
+    },
+    "passenger_22_home": {
+      "x": 46,
+      "y": 3.5,
+      "z": 2.6,
+      "label": "左舷の遊歩道",
+      "outdoor": true,
+      "heading": 0
+    },
+    "meeting_broker": {
+      "x": 61.4,
+      "y": 7.0,
+      "z": 9.5,
+      "label": "特等室（仲介人）",
+      "outdoor": false,
+      "heading": -1.57
+    },
+    "chief_inspection": {
+      "x": 27.4,
+      "y": 0.0,
+      "z": 7.2,
+      "label": "機関室",
+      "outdoor": false,
+      "heading": -1.57
+    }
+  },
+  "exits": [
+    {
+      "id": "E1",
+      "label": "右舷の救命艇",
+      "x": 83,
+      "z": 21.8,
+      "floor": 3,
+      "radius": 1.1
+    },
+    {
+      "id": "E2",
+      "label": "舷門の連絡艇",
+      "x": 92,
+      "z": 2.5,
+      "floor": 0,
+      "radius": 1.1,
+      "key": "cellar_key"
+    },
+    {
+      "id": "E3",
+      "label": "左舷の救命艇",
+      "x": 79,
+      "z": 1.8,
+      "floor": 3,
+      "radius": 1.1
+    }
+  ],
+  "markers": [],
+  "traversalRules": {
+    "radius": 0.72,
+    "suspicionPerSecond": 48
+  },
+  "uniformGates": [],
+  "checkpoints": [
+    {
+      "id": "banquet_invitation",
+      "label": "祝宴の招待確認",
+      "x": 65,
+      "y": 7,
+      "z": 16,
+      "floor": 2,
+      "width": 2.4,
+      "normal": {
+        "x": -1,
+        "z": 0
+      },
+      "zone": "regulated",
+      "guardId": "security1",
+      "exempt": [
+        "ferry_waiter",
+        "bodyguard"
+      ],
+      "weaponPolicy": "no_weapons",
+      "credential": "ferry_invitation"
+    }
+  ],
+  "playerCover": [
+    {
+      "id": "cover-1",
+      "at": {
+        "x": 20,
+        "y": 0.0,
+        "z": 13.9
+      },
+      "heading": 0
+    },
+    {
+      "id": "cover-2",
+      "at": {
+        "x": 52,
+        "y": 3.5,
+        "z": 14
+      },
+      "heading": 0
+    },
+    {
+      "id": "cover-3",
+      "at": {
+        "x": 13,
+        "y": 7.0,
+        "z": 6
+      },
+      "heading": 0
+    },
+    {
+      "id": "cover-4",
+      "at": {
+        "x": 20,
+        "y": 10.5,
+        "z": 8
+      },
+      "heading": 0
+    }
+  ],
+  "waterPushes": [
+    {
+      "at": {
+        "x": 1.05,
+        "y": 10.5,
+        "z": 10
+      },
+      "landing": {
+        "x": -2,
+        "y": -3.5,
+        "z": 10
+      },
+      "radius": 0.7
+    }
+  ],
+  "topology": {
+    "critical": [
+      "pantry",
+      "banquet",
+      "engine",
+      "control",
+      "aft",
+      "chair_suite",
+      "broker_suite",
+      "star_boats",
+      "garage",
+      "port_boats"
+    ],
+    "routeFamilies": {
+      "outer": [
+        "berths",
+        "games",
+        "star_walk",
+        "terrace",
+        "star_boats",
+        "bridge"
+      ],
+      "inside": [
+        "berths",
+        "games",
+        "restaurant",
+        "atrium",
+        "gallery",
+        "chair_suite"
+      ],
+      "service": [
+        "berths",
+        "laundry",
+        "crew_hall",
+        "crew_living",
+        "watch",
+        "bridge"
+      ]
+    },
+    "service": [
+      "kitchen",
+      "pantry",
+      "crew_change",
+      "laundry",
+      "crew_hall",
+      "crew_living",
+      "watch",
+      "bridge"
+    ]
+  }
+}

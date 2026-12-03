@@ -5,6 +5,7 @@ import {readFileSync} from 'node:fs';
 import {MELEE,BACK_ITEMS,LARGE_ITEMS,BACK_MAX} from '../src/melee.ts';
 import {HOLD_KIND,GRIP} from '../src/hold-pose.ts';
 import {ITEM_INFO,ITEM_MODELS} from '../src/item-data.ts';
+import {buildGameMap} from '../src/map-layout.ts';
 import {CollisionWorld,plateY} from '../src/world.ts';
 
 type Rule={label:string;legality:string;concealable?:boolean};
@@ -13,10 +14,12 @@ type Pickup={id:string;label:string;x:number;z:number;floor:number};
 const data=(f:string)=>JSON.parse(readFileSync(new URL('../src/data/'+f,import.meta.url),'utf8'));
 /** Every map the game ships, with its data files. A new map adds a row here (and its files under src/data). */
 export const MAPS=[
+ {id:'ferry',label:'フェリー',map:'ferry-layout.json',detection:'ferry-detection.json',mission:'ferry-mission.json'},
  {id:'club',label:'クラブ',map:'club-map.json',detection:'club-detection.json',mission:'club-mission.json'},
  {id:'party',label:'夜会',map:'party.json',detection:'party-detection.json',mission:'party-mission.json'},
  {id:'hotel',label:'ホテル',map:'hotel.json',detection:'detection.json',mission:'mission.json'},
 ] as const;
+const mapData=(f:string)=>{const map=data(f);return map.geometry?buildGameMap(map):map;};
 const weapons=data('weapons.json') as Record<string,{label?:string}>,guns=new Set(Object.keys(weapons).filter(k=>!k.startsWith('_')));
 
 /** Known, deliberate gaps. Each needs a reason; the test fails on any gap not listed here. */
@@ -51,12 +54,12 @@ export function itemProblems(rows=itemRows()):string[]{const out:string[]=[];con
  return out;}
 
 /** Whether the agent can stand somewhere within reach of (x,z) on that floor. */
-export function canReach(mapId:string,x:number,z:number,floor:number){const m=MAPS.find(m=>m.id===mapId)!,level=data(m.map),det=data(m.detection),world=new CollisionWorld(level),reach=(det.useRadius??1.4)*.9,y=plateY(level,floor);
+export function canReach(mapId:string,x:number,z:number,floor:number){const m=MAPS.find(m=>m.id===mapId)!,level=mapData(m.map),det=data(m.detection),world=new CollisionWorld(level),reach=(det.useRadius??1.4)*.9,y=plateY(level,floor);
  for(let r=.3;r<=reach;r+=.25)for(let a=0;a<16;a++){if(!world.blocked(x+Math.cos(a/16*Math.PI*2)*r,y,z+Math.sin(a/16*Math.PI*2)*r))return true;}return false;}
 
 /** Map data: every placed item and every agency pickup can be reached by the agent (a free spot within reach). */
 export function placementProblems():string[]{const out:string[]=[];
- for(const m of MAPS){const level=data(m.map),det=data(m.detection),mission=data(m.mission);
+ for(const m of MAPS){const level=mapData(m.map),det=data(m.detection),mission=data(m.mission);
   const floors=new Set([0,...(level.floors??[]).map((f:{floor:number})=>f.floor)]);
   const spots=[...(det.worldItems??[]).map((w:Placed)=>({what:`${w.id}（${w.item}）`,x:w.x,z:w.z,floor:w.floor})),...((mission.pickups??[]) as Pickup[]).map(p=>({what:`持ち込み ${p.id}（${p.label}）`,x:p.x,z:p.z,floor:p.floor}))];
   for(const s of spots){if(!floors.has(s.floor)){out.push(`${m.id}: ${s.what} の階 ${s.floor} が地図にない`);continue;}

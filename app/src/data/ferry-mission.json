@@ -1,0 +1,966 @@
+{
+  "tools": [
+    {
+      "id": "coin",
+      "label": "コイン",
+      "note": "3枚"
+    },
+    {
+      "id": "poison_lethal",
+      "label": "毒",
+      "note": "検査を通る"
+    }
+  ],
+  "toolSlots": 2,
+  "fixedTools": [
+    {
+      "id": "wire",
+      "label": "ワイヤー",
+      "note": "検査を通る"
+    }
+  ],
+  "pistols": [
+    {
+      "id": "",
+      "label": "持ち込まない"
+    },
+    {
+      "id": "pistol_silenced",
+      "label": "消音ピストル",
+      "note": "入口の検査で止められる"
+    },
+    {
+      "id": "tranq_pistol",
+      "label": "鎮静ダーツ銃",
+      "note": "当てると数秒で眠る（殺さない）。1発ずつ、予備4発。入口の検査で止められる"
+    }
+  ],
+  "cases": [
+    {
+      "id": "briefcase",
+      "label": "ブリーフケース",
+      "note": "手に持って始める。殴る・投げる・銃を1丁入れられる"
+    }
+  ],
+  "title": "夜行便",
+  "targets": [
+    "chair",
+    "broker"
+  ],
+  "briefing": [
+    {
+      "id": "chair",
+      "label": "船会社の会長",
+      "text": "就航記念の祝宴に出席し、船内を視察する。"
+    },
+    {
+      "id": "broker",
+      "label": "密輸の仲介人",
+      "text": "車両甲板にトラックがある。夜は後部デッキに出る。"
+    }
+  ],
+  "starts": [
+    {
+      "id": "F1",
+      "label": "二等客室",
+      "open": true,
+      "note": "乗客の服で開始"
+    }
+  ],
+  "pickups": [],
+  "cleaners": [],
+  "devices": [
+    {
+      "id": "aft_breaker",
+      "kind": "breaker",
+      "label": "後部デッキのブレーカー",
+      "x": 24,
+      "y": 1,
+      "z": 5,
+      "floor": 3,
+      "heading": 0,
+      "approach": {
+        "x": 24,
+        "z": 6
+      },
+      "switchable": false
+    }
+  ],
+  "uniformModels": {
+    "deckhand": "fisher",
+    "engineer": "club_technician",
+    "navigator": "pilot",
+    "ferry_captain": "ferry_captain",
+    "ferry_security": "guard",
+    "ferry_waiter": "waiter",
+    "ferry_cook": "chef",
+    "ferry_cleaner": "cleaner",
+    "ferry_clerk": "waiter",
+    "ferry_medic": "waiter",
+    "chair": "oil_magnate",
+    "broker": "lawyer",
+    "secretary": "guest_dress",
+    "invitee": "guest_suit"
+  },
+  "disguises": {
+    "deckhand": {
+      "label": "甲板員",
+      "public": "allow",
+      "staff": "deny",
+      "secure": "deny",
+      "outer": "allow",
+      "regulated": "deny"
+    },
+    "engineer": {
+      "label": "機関士",
+      "public": "allow",
+      "staff": "deny",
+      "secure": "deny",
+      "outer": "allow",
+      "regulated": "deny"
+    },
+    "navigator": {
+      "label": "航海士",
+      "public": "allow",
+      "staff": "deny",
+      "secure": "deny",
+      "outer": "allow",
+      "regulated": "deny"
+    },
+    "ferry_captain": {
+      "label": "船長",
+      "public": "allow",
+      "staff": "deny",
+      "secure": "deny",
+      "outer": "allow",
+      "regulated": "deny"
+    },
+    "ferry_security": {
+      "label": "保安係",
+      "public": "allow",
+      "staff": "deny",
+      "secure": "deny",
+      "outer": "allow",
+      "regulated": "deny"
+    },
+    "ferry_waiter": {
+      "label": "給仕",
+      "public": "allow",
+      "staff": "deny",
+      "secure": "deny",
+      "outer": "allow",
+      "regulated": "allow"
+    },
+    "ferry_cook": {
+      "label": "料理人",
+      "public": "allow",
+      "staff": "deny",
+      "secure": "deny",
+      "outer": "allow",
+      "regulated": "deny"
+    },
+    "ferry_cleaner": {
+      "label": "清掃係",
+      "public": "allow",
+      "staff": "deny",
+      "secure": "deny",
+      "outer": "allow",
+      "regulated": "deny"
+    },
+    "ferry_clerk": {
+      "label": "案内係",
+      "public": "allow",
+      "staff": "deny",
+      "secure": "deny",
+      "outer": "allow",
+      "regulated": "deny"
+    },
+    "ferry_medic": {
+      "label": "医務係",
+      "public": "allow",
+      "staff": "deny",
+      "secure": "deny",
+      "outer": "allow",
+      "regulated": "deny"
+    },
+    "chair": {
+      "label": "会長",
+      "public": "allow",
+      "staff": "deny",
+      "secure": "deny",
+      "outer": "allow",
+      "regulated": "deny"
+    },
+    "broker": {
+      "label": "仲介人",
+      "public": "allow",
+      "staff": "deny",
+      "secure": "deny",
+      "outer": "allow",
+      "regulated": "deny"
+    },
+    "secretary": {
+      "label": "秘書",
+      "public": "allow",
+      "staff": "deny",
+      "secure": "deny",
+      "outer": "allow",
+      "regulated": "deny"
+    },
+    "invitee": {
+      "label": "招待客",
+      "public": "allow",
+      "staff": "deny",
+      "secure": "deny",
+      "outer": "allow",
+      "regulated": "allow"
+    }
+  },
+  "clothes": [
+    {
+      "id": "ferry_waiter_uniform",
+      "disguise": "ferry_waiter",
+      "pos": {
+        "x": 47,
+        "y": 3.5,
+        "z": 9.2
+      }
+    },
+    {
+      "id": "ferry_cleaner_uniform",
+      "disguise": "ferry_cleaner",
+      "pos": {
+        "x": 39,
+        "y": 3.5,
+        "z": 9.2
+      }
+    },
+    {
+      "id": "engineer_uniform",
+      "disguise": "engineer",
+      "pos": {
+        "x": 44.5,
+        "y": 0.0,
+        "z": 19
+      }
+    },
+    {
+      "id": "deckhand_uniform",
+      "disguise": "deckhand",
+      "pos": {
+        "x": 48.5,
+        "y": 3.5,
+        "z": 9.2
+      }
+    },
+    {
+      "id": "navigator_uniform",
+      "disguise": "navigator",
+      "pos": {
+        "x": 49,
+        "y": 10.5,
+        "z": 16
+      }
+    },
+    {
+      "id": "invitee_coat",
+      "disguise": "invitee",
+      "pos": {
+        "x": 27,
+        "y": 7,
+        "z": 14
+      }
+    }
+  ],
+  "acts": [
+    {
+      "id": "medical_shelf",
+      "label": "医務室の棚を開ける",
+      "at": {
+        "x": 37,
+        "y": 3.5,
+        "z": 15
+      },
+      "seconds": 1.4
+    },
+    {
+      "id": "prepare_toast",
+      "label": "乾杯の盆を用意する",
+      "at": {
+        "x": 65,
+        "y": 3.5,
+        "z": 7
+      },
+      "seconds": 1.4
+    },
+    {
+      "id": "read_inspection",
+      "label": "視察の予定表を読む",
+      "at": {
+        "x": 43,
+        "y": 0.0,
+        "z": 9
+      },
+      "seconds": 0.7
+    },
+    {
+      "id": "arm_valve",
+      "label": "蒸気管の弁を細工する",
+      "at": {
+        "x": 25,
+        "y": 0.0,
+        "z": 7
+      },
+      "seconds": 2,
+      "tool": {
+        "item": "wrench",
+        "label": "スパナで弁を細工する",
+        "seconds": 2,
+        "required": true,
+        "missing": "スパナが必要。"
+      }
+    },
+    {
+      "id": "aft_dark",
+      "label": "後部デッキの照明を落とす",
+      "at": {
+        "x": 24,
+        "y": 10.5,
+        "z": 6
+      },
+      "seconds": 1.8
+    },
+    {
+      "id": "take_deck_key",
+      "label": "甲板長の鍵を取る",
+      "at": {
+        "x": 72,
+        "y": 0.0,
+        "z": 8.5
+      },
+      "seconds": 0.8
+    },
+    {
+      "id": "take_invitation",
+      "label": "案内所の招待状を受け取る",
+      "at": {
+        "x": 92,
+        "y": 3.5,
+        "z": 14.5
+      },
+      "seconds": 0.7
+    }
+  ],
+  "poison": {
+    "item": "poison_lethal",
+    "doses": 1
+  },
+  "holds": {
+    "medical_shelf": {
+      "blocked": [
+        {
+          "if": {
+            "not": {
+              "hasItem": "keycard"
+            }
+          },
+          "text": "案内所のカードキーが必要。"
+        }
+      ],
+      "done": [
+        {
+          "poisonDoses": 1
+        }
+      ]
+    },
+    "prepare_toast": {
+      "blocked": [
+        {
+          "if": {
+            "not": {
+              "disguise": [
+                "ferry_waiter"
+              ]
+            }
+          },
+          "text": "給仕の服が必要。"
+        },
+        {
+          "if": {
+            "not": {
+              "hasItem": "poison_lethal"
+            }
+          },
+          "text": "医務室の毒が必要。"
+        }
+      ],
+      "done": [
+        {
+          "if": {
+            "held": "poison_lethal"
+          },
+          "then": [
+            {
+              "consume": "poison_lethal"
+            }
+          ],
+          "else": [
+            {
+              "poisonDoses": -1
+            }
+          ]
+        }
+      ]
+    },
+    "read_inspection": {
+      "done": [
+        {
+          "discover": "engine_round"
+        }
+      ]
+    },
+    "arm_valve": {
+      "blocked": [
+        {
+          "if": {
+            "not": {
+              "disguise": [
+                "engineer"
+              ]
+            }
+          },
+          "text": "機関士の服が必要。"
+        }
+      ]
+    },
+    "aft_dark": {
+      "done": [
+        {
+          "deviceFault": {
+            "id": "aft_breaker",
+            "broken": true
+          }
+        },
+        {
+          "dark": "aft_blackout"
+        }
+      ]
+    },
+    "take_deck_key": {
+      "blocked": [
+        {
+          "if": {
+            "not": {
+              "down": "deckchief"
+            }
+          },
+          "text": "甲板長が鍵を持っている。"
+        }
+      ],
+      "done": [
+        {
+          "giveItem": "cellar_key"
+        }
+      ]
+    },
+    "take_invitation": {
+      "done": [
+        {
+          "giveItem": "ferry_invitation"
+        }
+      ]
+    }
+  },
+  "tampering": [
+    "medical_shelf",
+    "prepare_toast",
+    "arm_valve",
+    "aft_dark",
+    "take_deck_key"
+  ],
+  "darkWhile": [
+    {
+      "if": {
+        "flag": "aft_dark"
+      },
+      "zone": "aft",
+      "scale": 0.35
+    }
+  ],
+  "duties": {
+    "blend": [
+      {
+        "id": "ferry_blend_suit",
+        "label": "ベンチで休む",
+        "disguises": [
+          "suit"
+        ],
+        "action": "idle",
+        "x": 19,
+        "z": 14,
+        "floor": 1,
+        "heading": 0
+      },
+      {
+        "id": "ferry_blend_engineer",
+        "label": "機関を点検する",
+        "disguises": [
+          "engineer"
+        ],
+        "action": "work",
+        "x": 24,
+        "z": 6,
+        "floor": 0,
+        "heading": 0
+      },
+      {
+        "id": "ferry_blend_ferry_waiter",
+        "label": "盆を用意する",
+        "disguises": [
+          "ferry_waiter"
+        ],
+        "action": "serve",
+        "x": 61,
+        "z": 8,
+        "floor": 1,
+        "heading": 0
+      },
+      {
+        "id": "ferry_blend_ferry_cook",
+        "label": "調理台を使う",
+        "disguises": [
+          "ferry_cook"
+        ],
+        "action": "cook",
+        "x": 75,
+        "z": 7,
+        "floor": 1,
+        "heading": 0
+      },
+      {
+        "id": "ferry_blend_deckhand",
+        "label": "係留設備を点検する",
+        "disguises": [
+          "deckhand"
+        ],
+        "action": "work",
+        "x": 6,
+        "z": 18,
+        "floor": 1,
+        "heading": 0
+      },
+      {
+        "id": "ferry_blend_navigator",
+        "label": "無線を聞く",
+        "disguises": [
+          "navigator"
+        ],
+        "action": "radio",
+        "x": 49,
+        "z": 14,
+        "floor": 3,
+        "heading": 0
+      },
+      {
+        "id": "ferry_blend_ferry_captain",
+        "label": "海図を確認する",
+        "disguises": [
+          "ferry_captain"
+        ],
+        "action": "work",
+        "x": 75,
+        "z": 13,
+        "floor": 3,
+        "heading": 0
+      },
+      {
+        "id": "ferry_blend_ferry_security",
+        "label": "通路を監視する",
+        "disguises": [
+          "ferry_security"
+        ],
+        "action": "work",
+        "x": 71,
+        "z": 17,
+        "floor": 2,
+        "heading": 0
+      },
+      {
+        "id": "ferry_blend_ferry_cleaner",
+        "label": "リネンを整える",
+        "disguises": [
+          "ferry_cleaner"
+        ],
+        "action": "clean",
+        "x": 38,
+        "z": 8,
+        "floor": 1,
+        "heading": 0
+      },
+      {
+        "id": "ferry_blend_ferry_clerk",
+        "label": "当直表をそろえる",
+        "disguises": [
+          "ferry_clerk"
+        ],
+        "action": "work",
+        "x": 90,
+        "z": 10,
+        "floor": 1,
+        "heading": 0
+      },
+      {
+        "id": "ferry_blend_ferry_medic",
+        "label": "医薬品の在庫を確認する",
+        "disguises": [
+          "ferry_medic"
+        ],
+        "action": "work",
+        "x": 36,
+        "z": 16,
+        "floor": 1,
+        "heading": 0
+      },
+      {
+        "id": "ferry_blend_bodyguard",
+        "label": "ラウンジを見回す",
+        "disguises": [
+          "bodyguard"
+        ],
+        "action": "work",
+        "x": 64,
+        "z": 17,
+        "floor": 2,
+        "heading": 0
+      },
+      {
+        "id": "ferry_blend_invitee",
+        "label": "テラスで歓談する",
+        "disguises": [
+          "invitee"
+        ],
+        "action": "chat",
+        "x": 55,
+        "z": 22,
+        "floor": 2,
+        "heading": 0
+      },
+      {
+        "id": "ferry_blend_driver",
+        "label": "トラックを点検する",
+        "disguises": [
+          "driver"
+        ],
+        "action": "work",
+        "x": 73,
+        "z": 8.4,
+        "floor": 0,
+        "heading": 0
+      }
+    ],
+    "acts": {
+      "prepare_toast": [
+        "ferry_waiter"
+      ],
+      "arm_valve": [
+        "engineer"
+      ]
+    }
+  },
+  "scenes": {
+    "toast": {
+      "starts": [
+        {
+          "every": [
+            325
+          ],
+          "lead": 60,
+          "grace": 12,
+          "if": {
+            "active": "chair"
+          }
+        }
+      ],
+      "stages": [
+        {
+          "enter": [
+            {
+              "order": {
+                "npc": "chair",
+                "to": "toast",
+                "do": "chat",
+                "heading": 0
+              }
+            }
+          ],
+          "next": {
+            "arrived": "chair",
+            "due": 0
+          },
+          "stop": [
+            {
+              "if": {
+                "late": 35
+              }
+            },
+            {
+              "if": {
+                "down": "chair"
+              }
+            }
+          ]
+        },
+        {
+          "enter": [
+            {
+              "order": {
+                "npc": "chair",
+                "to": "toast",
+                "do": "drink",
+                "heading": 0
+              }
+            },
+            {
+              "flag": "toast_ready"
+            },
+            {
+              "say": "会長「新しい航路に、乾杯。」"
+            }
+          ],
+          "next": {
+            "seconds": 7
+          },
+          "stop": [
+            {
+              "if": {
+                "down": "chair"
+              }
+            }
+          ]
+        },
+        {
+          "enter": [
+            {
+              "if": {
+                "flag": "prepare_toast"
+              },
+              "then": [
+                {
+                  "kill": {
+                    "npc": "chair",
+                    "method": "poison_toast"
+                  }
+                }
+              ]
+            }
+          ],
+          "stop": [
+            {
+              "if": {
+                "sinceStage": 30
+              }
+            },
+            {
+              "if": {
+                "down": "chair"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "inspection": {
+      "starts": [
+        {
+          "every": [
+            630
+          ],
+          "lead": 80,
+          "grace": 12,
+          "if": {
+            "active": "chair"
+          }
+        }
+      ],
+      "stages": [
+        {
+          "enter": [
+            {
+              "order": {
+                "npc": "chair",
+                "to": "inspection",
+                "do": "chat",
+                "heading": 0
+              }
+            }
+          ],
+          "next": {
+            "arrived": "chair",
+            "due": 0
+          },
+          "stop": [
+            {
+              "if": {
+                "late": 35
+              }
+            },
+            {
+              "if": {
+                "down": "chair"
+              }
+            }
+          ]
+        },
+        {
+          "enter": [
+            {
+              "flag": "inspection_ready"
+            },
+            {
+              "say": "機関長「こちらが主機です。」"
+            }
+          ],
+          "next": {
+            "seconds": 7
+          },
+          "stop": [
+            {
+              "if": {
+                "down": "chair"
+              }
+            }
+          ]
+        },
+        {
+          "enter": [
+            {
+              "if": {
+                "flag": "arm_valve"
+              },
+              "then": [
+                {
+                  "flag": "steam_released"
+                },
+                {
+                  "kill": {
+                    "npc": "chair",
+                    "method": "steam_accident"
+                  }
+                }
+              ]
+            }
+          ],
+          "stop": [
+            {
+              "if": {
+                "sinceStage": 30
+              }
+            },
+            {
+              "if": {
+                "down": "chair"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "smoke": {
+      "starts": [
+        {
+          "every": [
+            1450
+          ],
+          "lead": 90,
+          "grace": 12,
+          "if": {
+            "active": "broker"
+          }
+        }
+      ],
+      "stages": [
+        {
+          "enter": [
+            {
+              "order": {
+                "npc": "broker",
+                "to": "smoke",
+                "do": "smoke",
+                "heading": -1.570796
+              }
+            }
+          ],
+          "next": {
+            "arrived": "broker",
+            "due": 0
+          },
+          "stop": [
+            {
+              "if": {
+                "late": 35
+              }
+            },
+            {
+              "if": {
+                "down": "broker"
+              }
+            }
+          ]
+        },
+        {
+          "enter": [
+            {
+              "flag": "smoke_ready"
+            },
+            {
+              "say": "仲介人「やっと一人になれた。」"
+            }
+          ],
+          "next": {
+            "seconds": 7
+          },
+          "stop": [
+            {
+              "if": {
+                "down": "broker"
+              }
+            }
+          ]
+        },
+        {
+          "enter": [],
+          "stop": [
+            {
+              "if": {
+                "sinceStage": 30
+              }
+            },
+            {
+              "if": {
+                "down": "broker"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "watch": [
+    "chair",
+    "broker"
+  ],
+  "darkness": {
+    "aft_blackout": {
+      "zone": "aft",
+      "scale": 0.35,
+      "seconds": 1800
+    }
+  },
+  "loot": {
+    "take_deck_key": "deckchief"
+  },
+  "scheduleRules": {
+    "indoorTimeout": 90,
+    "outdoorTimeout": 90
+  }
+}

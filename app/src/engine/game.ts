@@ -49,7 +49,7 @@ import {CrowdView} from './crowd-view';
 import {withDutyBlend} from './duties';
 import {ClubWeapons} from './weapons';
 import {ClubTrace} from './trace';
-import {EngineTraversal} from './traversal';
+import {DUCT_VIEW_LAYER,EngineTraversal} from './traversal';
 import {ladderGeometry,traversalPoints,type Traversal} from '../party/traversal';
 import {batchScenery} from '../static-batches';
 import {npcLayerVisible} from '../npc-culling';
@@ -516,7 +516,7 @@ const camRay=new T.Raycaster(),pivot=new T.Vector3(),camWanted=new T.Vector3();
 // Over-the-shoulder orbit (third) or eye camera (first). The third-person boom shortens instantly when geometry blocks it and eases back out.
 let inspectionCamera:{eye:Position;target:Position}|null=null;
 function placeViewCamera(dt:number){if(inspectionCamera){camera.position.set(inspectionCamera.eye.x,inspectionCamera.eye.y,inspectionCamera.eye.z);camera.lookAt(inspectionCamera.target.x,inspectionCamera.target.y,inspectionCamera.target.z);camera.updateMatrixWorld();return;}const d=lookDirection(camYaw,camPitch),r=cameraRight(camYaw);
- if(m57.hidden){const axis=new T.Vector3(Math.sin(heading),0,Math.cos(heading));camera.position.set(avatar.position.x-axis.x*.36,avatar.position.y+.9,avatar.position.z-axis.z*.36);camera.lookAt(camera.position.clone().add(axis));camera.updateMatrixWorld();return;}
+ if(m57.hidden){const direction=m57.ductDirection()!,axis=new T.Vector3(direction.x,direction.y,direction.z).normalize();camera.position.set(avatar.position.x,avatar.position.y+.82,avatar.position.z);camera.lookAt(camera.position.clone().add(axis));camera.updateMatrixWorld();return;}
  if(viewMode==='first'){const bob=lastPose?(lastPose.hip-.795)*.8:0;camera.position.set(avatar.position.x+Math.sin(camYaw)*.2,avatar.position.y+T.MathUtils.lerp(1.64,1.0,crouchBlend)*bodyHeight+bob*bodyHeight,avatar.position.z+Math.cos(camYaw)*.2);}
  else{pivot.set(avatar.position.x,avatar.position.y+T.MathUtils.lerp(1.58,.98,crouchBlend)*bodyHeight,avatar.position.z);const offset=shoulder.offset(aiming());camWanted.set(pivot.x+r.x*offset-d.x*THIRD_DISTANCE[zoom],pivot.y-d.y*THIRD_DISTANCE[zoom],pivot.z+r.z*offset-d.z*THIRD_DISTANCE[zoom]);
   const ray=camWanted.clone().sub(pivot),full=ray.length();ray.normalize();camRay.set(pivot,ray);camRay.far=full+.25;const hit=camRay.intersectObjects(solids,false)[0];const allowed=hit?Math.max(.35,hit.distance-.25):full;
@@ -902,7 +902,8 @@ function tick(now:number){lastNow=now;const start=performance.now(),elapsed=Math
  if(viewMode==='overhead'){for(const [f,g] of floorGroups)g.visible=f<=Math.max(0,currentFloor);const desiredTarget=new T.Vector3(avatar.position.x+(zoom===0?3:0),avatar.position.y+.8,avatar.position.z-(zoom===0?1:0));camTarget.lerp(desiredTarget,1-Math.exp(-9*elapsed));camDesired.copy(camTarget).add(offset(distanceForZoom()));camera.position.lerp(camDesired,1-Math.exp(-9*elapsed));camera.lookAt(camTarget);camera.updateMatrixWorld();}
  else{for(const g of floorGroups.values())g.visible=true;if(guideIndex>=0&&viewMode==='third'&&!frozen)camYaw+=angleDelta(camYaw,heading)*(1-Math.exp(-2.5*elapsed));placeViewCamera(frozen?0:elapsed);}
  // In first person the head collapses so the eye camera can sit inside it while the body stays visible.
- avatar.visible=!m3.hiddenIn&&(viewMode!=='third'||camReach>.7)&&(!inspectionCamera||Math.hypot(inspectionCamera.eye.x-avatar.position.x,inspectionCamera.eye.y-avatar.position.y-1.65,inspectionCamera.eye.z-avatar.position.z)>.7);const head=rig?.joints.get('head');if(head)head.bone.scale.setScalar(viewMode==='first'&&!inspectionCamera?.001:rig!.headScale);
+ camera.layers.set(m57.hidden&&viewMode!=='overhead'&&!inspectionCamera?DUCT_VIEW_LAYER:0);
+ avatar.visible=!m3.hiddenIn&&!m57.hidden&&(viewMode!=='third'||camReach>.7)&&(!inspectionCamera||Math.hypot(inspectionCamera.eye.x-avatar.position.x,inspectionCamera.eye.y-avatar.position.y-1.65,inspectionCamera.eye.z-avatar.position.z)>.7);const head=rig?.joints.get('head');if(head)head.bone.scale.setScalar(viewMode==='first'&&!inspectionCamera?.001:rig!.headScale);
  // Fade rays hit static scenery. The renderer updates moving objects before drawing.
  aimRay.setFromCamera(pointer,camera);cursorPoint=aimRay.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),-position.y),new T.Vector3());fadeWalls(elapsed);
  // The game view is not drawn behind the loading screen or the creator.

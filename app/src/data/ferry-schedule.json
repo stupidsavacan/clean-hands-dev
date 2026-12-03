@@ -1,0 +1,610 @@
+{
+  "actors": {
+    "chair": {
+      "plan": [
+        {
+          "to": 240,
+          "place": "chair_cabin",
+          "do": "phone",
+          "from": 0
+        },
+        {
+          "to": 480,
+          "place": "toast",
+          "do": "chat",
+          "from": 240
+        },
+        {
+          "to": 720,
+          "place": "inspection",
+          "do": "chat",
+          "from": 480
+        },
+        {
+          "to": 930,
+          "place": "bridge_visit",
+          "do": "chat",
+          "from": 720
+        },
+        {
+          "to": 1030,
+          "place": "bath_visit",
+          "do": "idle",
+          "from": 930
+        },
+        {
+          "place": "bath_rest",
+          "do": "idle",
+          "from": 1030,
+          "to": 1110
+        },
+        {
+          "to": 1340,
+          "place": "meeting",
+          "do": "chat",
+          "from": 1110
+        },
+        {
+          "to": 1800,
+          "place": "chair_cabin",
+          "do": "phone",
+          "from": 1340
+        }
+      ]
+    },
+    "broker": {
+      "plan": [
+        {
+          "to": 240,
+          "place": "broker_cabin",
+          "do": "phone",
+          "from": 0
+        },
+        {
+          "to": 400,
+          "place": "night_talk",
+          "do": "idle",
+          "from": 240
+        },
+        {
+          "to": 580,
+          "place": "meal_guest",
+          "do": "drink",
+          "from": 400
+        },
+        {
+          "to": 910,
+          "place": "truck",
+          "do": "chat",
+          "from": 580
+        },
+        {
+          "to": 1110,
+          "place": "broker_cabin",
+          "do": "phone",
+          "from": 910
+        },
+        {
+          "to": 1340,
+          "place": "meeting_broker",
+          "do": "chat",
+          "from": 1110
+        },
+        {
+          "to": 1550,
+          "place": "smoke",
+          "do": "smoke",
+          "from": 1340
+        },
+        {
+          "to": 1800,
+          "place": "broker_cabin",
+          "do": "phone",
+          "from": 1550
+        }
+      ]
+    },
+    "secretary": {
+      "plan": [
+        {
+          "to": 300,
+          "place": "secretary_home",
+          "do": "phone",
+          "from": 0
+        },
+        {
+          "to": 650,
+          "place": "gallery",
+          "do": "phone",
+          "from": 300
+        },
+        {
+          "to": 1000,
+          "place": "chair_cabin",
+          "do": "idle",
+          "from": 650
+        },
+        {
+          "to": 1450,
+          "place": "atrium",
+          "do": "phone",
+          "from": 1000
+        },
+        {
+          "to": 1800,
+          "place": "secretary_home",
+          "do": "idle",
+          "from": 1450
+        }
+      ]
+    },
+    "guard1": {
+      "plan": [],
+      "follow": "chair",
+      "offset": [
+        1.8,
+        1.2
+      ]
+    },
+    "guard2": {
+      "plan": [],
+      "follow": "chair",
+      "offset": [
+        -1.8,
+        1.2
+      ]
+    },
+    "captain": {
+      "plan": [
+        {
+          "to": 650,
+          "place": "captain_home",
+          "do": "work",
+          "from": 0
+        },
+        {
+          "to": 950,
+          "place": "bridge_visit",
+          "do": "chat",
+          "from": 650
+        },
+        {
+          "to": 1260,
+          "place": "watch",
+          "do": "work",
+          "from": 950
+        },
+        {
+          "to": 1800,
+          "place": "bridge",
+          "do": "work",
+          "from": 1260
+        }
+      ]
+    },
+    "navigator1": {
+      "plan": [
+        {
+          "to": 1800,
+          "place": "navigator1_home",
+          "do": "work",
+          "from": 0
+        }
+      ]
+    },
+    "navigator2": {
+      "plan": [
+        {
+          "to": 1800,
+          "place": "navigator2_home",
+          "do": "work",
+          "from": 0
+        }
+      ]
+    },
+    "deckchief": {
+      "plan": [
+        {
+          "to": 520,
+          "place": "deckchief_home",
+          "do": "work",
+          "from": 0
+        },
+        {
+          "to": 950,
+          "place": "truck",
+          "do": "chat",
+          "from": 520
+        },
+        {
+          "to": 1380,
+          "place": "mooring",
+          "do": "work",
+          "from": 950
+        },
+        {
+          "to": 1800,
+          "place": "deckchief_home",
+          "do": "work",
+          "from": 1380
+        }
+      ]
+    },
+    "deckhand1": {
+      "plan": [
+        {
+          "to": 1800,
+          "place": "deckhand1_home",
+          "do": "work",
+          "from": 0
+        }
+      ]
+    },
+    "deckhand2": {
+      "plan": [
+        {
+          "to": 1800,
+          "place": "deckhand2_home",
+          "do": "work",
+          "from": 0
+        }
+      ]
+    },
+    "chief": {
+      "plan": [
+        {
+          "to": 470,
+          "place": "chief_home",
+          "do": "work",
+          "from": 0
+        },
+        {
+          "to": 740,
+          "place": "chief_inspection",
+          "do": "chat",
+          "from": 470
+        },
+        {
+          "to": 1800,
+          "place": "engine_board",
+          "do": "work",
+          "from": 740
+        }
+      ]
+    },
+    "engineer1": {
+      "plan": [
+        {
+          "to": 1800,
+          "place": "engineer1_home",
+          "do": "work",
+          "from": 0
+        }
+      ]
+    },
+    "engineer2": {
+      "plan": [
+        {
+          "to": 1800,
+          "place": "engineer2_home",
+          "do": "work",
+          "from": 0
+        }
+      ]
+    },
+    "head_cook": {
+      "plan": [
+        {
+          "to": 1800,
+          "place": "head_cook_home",
+          "do": "work",
+          "from": 0
+        }
+      ]
+    },
+    "cook1": {
+      "plan": [
+        {
+          "to": 1800,
+          "place": "cook1_home",
+          "do": "work",
+          "from": 0
+        }
+      ]
+    },
+    "cook2": {
+      "plan": [
+        {
+          "to": 1800,
+          "place": "cook2_home",
+          "do": "work",
+          "from": 0
+        }
+      ]
+    },
+    "waiter1": {
+      "plan": [
+        {
+          "to": 420,
+          "place": "waiter1_home",
+          "do": "chat",
+          "from": 0
+        },
+        {
+          "to": 790,
+          "place": "toast",
+          "do": "work",
+          "from": 420
+        },
+        {
+          "to": 1800,
+          "place": "waiter1_home",
+          "do": "chat",
+          "from": 790
+        }
+      ]
+    },
+    "waiter2": {
+      "plan": [
+        {
+          "to": 480,
+          "place": "waiter2_home",
+          "do": "chat",
+          "from": 0
+        },
+        {
+          "to": 830,
+          "place": "toast_tray",
+          "do": "work",
+          "from": 480
+        },
+        {
+          "to": 1800,
+          "place": "waiter2_home",
+          "do": "chat",
+          "from": 830
+        }
+      ]
+    },
+    "waiter3": {
+      "plan": [
+        {
+          "to": 1800,
+          "place": "waiter3_home",
+          "do": "work",
+          "from": 0
+        }
+      ]
+    },
+    "clerk": {
+      "plan": [
+        {
+          "to": 1800,
+          "place": "clerk_home",
+          "do": "work",
+          "from": 0
+        }
+      ]
+    },
+    "cleaner": {
+      "plan": [
+        {
+          "to": 1800,
+          "place": "cleaner_home",
+          "do": "work",
+          "from": 0
+        }
+      ]
+    },
+    "medic": {
+      "plan": [
+        {
+          "to": 1800,
+          "place": "medic_home",
+          "do": "work",
+          "from": 0
+        }
+      ]
+    },
+    "security1": {
+      "plan": [
+        {
+          "to": 1800,
+          "place": "security1_home",
+          "do": "work",
+          "from": 0
+        }
+      ]
+    },
+    "security2": {
+      "plan": [
+        {
+          "to": 1800,
+          "place": "security2_home",
+          "do": "work",
+          "from": 0
+        }
+      ]
+    },
+    "security3": {
+      "plan": [
+        {
+          "to": 1800,
+          "place": "security3_home",
+          "do": "work",
+          "from": 0
+        }
+      ]
+    },
+    "driver1": {
+      "plan": [
+        {
+          "to": 710,
+          "place": "driver1_home",
+          "do": "chat",
+          "from": 0
+        },
+        {
+          "to": 1200,
+          "place": "truck",
+          "do": "work",
+          "from": 710
+        },
+        {
+          "to": 1800,
+          "place": "driver1_home",
+          "do": "chat",
+          "from": 1200
+        }
+      ]
+    },
+    "driver2": {
+      "plan": [
+        {
+          "to": 710,
+          "place": "driver2_home",
+          "do": "chat",
+          "from": 0
+        },
+        {
+          "to": 1200,
+          "place": "truck",
+          "do": "work",
+          "from": 710
+        },
+        {
+          "to": 1800,
+          "place": "driver2_home",
+          "do": "chat",
+          "from": 1200
+        }
+      ]
+    },
+    "invitee1": {
+      "plan": [
+        {
+          "to": 1800,
+          "place": "invitee1_home",
+          "do": "work",
+          "from": 0
+        }
+      ]
+    },
+    "invitee2": {
+      "plan": [
+        {
+          "to": 1800,
+          "place": "invitee2_home",
+          "do": "work",
+          "from": 0
+        }
+      ]
+    },
+    "invitee3": {
+      "plan": [
+        {
+          "to": 1800,
+          "place": "invitee3_home",
+          "do": "work",
+          "from": 0
+        }
+      ]
+    },
+    "invitee4": {
+      "plan": [
+        {
+          "to": 1800,
+          "place": "invitee4_home",
+          "do": "work",
+          "from": 0
+        }
+      ]
+    },
+    "passenger_01": {
+      "routine": "passenger"
+    },
+    "passenger_02": {
+      "routine": "passenger"
+    },
+    "passenger_03": {
+      "routine": "passenger"
+    },
+    "passenger_04": {
+      "routine": "passenger"
+    },
+    "passenger_05": {
+      "routine": "passenger"
+    },
+    "passenger_06": {
+      "routine": "passenger"
+    },
+    "passenger_07": {
+      "routine": "passenger"
+    },
+    "passenger_08": {
+      "routine": "passenger"
+    },
+    "passenger_09": {
+      "routine": "passenger"
+    },
+    "passenger_10": {
+      "routine": "passenger"
+    },
+    "passenger_11": {
+      "routine": "passenger"
+    },
+    "passenger_12": {
+      "routine": "passenger"
+    },
+    "passenger_13": {
+      "routine": "passenger"
+    },
+    "passenger_14": {
+      "routine": "passenger"
+    },
+    "passenger_15": {
+      "routine": "passenger"
+    },
+    "passenger_16": {
+      "routine": "passenger"
+    },
+    "passenger_17": {
+      "routine": "passenger"
+    },
+    "passenger_18": {
+      "routine": "passenger"
+    },
+    "passenger_19": {
+      "routine": "passenger"
+    },
+    "passenger_20": {
+      "routine": "passenger"
+    },
+    "passenger_21": {
+      "routine": "passenger"
+    },
+    "passenger_22": {
+      "routine": "passenger"
+    }
+  },
+  "routines": {
+    "passenger": {
+      "steps": [
+        {
+          "places": [
+            "casino_guest",
+            "port_guest",
+            "second_guest",
+            "meal_guest",
+            "spa_guest"
+          ],
+          "do": "idle",
+          "seconds": [
+            105,
+            270
+          ]
+        }
+      ]
+    }
+  }
+}

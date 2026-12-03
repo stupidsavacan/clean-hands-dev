@@ -4,6 +4,8 @@ import {floorOf,type Position} from '../world.ts';
 
 const insideDuct=(progress:number)=>progress>.12&&progress<.88;
 
+export const DUCT_VIEW_LAYER=2;
+
 export type StageTraversalFrame=TraversalFrame&{duct?:true};
 
 /** The shared engine adds duct concealment while reusing the established traversal timing and input. */
@@ -23,6 +25,14 @@ export class EngineTraversal extends PartyTraversal{
   const floor=floorOf(at.y),zone=this.director.zone({...p,...at,floor});
   return super.step(dt,{...p,floor,crouched:true,hidden:insideDuct(progress),
    restricted:permission(this.director.rules,p.disguise,zone)==='deny'},keys,suppressed);
+ }
+
+ ductDirection(){
+  const a=this.action;
+  if(a?.link.kind!=='duct')return;
+  const from=sampleTraversal(a.link,a.reverse,this.progress).position;
+  const to=sampleTraversal(a.link,a.reverse,Math.min(1,this.progress+.01)).position;
+  return {x:to.x-from.x,y:to.y-from.y,z:to.z-from.z};
  }
 
  override frame():StageTraversalFrame|undefined{
