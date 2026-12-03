@@ -160,29 +160,29 @@
     {
       "id": "engineer_wrench",
       "item": "wrench",
-      "x": 45.5,
-      "z": 20,
+      "x": 43.5,
+      "z": 18.9,
       "floor": 0
     },
     {
       "id": "office_card",
       "item": "keycard",
-      "x": 94,
-      "z": 6,
+      "x": 70.0,
+      "z": 4.55,
       "floor": 1
     },
     {
       "id": "captain_gate_key",
       "item": "cellar_key",
-      "x": 63,
-      "z": 8,
+      "x": 136.0,
+      "z": 6.65,
       "floor": 3
     }
   ],
   "blend": [],
   "recorder": {
-    "x": 89,
-    "z": 6,
+    "x": 69,
+    "z": 2,
     "floor": 1,
     "eraseSeconds": 3,
     "breakSeconds": 1.5,
