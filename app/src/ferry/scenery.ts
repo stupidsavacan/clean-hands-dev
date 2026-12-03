@@ -27,7 +27,10 @@ export function decorate({scene,box,group}:DecorContext):Decor{
   for(let i=1;i<points.length;i++){
    const a=new T.Vector3(points[i-1].x,points[i-1].y+.66,points[i-1].z);
    const b=new T.Vector3(points[i].x,points[i].y+.66,points[i].z);
-   const tube=new T.Mesh(new T.BoxGeometry(1.34,1.32,a.distanceTo(b)),new T.MeshStandardMaterial({color:'#536570',emissive:'#35424b',emissiveIntensity:.75,metalness:.3,roughness:.72,side:T.BackSide}));
+   const geometry=new T.BoxGeometry(1.34,1.32,a.distanceTo(b));
+   // Keep the four side faces so the view can see into the adjoining segment.
+   geometry.setDrawRange(0,24);
+   const tube=new T.Mesh(geometry,new T.MeshStandardMaterial({color:'#536570',emissive:'#35424b',emissiveIntensity:.75,metalness:.3,roughness:.72,side:T.BackSide}));
    tube.position.copy(a).lerp(b,.5);tube.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),b.sub(a).normalize());tube.name='duct-interior';tube.layers.enable(DUCT_VIEW_LAYER);scene.add(tube);
    for(let j=1;j<=3;j++){
     const rib=new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(1.27,1.25,.035)),new T.LineBasicMaterial({color:'#819098'}));
