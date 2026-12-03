@@ -1,0 +1,4168 @@
+{
+  "actors": {
+    "chair": {
+      "plan": [
+        {
+          "from": 0,
+          "to": 240,
+          "place": "chair_cabin",
+          "do": "phone"
+        },
+        {
+          "from": 240,
+          "to": 480,
+          "place": "toast",
+          "do": "chat"
+        },
+        {
+          "from": 480,
+          "to": 720,
+          "place": "inspection",
+          "do": "chat"
+        },
+        {
+          "from": 720,
+          "to": 930,
+          "place": "bridge_visit",
+          "do": "chat"
+        },
+        {
+          "from": 930,
+          "to": 1030,
+          "place": "bath_visit",
+          "do": "idle"
+        },
+        {
+          "from": 1030,
+          "to": 1110,
+          "place": "bath_rest",
+          "do": "idle"
+        },
+        {
+          "from": 1110,
+          "to": 1340,
+          "place": "meeting",
+          "do": "chat"
+        },
+        {
+          "from": 1340,
+          "to": 1800,
+          "place": "chair_cabin",
+          "do": "phone"
+        }
+      ]
+    },
+    "broker": {
+      "plan": [
+        {
+          "from": 0,
+          "to": 240,
+          "place": "broker_cabin",
+          "do": "phone"
+        },
+        {
+          "from": 240,
+          "to": 400,
+          "place": "broker_shop",
+          "do": "inspect"
+        },
+        {
+          "from": 400,
+          "to": 580,
+          "place": "broker_meal",
+          "do": "drink"
+        },
+        {
+          "from": 580,
+          "to": 910,
+          "place": "truck",
+          "do": "chat"
+        },
+        {
+          "from": 910,
+          "to": 1110,
+          "place": "broker_cabin",
+          "do": "phone"
+        },
+        {
+          "from": 1110,
+          "to": 1340,
+          "place": "meeting_broker",
+          "do": "chat"
+        },
+        {
+          "from": 1340,
+          "to": 1550,
+          "place": "smoke",
+          "do": "smoke"
+        },
+        {
+          "from": 1550,
+          "to": 1800,
+          "place": "broker_cabin",
+          "do": "phone"
+        }
+      ]
+    },
+    "secretary": {
+      "plan": [
+        {
+          "from": 0,
+          "to": 230,
+          "place": "secretary_home",
+          "do": "phone"
+        },
+        {
+          "from": 230,
+          "to": 480,
+          "place": "secretary_toast",
+          "do": "chat"
+        },
+        {
+          "from": 480,
+          "to": 720,
+          "place": "secretary_engine",
+          "do": "phone"
+        },
+        {
+          "from": 720,
+          "to": 930,
+          "place": "secretary_bridge",
+          "do": "phone"
+        },
+        {
+          "from": 930,
+          "to": 1110,
+          "place": "secretary_gallery",
+          "do": "phone"
+        },
+        {
+          "from": 1110,
+          "to": 1340,
+          "place": "secretary_home",
+          "do": "phone"
+        },
+        {
+          "from": 1340,
+          "to": 1800,
+          "place": "secretary_lounge",
+          "do": "phone"
+        }
+      ]
+    },
+    "guard1": {
+      "plan": [],
+      "follow": "chair",
+      "offset": [
+        1.8,
+        1.2
+      ]
+    },
+    "guard2": {
+      "plan": [],
+      "follow": "chair",
+      "offset": [
+        -1.8,
+        1.2
+      ]
+    },
+    "captain": {
+      "plan": [
+        {
+          "from": 0,
+          "to": 300,
+          "place": "captain_home",
+          "do": "work"
+        },
+        {
+          "from": 300,
+          "to": 480,
+          "place": "captain_banquet",
+          "do": "chat"
+        },
+        {
+          "from": 480,
+          "to": 700,
+          "place": "captain_chart",
+          "do": "work"
+        },
+        {
+          "from": 700,
+          "to": 950,
+          "place": "captain_visit",
+          "do": "chat"
+        },
+        {
+          "from": 950,
+          "to": 1260,
+          "place": "captain_radio",
+          "do": "radio"
+        },
+        {
+          "from": 1260,
+          "to": 1800,
+          "place": "captain_home",
+          "do": "work"
+        }
+      ]
+    },
+    "navigator1": {
+      "plan": [
+        {
+          "from": 0,
+          "to": 150,
+          "place": "nav_console_1",
+          "do": "work"
+        },
+        {
+          "from": 150,
+          "to": 220,
+          "place": "nav_chart",
+          "do": "work"
+        },
+        {
+          "from": 220,
+          "to": 340,
+          "place": "nav_console_1",
+          "do": "radio"
+        },
+        {
+          "from": 340,
+          "to": 400,
+          "place": "nav_wing",
+          "do": "inspect"
+        },
+        {
+          "from": 400,
+          "to": 550,
+          "place": "nav_console_1",
+          "do": "work"
+        },
+        {
+          "from": 550,
+          "to": 620,
+          "place": "nav_chart",
+          "do": "work"
+        },
+        {
+          "from": 620,
+          "to": 740,
+          "place": "nav_console_1",
+          "do": "radio"
+        },
+        {
+          "from": 740,
+          "to": 800,
+          "place": "nav_wing",
+          "do": "inspect"
+        },
+        {
+          "from": 800,
+          "to": 950,
+          "place": "nav_console_1",
+          "do": "work"
+        },
+        {
+          "from": 950,
+          "to": 1020,
+          "place": "nav_chart",
+          "do": "work"
+        },
+        {
+          "from": 1020,
+          "to": 1140,
+          "place": "nav_console_1",
+          "do": "radio"
+        },
+        {
+          "from": 1140,
+          "to": 1200,
+          "place": "nav_wing",
+          "do": "inspect"
+        },
+        {
+          "from": 1200,
+          "to": 1350,
+          "place": "nav_console_1",
+          "do": "work"
+        },
+        {
+          "from": 1350,
+          "to": 1420,
+          "place": "nav_chart",
+          "do": "work"
+        },
+        {
+          "from": 1420,
+          "to": 1540,
+          "place": "nav_console_1",
+          "do": "radio"
+        },
+        {
+          "from": 1540,
+          "to": 1600,
+          "place": "nav_wing",
+          "do": "inspect"
+        },
+        {
+          "from": 1600,
+          "to": 1750,
+          "place": "nav_console_1",
+          "do": "work"
+        },
+        {
+          "from": 1750,
+          "to": 1800,
+          "place": "nav_chart",
+          "do": "work"
+        }
+      ]
+    },
+    "navigator2": {
+      "plan": [
+        {
+          "from": 0,
+          "to": 110,
+          "place": "nav_console_2",
+          "do": "work"
+        },
+        {
+          "from": 110,
+          "to": 170,
+          "place": "nav_chart",
+          "do": "work"
+        },
+        {
+          "from": 170,
+          "to": 310,
+          "place": "nav_console_2",
+          "do": "work"
+        },
+        {
+          "from": 310,
+          "to": 400,
+          "place": "nav_radio",
+          "do": "radio"
+        },
+        {
+          "from": 400,
+          "to": 510,
+          "place": "nav_console_2",
+          "do": "work"
+        },
+        {
+          "from": 510,
+          "to": 570,
+          "place": "nav_chart",
+          "do": "work"
+        },
+        {
+          "from": 570,
+          "to": 710,
+          "place": "nav_console_2",
+          "do": "work"
+        },
+        {
+          "from": 710,
+          "to": 800,
+          "place": "nav_radio",
+          "do": "radio"
+        },
+        {
+          "from": 800,
+          "to": 910,
+          "place": "nav_console_2",
+          "do": "work"
+        },
+        {
+          "from": 910,
+          "to": 970,
+          "place": "nav_chart",
+          "do": "work"
+        },
+        {
+          "from": 970,
+          "to": 1110,
+          "place": "nav_console_2",
+          "do": "work"
+        },
+        {
+          "from": 1110,
+          "to": 1200,
+          "place": "nav_radio",
+          "do": "radio"
+        },
+        {
+          "from": 1200,
+          "to": 1310,
+          "place": "nav_console_2",
+          "do": "work"
+        },
+        {
+          "from": 1310,
+          "to": 1370,
+          "place": "nav_chart",
+          "do": "work"
+        },
+        {
+          "from": 1370,
+          "to": 1510,
+          "place": "nav_console_2",
+          "do": "work"
+        },
+        {
+          "from": 1510,
+          "to": 1600,
+          "place": "nav_radio",
+          "do": "radio"
+        },
+        {
+          "from": 1600,
+          "to": 1710,
+          "place": "nav_console_2",
+          "do": "work"
+        },
+        {
+          "from": 1710,
+          "to": 1770,
+          "place": "nav_chart",
+          "do": "work"
+        },
+        {
+          "from": 1770,
+          "to": 1800,
+          "place": "nav_console_2",
+          "do": "work"
+        }
+      ]
+    },
+    "deckchief": {
+      "plan": [
+        {
+          "from": 0,
+          "to": 260,
+          "place": "deckchief_home",
+          "do": "work"
+        },
+        {
+          "from": 260,
+          "to": 520,
+          "place": "deckchief_boats",
+          "do": "inspect"
+        },
+        {
+          "from": 520,
+          "to": 950,
+          "place": "deckchief_truck",
+          "do": "chat"
+        },
+        {
+          "from": 950,
+          "to": 1180,
+          "place": "deckchief_lash",
+          "do": "inspect"
+        },
+        {
+          "from": 1180,
+          "to": 1380,
+          "place": "mooring",
+          "do": "work"
+        },
+        {
+          "from": 1380,
+          "to": 1800,
+          "place": "deckchief_home",
+          "do": "work"
+        }
+      ]
+    },
+    "deckhand1": {
+      "plan": [
+        {
+          "from": 0,
+          "to": 80,
+          "place": "boat_check_0",
+          "do": "inspect"
+        },
+        {
+          "from": 80,
+          "to": 170,
+          "place": "boat_check_2",
+          "do": "inspect"
+        },
+        {
+          "from": 170,
+          "to": 290,
+          "place": "deckhand1_home",
+          "do": "work"
+        },
+        {
+          "from": 290,
+          "to": 360,
+          "place": "boat_check_1",
+          "do": "inspect"
+        },
+        {
+          "from": 360,
+          "to": 440,
+          "place": "boat_check_3",
+          "do": "inspect"
+        },
+        {
+          "from": 440,
+          "to": 520,
+          "place": "boat_check_0",
+          "do": "inspect"
+        },
+        {
+          "from": 520,
+          "to": 610,
+          "place": "boat_check_2",
+          "do": "inspect"
+        },
+        {
+          "from": 610,
+          "to": 730,
+          "place": "deckhand1_home",
+          "do": "work"
+        },
+        {
+          "from": 730,
+          "to": 800,
+          "place": "boat_check_1",
+          "do": "inspect"
+        },
+        {
+          "from": 800,
+          "to": 880,
+          "place": "boat_check_3",
+          "do": "inspect"
+        },
+        {
+          "from": 880,
+          "to": 960,
+          "place": "boat_check_0",
+          "do": "inspect"
+        },
+        {
+          "from": 960,
+          "to": 1050,
+          "place": "boat_check_2",
+          "do": "inspect"
+        },
+        {
+          "from": 1050,
+          "to": 1170,
+          "place": "deckhand1_home",
+          "do": "work"
+        },
+        {
+          "from": 1170,
+          "to": 1240,
+          "place": "boat_check_1",
+          "do": "inspect"
+        },
+        {
+          "from": 1240,
+          "to": 1320,
+          "place": "boat_check_3",
+          "do": "inspect"
+        },
+        {
+          "from": 1320,
+          "to": 1400,
+          "place": "boat_check_0",
+          "do": "inspect"
+        },
+        {
+          "from": 1400,
+          "to": 1490,
+          "place": "boat_check_2",
+          "do": "inspect"
+        },
+        {
+          "from": 1490,
+          "to": 1610,
+          "place": "deckhand1_home",
+          "do": "work"
+        },
+        {
+          "from": 1610,
+          "to": 1680,
+          "place": "boat_check_1",
+          "do": "inspect"
+        },
+        {
+          "from": 1680,
+          "to": 1760,
+          "place": "boat_check_3",
+          "do": "inspect"
+        },
+        {
+          "from": 1760,
+          "to": 1800,
+          "place": "boat_check_0",
+          "do": "inspect"
+        }
+      ]
+    },
+    "deckhand2": {
+      "plan": [
+        {
+          "from": 0,
+          "to": 80,
+          "place": "lash_1",
+          "do": "inspect"
+        },
+        {
+          "from": 80,
+          "to": 150,
+          "place": "lash_2",
+          "do": "inspect"
+        },
+        {
+          "from": 150,
+          "to": 260,
+          "place": "deckhand2_home",
+          "do": "work"
+        },
+        {
+          "from": 260,
+          "to": 330,
+          "place": "lash_3",
+          "do": "inspect"
+        },
+        {
+          "from": 330,
+          "to": 410,
+          "place": "lash_4",
+          "do": "inspect"
+        },
+        {
+          "from": 410,
+          "to": 480,
+          "place": "lash_0",
+          "do": "inspect"
+        },
+        {
+          "from": 480,
+          "to": 560,
+          "place": "lash_1",
+          "do": "inspect"
+        },
+        {
+          "from": 560,
+          "to": 630,
+          "place": "lash_2",
+          "do": "inspect"
+        },
+        {
+          "from": 630,
+          "to": 740,
+          "place": "deckhand2_home",
+          "do": "work"
+        },
+        {
+          "from": 740,
+          "to": 810,
+          "place": "lash_3",
+          "do": "inspect"
+        },
+        {
+          "from": 810,
+          "to": 890,
+          "place": "lash_4",
+          "do": "inspect"
+        },
+        {
+          "from": 890,
+          "to": 960,
+          "place": "lash_0",
+          "do": "inspect"
+        },
+        {
+          "from": 960,
+          "to": 1040,
+          "place": "lash_1",
+          "do": "inspect"
+        },
+        {
+          "from": 1040,
+          "to": 1110,
+          "place": "lash_2",
+          "do": "inspect"
+        },
+        {
+          "from": 1110,
+          "to": 1220,
+          "place": "deckhand2_home",
+          "do": "work"
+        },
+        {
+          "from": 1220,
+          "to": 1290,
+          "place": "lash_3",
+          "do": "inspect"
+        },
+        {
+          "from": 1290,
+          "to": 1370,
+          "place": "lash_4",
+          "do": "inspect"
+        },
+        {
+          "from": 1370,
+          "to": 1440,
+          "place": "lash_0",
+          "do": "inspect"
+        },
+        {
+          "from": 1440,
+          "to": 1520,
+          "place": "lash_1",
+          "do": "inspect"
+        },
+        {
+          "from": 1520,
+          "to": 1590,
+          "place": "lash_2",
+          "do": "inspect"
+        },
+        {
+          "from": 1590,
+          "to": 1700,
+          "place": "deckhand2_home",
+          "do": "work"
+        },
+        {
+          "from": 1700,
+          "to": 1770,
+          "place": "lash_3",
+          "do": "inspect"
+        },
+        {
+          "from": 1770,
+          "to": 1800,
+          "place": "lash_4",
+          "do": "inspect"
+        }
+      ]
+    },
+    "chief": {
+      "plan": [
+        {
+          "from": 0,
+          "to": 440,
+          "place": "chief_home",
+          "do": "work"
+        },
+        {
+          "from": 440,
+          "to": 720,
+          "place": "chief_inspection",
+          "do": "chat"
+        },
+        {
+          "from": 720,
+          "to": 900,
+          "place": "gauge_2",
+          "do": "inspect"
+        },
+        {
+          "from": 900,
+          "to": 1800,
+          "place": "chief_home",
+          "do": "work"
+        }
+      ]
+    },
+    "engineer1": {
+      "plan": [
+        {
+          "from": 0,
+          "to": 90,
+          "place": "gauge_0",
+          "do": "inspect"
+        },
+        {
+          "from": 90,
+          "to": 190,
+          "place": "engineer1_home",
+          "do": "work"
+        },
+        {
+          "from": 190,
+          "to": 270,
+          "place": "gauge_1",
+          "do": "inspect"
+        },
+        {
+          "from": 270,
+          "to": 340,
+          "place": "gauge_3",
+          "do": "inspect"
+        },
+        {
+          "from": 340,
+          "to": 400,
+          "place": "engine_board",
+          "do": "work"
+        },
+        {
+          "from": 400,
+          "to": 490,
+          "place": "gauge_0",
+          "do": "inspect"
+        },
+        {
+          "from": 490,
+          "to": 590,
+          "place": "engineer1_home",
+          "do": "work"
+        },
+        {
+          "from": 590,
+          "to": 670,
+          "place": "gauge_1",
+          "do": "inspect"
+        },
+        {
+          "from": 670,
+          "to": 740,
+          "place": "gauge_3",
+          "do": "inspect"
+        },
+        {
+          "from": 740,
+          "to": 800,
+          "place": "engine_board",
+          "do": "work"
+        },
+        {
+          "from": 800,
+          "to": 890,
+          "place": "gauge_0",
+          "do": "inspect"
+        },
+        {
+          "from": 890,
+          "to": 990,
+          "place": "engineer1_home",
+          "do": "work"
+        },
+        {
+          "from": 990,
+          "to": 1070,
+          "place": "gauge_1",
+          "do": "inspect"
+        },
+        {
+          "from": 1070,
+          "to": 1140,
+          "place": "gauge_3",
+          "do": "inspect"
+        },
+        {
+          "from": 1140,
+          "to": 1200,
+          "place": "engine_board",
+          "do": "work"
+        },
+        {
+          "from": 1200,
+          "to": 1290,
+          "place": "gauge_0",
+          "do": "inspect"
+        },
+        {
+          "from": 1290,
+          "to": 1390,
+          "place": "engineer1_home",
+          "do": "work"
+        },
+        {
+          "from": 1390,
+          "to": 1470,
+          "place": "gauge_1",
+          "do": "inspect"
+        },
+        {
+          "from": 1470,
+          "to": 1540,
+          "place": "gauge_3",
+          "do": "inspect"
+        },
+        {
+          "from": 1540,
+          "to": 1600,
+          "place": "engine_board",
+          "do": "work"
+        },
+        {
+          "from": 1600,
+          "to": 1690,
+          "place": "gauge_0",
+          "do": "inspect"
+        },
+        {
+          "from": 1690,
+          "to": 1790,
+          "place": "engineer1_home",
+          "do": "work"
+        },
+        {
+          "from": 1790,
+          "to": 1800,
+          "place": "gauge_1",
+          "do": "inspect"
+        }
+      ]
+    },
+    "engineer2": {
+      "plan": [
+        {
+          "from": 0,
+          "to": 80,
+          "place": "steering_check",
+          "do": "inspect"
+        },
+        {
+          "from": 80,
+          "to": 150,
+          "place": "gauge_1",
+          "do": "work"
+        },
+        {
+          "from": 150,
+          "to": 290,
+          "place": "engineer2_home",
+          "do": "work"
+        },
+        {
+          "from": 290,
+          "to": 360,
+          "place": "gauge_2",
+          "do": "inspect"
+        },
+        {
+          "from": 360,
+          "to": 440,
+          "place": "steering_check",
+          "do": "inspect"
+        },
+        {
+          "from": 440,
+          "to": 510,
+          "place": "gauge_1",
+          "do": "work"
+        },
+        {
+          "from": 510,
+          "to": 650,
+          "place": "engineer2_home",
+          "do": "work"
+        },
+        {
+          "from": 650,
+          "to": 720,
+          "place": "gauge_2",
+          "do": "inspect"
+        },
+        {
+          "from": 720,
+          "to": 800,
+          "place": "steering_check",
+          "do": "inspect"
+        },
+        {
+          "from": 800,
+          "to": 870,
+          "place": "gauge_1",
+          "do": "work"
+        },
+        {
+          "from": 870,
+          "to": 1010,
+          "place": "engineer2_home",
+          "do": "work"
+        },
+        {
+          "from": 1010,
+          "to": 1080,
+          "place": "gauge_2",
+          "do": "inspect"
+        },
+        {
+          "from": 1080,
+          "to": 1160,
+          "place": "steering_check",
+          "do": "inspect"
+        },
+        {
+          "from": 1160,
+          "to": 1230,
+          "place": "gauge_1",
+          "do": "work"
+        },
+        {
+          "from": 1230,
+          "to": 1370,
+          "place": "engineer2_home",
+          "do": "work"
+        },
+        {
+          "from": 1370,
+          "to": 1440,
+          "place": "gauge_2",
+          "do": "inspect"
+        },
+        {
+          "from": 1440,
+          "to": 1520,
+          "place": "steering_check",
+          "do": "inspect"
+        },
+        {
+          "from": 1520,
+          "to": 1590,
+          "place": "gauge_1",
+          "do": "work"
+        },
+        {
+          "from": 1590,
+          "to": 1730,
+          "place": "engineer2_home",
+          "do": "work"
+        },
+        {
+          "from": 1730,
+          "to": 1800,
+          "place": "gauge_2",
+          "do": "inspect"
+        }
+      ]
+    },
+    "head_cook": {
+      "plan": [
+        {
+          "from": 0,
+          "to": 120,
+          "place": "head_cook_home",
+          "do": "cook"
+        },
+        {
+          "from": 120,
+          "to": 210,
+          "place": "board_1",
+          "do": "cook"
+        },
+        {
+          "from": 210,
+          "to": 250,
+          "place": "toast_talk",
+          "do": "chat"
+        },
+        {
+          "from": 250,
+          "to": 350,
+          "place": "stove_2",
+          "do": "cook"
+        },
+        {
+          "from": 350,
+          "to": 470,
+          "place": "head_cook_home",
+          "do": "cook"
+        },
+        {
+          "from": 470,
+          "to": 560,
+          "place": "board_1",
+          "do": "cook"
+        },
+        {
+          "from": 560,
+          "to": 600,
+          "place": "toast_talk",
+          "do": "chat"
+        },
+        {
+          "from": 600,
+          "to": 700,
+          "place": "stove_2",
+          "do": "cook"
+        },
+        {
+          "from": 700,
+          "to": 820,
+          "place": "head_cook_home",
+          "do": "cook"
+        },
+        {
+          "from": 820,
+          "to": 910,
+          "place": "board_1",
+          "do": "cook"
+        },
+        {
+          "from": 910,
+          "to": 950,
+          "place": "toast_talk",
+          "do": "chat"
+        },
+        {
+          "from": 950,
+          "to": 1050,
+          "place": "stove_2",
+          "do": "cook"
+        },
+        {
+          "from": 1050,
+          "to": 1170,
+          "place": "head_cook_home",
+          "do": "cook"
+        },
+        {
+          "from": 1170,
+          "to": 1260,
+          "place": "board_1",
+          "do": "cook"
+        },
+        {
+          "from": 1260,
+          "to": 1300,
+          "place": "toast_talk",
+          "do": "chat"
+        },
+        {
+          "from": 1300,
+          "to": 1400,
+          "place": "stove_2",
+          "do": "cook"
+        },
+        {
+          "from": 1400,
+          "to": 1520,
+          "place": "head_cook_home",
+          "do": "cook"
+        },
+        {
+          "from": 1520,
+          "to": 1610,
+          "place": "board_1",
+          "do": "cook"
+        },
+        {
+          "from": 1610,
+          "to": 1650,
+          "place": "toast_talk",
+          "do": "chat"
+        },
+        {
+          "from": 1650,
+          "to": 1750,
+          "place": "stove_2",
+          "do": "cook"
+        },
+        {
+          "from": 1750,
+          "to": 1800,
+          "place": "head_cook_home",
+          "do": "cook"
+        }
+      ]
+    },
+    "cook1": {
+      "plan": [
+        {
+          "from": 0,
+          "to": 90,
+          "place": "board_0",
+          "do": "cook"
+        },
+        {
+          "from": 90,
+          "to": 140,
+          "place": "galley_shelf",
+          "do": "work"
+        },
+        {
+          "from": 140,
+          "to": 250,
+          "place": "stove_0",
+          "do": "cook"
+        },
+        {
+          "from": 250,
+          "to": 340,
+          "place": "board_0",
+          "do": "cook"
+        },
+        {
+          "from": 340,
+          "to": 390,
+          "place": "galley_shelf",
+          "do": "work"
+        },
+        {
+          "from": 390,
+          "to": 500,
+          "place": "stove_0",
+          "do": "cook"
+        },
+        {
+          "from": 500,
+          "to": 590,
+          "place": "board_0",
+          "do": "cook"
+        },
+        {
+          "from": 590,
+          "to": 640,
+          "place": "galley_shelf",
+          "do": "work"
+        },
+        {
+          "from": 640,
+          "to": 750,
+          "place": "stove_0",
+          "do": "cook"
+        },
+        {
+          "from": 750,
+          "to": 840,
+          "place": "board_0",
+          "do": "cook"
+        },
+        {
+          "from": 840,
+          "to": 890,
+          "place": "galley_shelf",
+          "do": "work"
+        },
+        {
+          "from": 890,
+          "to": 1000,
+          "place": "stove_0",
+          "do": "cook"
+        },
+        {
+          "from": 1000,
+          "to": 1090,
+          "place": "board_0",
+          "do": "cook"
+        },
+        {
+          "from": 1090,
+          "to": 1140,
+          "place": "galley_shelf",
+          "do": "work"
+        },
+        {
+          "from": 1140,
+          "to": 1250,
+          "place": "stove_0",
+          "do": "cook"
+        },
+        {
+          "from": 1250,
+          "to": 1340,
+          "place": "board_0",
+          "do": "cook"
+        },
+        {
+          "from": 1340,
+          "to": 1390,
+          "place": "galley_shelf",
+          "do": "work"
+        },
+        {
+          "from": 1390,
+          "to": 1500,
+          "place": "stove_0",
+          "do": "cook"
+        },
+        {
+          "from": 1500,
+          "to": 1590,
+          "place": "board_0",
+          "do": "cook"
+        },
+        {
+          "from": 1590,
+          "to": 1640,
+          "place": "galley_shelf",
+          "do": "work"
+        },
+        {
+          "from": 1640,
+          "to": 1750,
+          "place": "stove_0",
+          "do": "cook"
+        },
+        {
+          "from": 1750,
+          "to": 1800,
+          "place": "board_0",
+          "do": "cook"
+        }
+      ]
+    },
+    "cook2": {
+      "plan": [
+        {
+          "from": 0,
+          "to": 40,
+          "place": "galley_shelf",
+          "do": "work"
+        },
+        {
+          "from": 40,
+          "to": 140,
+          "place": "board_2",
+          "do": "cook"
+        },
+        {
+          "from": 140,
+          "to": 250,
+          "place": "stove_1",
+          "do": "cook"
+        },
+        {
+          "from": 250,
+          "to": 290,
+          "place": "galley_shelf",
+          "do": "work"
+        },
+        {
+          "from": 290,
+          "to": 390,
+          "place": "board_2",
+          "do": "cook"
+        },
+        {
+          "from": 390,
+          "to": 500,
+          "place": "stove_1",
+          "do": "cook"
+        },
+        {
+          "from": 500,
+          "to": 540,
+          "place": "galley_shelf",
+          "do": "work"
+        },
+        {
+          "from": 540,
+          "to": 640,
+          "place": "board_2",
+          "do": "cook"
+        },
+        {
+          "from": 640,
+          "to": 750,
+          "place": "stove_1",
+          "do": "cook"
+        },
+        {
+          "from": 750,
+          "to": 790,
+          "place": "galley_shelf",
+          "do": "work"
+        },
+        {
+          "from": 790,
+          "to": 890,
+          "place": "board_2",
+          "do": "cook"
+        },
+        {
+          "from": 890,
+          "to": 1000,
+          "place": "stove_1",
+          "do": "cook"
+        },
+        {
+          "from": 1000,
+          "to": 1040,
+          "place": "galley_shelf",
+          "do": "work"
+        },
+        {
+          "from": 1040,
+          "to": 1140,
+          "place": "board_2",
+          "do": "cook"
+        },
+        {
+          "from": 1140,
+          "to": 1250,
+          "place": "stove_1",
+          "do": "cook"
+        },
+        {
+          "from": 1250,
+          "to": 1290,
+          "place": "galley_shelf",
+          "do": "work"
+        },
+        {
+          "from": 1290,
+          "to": 1390,
+          "place": "board_2",
+          "do": "cook"
+        },
+        {
+          "from": 1390,
+          "to": 1500,
+          "place": "stove_1",
+          "do": "cook"
+        },
+        {
+          "from": 1500,
+          "to": 1540,
+          "place": "galley_shelf",
+          "do": "work"
+        },
+        {
+          "from": 1540,
+          "to": 1640,
+          "place": "board_2",
+          "do": "cook"
+        },
+        {
+          "from": 1640,
+          "to": 1750,
+          "place": "stove_1",
+          "do": "cook"
+        },
+        {
+          "from": 1750,
+          "to": 1790,
+          "place": "galley_shelf",
+          "do": "work"
+        },
+        {
+          "from": 1790,
+          "to": 1800,
+          "place": "board_2",
+          "do": "cook"
+        }
+      ]
+    },
+    "waiter1": {
+      "plan": [
+        {
+          "from": 0,
+          "to": 300,
+          "place": "waiter1_home",
+          "do": "chat"
+        },
+        {
+          "from": 300,
+          "to": 360,
+          "place": "wait_0",
+          "do": "serve"
+        },
+        {
+          "from": 360,
+          "to": 420,
+          "place": "pass",
+          "do": "serve"
+        },
+        {
+          "from": 420,
+          "to": 790,
+          "place": "waiter_toast",
+          "do": "serve"
+        },
+        {
+          "from": 790,
+          "to": 870,
+          "place": "wait_2",
+          "do": "serve"
+        },
+        {
+          "from": 870,
+          "to": 1200,
+          "place": "waiter1_home",
+          "do": "chat"
+        },
+        {
+          "from": 1200,
+          "to": 1290,
+          "place": "wait_4",
+          "do": "serve"
+        },
+        {
+          "from": 1290,
+          "to": 1800,
+          "place": "waiter1_home",
+          "do": "chat"
+        }
+      ]
+    },
+    "waiter2": {
+      "plan": [
+        {
+          "from": 0,
+          "to": 300,
+          "place": "waiter2_home",
+          "do": "chat"
+        },
+        {
+          "from": 300,
+          "to": 380,
+          "place": "wait_1",
+          "do": "serve"
+        },
+        {
+          "from": 380,
+          "to": 450,
+          "place": "pass",
+          "do": "serve"
+        },
+        {
+          "from": 450,
+          "to": 540,
+          "place": "wait_3",
+          "do": "serve"
+        },
+        {
+          "from": 540,
+          "to": 900,
+          "place": "waiter2_home",
+          "do": "chat"
+        },
+        {
+          "from": 900,
+          "to": 980,
+          "place": "wait_5",
+          "do": "serve"
+        },
+        {
+          "from": 980,
+          "to": 1800,
+          "place": "waiter2_home",
+          "do": "chat"
+        }
+      ]
+    },
+    "waiter3": {
+      "plan": [
+        {
+          "from": 0,
+          "to": 70,
+          "place": "wait_2",
+          "do": "serve"
+        },
+        {
+          "from": 70,
+          "to": 115,
+          "place": "pass",
+          "do": "serve"
+        },
+        {
+          "from": 115,
+          "to": 185,
+          "place": "wait_3",
+          "do": "serve"
+        },
+        {
+          "from": 185,
+          "to": 245,
+          "place": "wait_0",
+          "do": "serve"
+        },
+        {
+          "from": 245,
+          "to": 290,
+          "place": "pass",
+          "do": "serve"
+        },
+        {
+          "from": 290,
+          "to": 360,
+          "place": "wait_5",
+          "do": "serve"
+        },
+        {
+          "from": 360,
+          "to": 430,
+          "place": "wait_2",
+          "do": "serve"
+        },
+        {
+          "from": 430,
+          "to": 475,
+          "place": "pass",
+          "do": "serve"
+        },
+        {
+          "from": 475,
+          "to": 545,
+          "place": "wait_3",
+          "do": "serve"
+        },
+        {
+          "from": 545,
+          "to": 605,
+          "place": "wait_0",
+          "do": "serve"
+        },
+        {
+          "from": 605,
+          "to": 650,
+          "place": "pass",
+          "do": "serve"
+        },
+        {
+          "from": 650,
+          "to": 720,
+          "place": "wait_5",
+          "do": "serve"
+        },
+        {
+          "from": 720,
+          "to": 790,
+          "place": "wait_2",
+          "do": "serve"
+        },
+        {
+          "from": 790,
+          "to": 835,
+          "place": "pass",
+          "do": "serve"
+        },
+        {
+          "from": 835,
+          "to": 905,
+          "place": "wait_3",
+          "do": "serve"
+        },
+        {
+          "from": 905,
+          "to": 965,
+          "place": "wait_0",
+          "do": "serve"
+        },
+        {
+          "from": 965,
+          "to": 1010,
+          "place": "pass",
+          "do": "serve"
+        },
+        {
+          "from": 1010,
+          "to": 1080,
+          "place": "wait_5",
+          "do": "serve"
+        },
+        {
+          "from": 1080,
+          "to": 1150,
+          "place": "wait_2",
+          "do": "serve"
+        },
+        {
+          "from": 1150,
+          "to": 1195,
+          "place": "pass",
+          "do": "serve"
+        },
+        {
+          "from": 1195,
+          "to": 1265,
+          "place": "wait_3",
+          "do": "serve"
+        },
+        {
+          "from": 1265,
+          "to": 1325,
+          "place": "wait_0",
+          "do": "serve"
+        },
+        {
+          "from": 1325,
+          "to": 1370,
+          "place": "pass",
+          "do": "serve"
+        },
+        {
+          "from": 1370,
+          "to": 1440,
+          "place": "wait_5",
+          "do": "serve"
+        },
+        {
+          "from": 1440,
+          "to": 1510,
+          "place": "wait_2",
+          "do": "serve"
+        },
+        {
+          "from": 1510,
+          "to": 1555,
+          "place": "pass",
+          "do": "serve"
+        },
+        {
+          "from": 1555,
+          "to": 1625,
+          "place": "wait_3",
+          "do": "serve"
+        },
+        {
+          "from": 1625,
+          "to": 1685,
+          "place": "wait_0",
+          "do": "serve"
+        },
+        {
+          "from": 1685,
+          "to": 1730,
+          "place": "pass",
+          "do": "serve"
+        },
+        {
+          "from": 1730,
+          "to": 1800,
+          "place": "wait_5",
+          "do": "serve"
+        }
+      ]
+    },
+    "clerk": {
+      "plan": [
+        {
+          "from": 0,
+          "to": 200,
+          "place": "clerk_home",
+          "do": "work"
+        },
+        {
+          "from": 200,
+          "to": 270,
+          "place": "clerk_desk",
+          "do": "phone"
+        },
+        {
+          "from": 270,
+          "to": 420,
+          "place": "clerk_home",
+          "do": "work"
+        },
+        {
+          "from": 420,
+          "to": 460,
+          "place": "clerk_board",
+          "do": "work"
+        },
+        {
+          "from": 460,
+          "to": 660,
+          "place": "clerk_home",
+          "do": "work"
+        },
+        {
+          "from": 660,
+          "to": 730,
+          "place": "clerk_desk",
+          "do": "phone"
+        },
+        {
+          "from": 730,
+          "to": 880,
+          "place": "clerk_home",
+          "do": "work"
+        },
+        {
+          "from": 880,
+          "to": 920,
+          "place": "clerk_board",
+          "do": "work"
+        },
+        {
+          "from": 920,
+          "to": 1120,
+          "place": "clerk_home",
+          "do": "work"
+        },
+        {
+          "from": 1120,
+          "to": 1190,
+          "place": "clerk_desk",
+          "do": "phone"
+        },
+        {
+          "from": 1190,
+          "to": 1340,
+          "place": "clerk_home",
+          "do": "work"
+        },
+        {
+          "from": 1340,
+          "to": 1380,
+          "place": "clerk_board",
+          "do": "work"
+        },
+        {
+          "from": 1380,
+          "to": 1580,
+          "place": "clerk_home",
+          "do": "work"
+        },
+        {
+          "from": 1580,
+          "to": 1650,
+          "place": "clerk_desk",
+          "do": "phone"
+        },
+        {
+          "from": 1650,
+          "to": 1800,
+          "place": "clerk_home",
+          "do": "work"
+        }
+      ]
+    },
+    "cleaner": {
+      "plan": [
+        {
+          "from": 0,
+          "to": 110,
+          "place": "mop_0",
+          "do": "mop_floor"
+        },
+        {
+          "from": 110,
+          "to": 210,
+          "place": "mop_1",
+          "do": "mop_floor"
+        },
+        {
+          "from": 210,
+          "to": 290,
+          "place": "cleaner_home",
+          "do": "clean"
+        },
+        {
+          "from": 290,
+          "to": 410,
+          "place": "mop_2",
+          "do": "mop_floor"
+        },
+        {
+          "from": 410,
+          "to": 510,
+          "place": "mop_4",
+          "do": "mop_floor"
+        },
+        {
+          "from": 510,
+          "to": 620,
+          "place": "mop_3",
+          "do": "mop_floor"
+        },
+        {
+          "from": 620,
+          "to": 720,
+          "place": "mop_5",
+          "do": "mop_floor"
+        },
+        {
+          "from": 720,
+          "to": 830,
+          "place": "mop_0",
+          "do": "mop_floor"
+        },
+        {
+          "from": 830,
+          "to": 930,
+          "place": "mop_1",
+          "do": "mop_floor"
+        },
+        {
+          "from": 930,
+          "to": 1010,
+          "place": "cleaner_home",
+          "do": "clean"
+        },
+        {
+          "from": 1010,
+          "to": 1130,
+          "place": "mop_2",
+          "do": "mop_floor"
+        },
+        {
+          "from": 1130,
+          "to": 1230,
+          "place": "mop_4",
+          "do": "mop_floor"
+        },
+        {
+          "from": 1230,
+          "to": 1340,
+          "place": "mop_3",
+          "do": "mop_floor"
+        },
+        {
+          "from": 1340,
+          "to": 1440,
+          "place": "mop_5",
+          "do": "mop_floor"
+        },
+        {
+          "from": 1440,
+          "to": 1550,
+          "place": "mop_0",
+          "do": "mop_floor"
+        },
+        {
+          "from": 1550,
+          "to": 1650,
+          "place": "mop_1",
+          "do": "mop_floor"
+        },
+        {
+          "from": 1650,
+          "to": 1730,
+          "place": "cleaner_home",
+          "do": "clean"
+        },
+        {
+          "from": 1730,
+          "to": 1800,
+          "place": "mop_2",
+          "do": "mop_floor"
+        }
+      ]
+    },
+    "medic": {
+      "plan": [
+        {
+          "from": 0,
+          "to": 220,
+          "place": "medic_home",
+          "do": "work"
+        },
+        {
+          "from": 220,
+          "to": 300,
+          "place": "medic_bed",
+          "do": "work"
+        },
+        {
+          "from": 300,
+          "to": 360,
+          "place": "medic_info",
+          "do": "chat"
+        },
+        {
+          "from": 360,
+          "to": 580,
+          "place": "medic_home",
+          "do": "work"
+        },
+        {
+          "from": 580,
+          "to": 660,
+          "place": "medic_bed",
+          "do": "work"
+        },
+        {
+          "from": 660,
+          "to": 720,
+          "place": "medic_info",
+          "do": "chat"
+        },
+        {
+          "from": 720,
+          "to": 940,
+          "place": "medic_home",
+          "do": "work"
+        },
+        {
+          "from": 940,
+          "to": 1020,
+          "place": "medic_bed",
+          "do": "work"
+        },
+        {
+          "from": 1020,
+          "to": 1080,
+          "place": "medic_info",
+          "do": "chat"
+        },
+        {
+          "from": 1080,
+          "to": 1300,
+          "place": "medic_home",
+          "do": "work"
+        },
+        {
+          "from": 1300,
+          "to": 1380,
+          "place": "medic_bed",
+          "do": "work"
+        },
+        {
+          "from": 1380,
+          "to": 1440,
+          "place": "medic_info",
+          "do": "chat"
+        },
+        {
+          "from": 1440,
+          "to": 1660,
+          "place": "medic_home",
+          "do": "work"
+        },
+        {
+          "from": 1660,
+          "to": 1740,
+          "place": "medic_bed",
+          "do": "work"
+        },
+        {
+          "from": 1740,
+          "to": 1800,
+          "place": "medic_info",
+          "do": "chat"
+        }
+      ]
+    },
+    "security1": {
+      "plan": [
+        {
+          "from": 0,
+          "to": 1800,
+          "place": "security1_home",
+          "do": "work"
+        }
+      ]
+    },
+    "security2": {
+      "plan": [
+        {
+          "from": 0,
+          "to": 1800,
+          "place": "security2_home",
+          "do": "work"
+        }
+      ]
+    },
+    "security3": {
+      "plan": [
+        {
+          "from": 0,
+          "to": 1800,
+          "place": "security3_home",
+          "do": "work"
+        }
+      ]
+    },
+    "driver1": {
+      "plan": [
+        {
+          "from": 0,
+          "to": 710,
+          "place": "driver1_home",
+          "do": "drink"
+        },
+        {
+          "from": 710,
+          "to": 950,
+          "place": "driver1_truck",
+          "do": "work"
+        },
+        {
+          "from": 950,
+          "to": 1250,
+          "place": "driver1_bath",
+          "do": "idle"
+        },
+        {
+          "from": 1250,
+          "to": 1800,
+          "place": "driver1_home",
+          "do": "drink"
+        }
+      ]
+    },
+    "driver2": {
+      "plan": [
+        {
+          "from": 0,
+          "to": 710,
+          "place": "driver2_home",
+          "do": "drink"
+        },
+        {
+          "from": 710,
+          "to": 1000,
+          "place": "driver2_game",
+          "do": "work"
+        },
+        {
+          "from": 1000,
+          "to": 1250,
+          "place": "driver2_bath",
+          "do": "idle"
+        },
+        {
+          "from": 1250,
+          "to": 1800,
+          "place": "driver2_home",
+          "do": "drink"
+        }
+      ]
+    },
+    "invitee1": {
+      "plan": [
+        {
+          "from": 0,
+          "to": 1800,
+          "place": "invitee1_home",
+          "do": "chat"
+        }
+      ]
+    },
+    "invitee2": {
+      "plan": [
+        {
+          "from": 0,
+          "to": 1800,
+          "place": "invitee2_home",
+          "do": "chat"
+        }
+      ]
+    },
+    "invitee3": {
+      "plan": [
+        {
+          "from": 0,
+          "to": 600,
+          "place": "invitee3_home",
+          "do": "chat"
+        },
+        {
+          "from": 600,
+          "to": 900,
+          "place": "invitee3_terrace",
+          "do": "drink"
+        },
+        {
+          "from": 900,
+          "to": 1800,
+          "place": "invitee3_home",
+          "do": "chat"
+        }
+      ]
+    },
+    "invitee4": {
+      "plan": [
+        {
+          "from": 0,
+          "to": 600,
+          "place": "invitee4_home",
+          "do": "chat"
+        },
+        {
+          "from": 600,
+          "to": 900,
+          "place": "invitee4_terrace",
+          "do": "drink"
+        },
+        {
+          "from": 900,
+          "to": 1800,
+          "place": "invitee4_home",
+          "do": "chat"
+        }
+      ]
+    },
+    "passenger_01": {
+      "plan": [
+        {
+          "from": 0,
+          "to": 223,
+          "place": "sofa-rest-15n_seat",
+          "do": "drink"
+        },
+        {
+          "from": 223,
+          "to": 373,
+          "place": "h0_prom_a",
+          "do": "chat"
+        },
+        {
+          "from": 373,
+          "to": 473,
+          "place": "h0_shop_a",
+          "do": "inspect"
+        },
+        {
+          "from": 473,
+          "to": 583,
+          "place": "h0_gal_a",
+          "do": "photo"
+        },
+        {
+          "from": 583,
+          "to": 743,
+          "place": "h0_rail_a",
+          "do": "photo"
+        },
+        {
+          "from": 743,
+          "to": 983,
+          "place": "sofa-first_class-0_seat",
+          "do": "idle"
+        },
+        {
+          "from": 983,
+          "to": 1223,
+          "place": "sofa-rest-15n_seat",
+          "do": "drink"
+        },
+        {
+          "from": 1223,
+          "to": 1373,
+          "place": "h0_prom_a",
+          "do": "chat"
+        },
+        {
+          "from": 1373,
+          "to": 1473,
+          "place": "h0_shop_a",
+          "do": "inspect"
+        },
+        {
+          "from": 1473,
+          "to": 1583,
+          "place": "h0_gal_a",
+          "do": "photo"
+        },
+        {
+          "from": 1583,
+          "to": 1743,
+          "place": "h0_rail_a",
+          "do": "photo"
+        },
+        {
+          "from": 1743,
+          "to": 1800,
+          "place": "sofa-first_class-0_seat",
+          "do": "idle"
+        }
+      ]
+    },
+    "passenger_02": {
+      "plan": [
+        {
+          "from": 0,
+          "to": 223,
+          "place": "sofa-rest-15s_seat",
+          "do": "chat"
+        },
+        {
+          "from": 223,
+          "to": 373,
+          "place": "h0_prom_b",
+          "do": "chat"
+        },
+        {
+          "from": 373,
+          "to": 473,
+          "place": "h0_shop_b",
+          "do": "chat"
+        },
+        {
+          "from": 473,
+          "to": 583,
+          "place": "h0_gal_b",
+          "do": "chat"
+        },
+        {
+          "from": 583,
+          "to": 743,
+          "place": "h0_rail_b",
+          "do": "chat"
+        },
+        {
+          "from": 743,
+          "to": 983,
+          "place": "passenger_02_cabin",
+          "do": "chat"
+        },
+        {
+          "from": 983,
+          "to": 1223,
+          "place": "sofa-rest-15s_seat",
+          "do": "chat"
+        },
+        {
+          "from": 1223,
+          "to": 1373,
+          "place": "h0_prom_b",
+          "do": "chat"
+        },
+        {
+          "from": 1373,
+          "to": 1473,
+          "place": "h0_shop_b",
+          "do": "chat"
+        },
+        {
+          "from": 1473,
+          "to": 1583,
+          "place": "h0_gal_b",
+          "do": "chat"
+        },
+        {
+          "from": 1583,
+          "to": 1743,
+          "place": "h0_rail_b",
+          "do": "chat"
+        },
+        {
+          "from": 1743,
+          "to": 1800,
+          "place": "passenger_02_cabin",
+          "do": "chat"
+        }
+      ]
+    },
+    "passenger_03": {
+      "plan": [
+        {
+          "from": 0,
+          "to": 60,
+          "place": "h1_gal_a",
+          "do": "photo"
+        },
+        {
+          "from": 60,
+          "to": 220,
+          "place": "h1_rail_a",
+          "do": "photo"
+        },
+        {
+          "from": 220,
+          "to": 460,
+          "place": "sofa-berths-0_seat",
+          "do": "idle"
+        },
+        {
+          "from": 460,
+          "to": 700,
+          "place": "sofa-rest-16n_seat",
+          "do": "drink"
+        },
+        {
+          "from": 700,
+          "to": 850,
+          "place": "h1_prom_a",
+          "do": "chat"
+        },
+        {
+          "from": 850,
+          "to": 950,
+          "place": "h1_shop_a",
+          "do": "inspect"
+        },
+        {
+          "from": 950,
+          "to": 1060,
+          "place": "h1_gal_a",
+          "do": "photo"
+        },
+        {
+          "from": 1060,
+          "to": 1220,
+          "place": "h1_rail_a",
+          "do": "photo"
+        },
+        {
+          "from": 1220,
+          "to": 1460,
+          "place": "sofa-berths-0_seat",
+          "do": "idle"
+        },
+        {
+          "from": 1460,
+          "to": 1700,
+          "place": "sofa-rest-16n_seat",
+          "do": "drink"
+        },
+        {
+          "from": 1700,
+          "to": 1800,
+          "place": "h1_prom_a",
+          "do": "chat"
+        }
+      ]
+    },
+    "passenger_04": {
+      "plan": [
+        {
+          "from": 0,
+          "to": 60,
+          "place": "h1_gal_b",
+          "do": "chat"
+        },
+        {
+          "from": 60,
+          "to": 220,
+          "place": "h1_rail_b",
+          "do": "chat"
+        },
+        {
+          "from": 220,
+          "to": 460,
+          "place": "passenger_04_cabin",
+          "do": "chat"
+        },
+        {
+          "from": 460,
+          "to": 700,
+          "place": "sofa-rest-16s_seat",
+          "do": "chat"
+        },
+        {
+          "from": 700,
+          "to": 850,
+          "place": "h1_prom_b",
+          "do": "chat"
+        },
+        {
+          "from": 850,
+          "to": 950,
+          "place": "h1_shop_b",
+          "do": "chat"
+        },
+        {
+          "from": 950,
+          "to": 1060,
+          "place": "h1_gal_b",
+          "do": "chat"
+        },
+        {
+          "from": 1060,
+          "to": 1220,
+          "place": "h1_rail_b",
+          "do": "chat"
+        },
+        {
+          "from": 1220,
+          "to": 1460,
+          "place": "passenger_04_cabin",
+          "do": "chat"
+        },
+        {
+          "from": 1460,
+          "to": 1700,
+          "place": "sofa-rest-16s_seat",
+          "do": "chat"
+        },
+        {
+          "from": 1700,
+          "to": 1800,
+          "place": "h1_prom_b",
+          "do": "chat"
+        }
+      ]
+    },
+    "passenger_05": {
+      "plan": [
+        {
+          "from": 0,
+          "to": 193,
+          "place": "sofa-rest-17n_seat",
+          "do": "drink"
+        },
+        {
+          "from": 193,
+          "to": 343,
+          "place": "h2_prom_a",
+          "do": "chat"
+        },
+        {
+          "from": 343,
+          "to": 443,
+          "place": "h2_shop_a",
+          "do": "inspect"
+        },
+        {
+          "from": 443,
+          "to": 553,
+          "place": "h2_gal_a",
+          "do": "photo"
+        },
+        {
+          "from": 553,
+          "to": 713,
+          "place": "h2_rail_a",
+          "do": "photo"
+        },
+        {
+          "from": 713,
+          "to": 953,
+          "place": "sofa-first_class-1_seat",
+          "do": "idle"
+        },
+        {
+          "from": 953,
+          "to": 1193,
+          "place": "sofa-rest-17n_seat",
+          "do": "drink"
+        },
+        {
+          "from": 1193,
+          "to": 1343,
+          "place": "h2_prom_a",
+          "do": "chat"
+        },
+        {
+          "from": 1343,
+          "to": 1443,
+          "place": "h2_shop_a",
+          "do": "inspect"
+        },
+        {
+          "from": 1443,
+          "to": 1553,
+          "place": "h2_gal_a",
+          "do": "photo"
+        },
+        {
+          "from": 1553,
+          "to": 1713,
+          "place": "h2_rail_a",
+          "do": "photo"
+        },
+        {
+          "from": 1713,
+          "to": 1800,
+          "place": "sofa-first_class-1_seat",
+          "do": "idle"
+        }
+      ]
+    },
+    "passenger_06": {
+      "plan": [
+        {
+          "from": 0,
+          "to": 193,
+          "place": "sofa-rest-17s_seat",
+          "do": "chat"
+        },
+        {
+          "from": 193,
+          "to": 343,
+          "place": "h2_prom_b",
+          "do": "chat"
+        },
+        {
+          "from": 343,
+          "to": 443,
+          "place": "h2_shop_b",
+          "do": "chat"
+        },
+        {
+          "from": 443,
+          "to": 553,
+          "place": "h2_gal_b",
+          "do": "chat"
+        },
+        {
+          "from": 553,
+          "to": 713,
+          "place": "h2_rail_b",
+          "do": "chat"
+        },
+        {
+          "from": 713,
+          "to": 953,
+          "place": "passenger_06_cabin",
+          "do": "chat"
+        },
+        {
+          "from": 953,
+          "to": 1193,
+          "place": "sofa-rest-17s_seat",
+          "do": "chat"
+        },
+        {
+          "from": 1193,
+          "to": 1343,
+          "place": "h2_prom_b",
+          "do": "chat"
+        },
+        {
+          "from": 1343,
+          "to": 1443,
+          "place": "h2_shop_b",
+          "do": "chat"
+        },
+        {
+          "from": 1443,
+          "to": 1553,
+          "place": "h2_gal_b",
+          "do": "chat"
+        },
+        {
+          "from": 1553,
+          "to": 1713,
+          "place": "h2_rail_b",
+          "do": "chat"
+        },
+        {
+          "from": 1713,
+          "to": 1800,
+          "place": "passenger_06_cabin",
+          "do": "chat"
+        }
+      ]
+    },
+    "passenger_07": {
+      "plan": [
+        {
+          "from": 0,
+          "to": 60,
+          "place": "h3_shop_a",
+          "do": "inspect"
+        },
+        {
+          "from": 60,
+          "to": 260,
+          "place": "h3_bath",
+          "do": "idle"
+        },
+        {
+          "from": 260,
+          "to": 370,
+          "place": "h3_gal_a",
+          "do": "photo"
+        },
+        {
+          "from": 370,
+          "to": 530,
+          "place": "h3_rail_a",
+          "do": "photo"
+        },
+        {
+          "from": 530,
+          "to": 770,
+          "place": "sofa-berths-1_seat",
+          "do": "idle"
+        },
+        {
+          "from": 770,
+          "to": 1010,
+          "place": "sofa-rest-2n_seat",
+          "do": "drink"
+        },
+        {
+          "from": 1010,
+          "to": 1160,
+          "place": "h3_prom_a",
+          "do": "chat"
+        },
+        {
+          "from": 1160,
+          "to": 1260,
+          "place": "h3_shop_a",
+          "do": "inspect"
+        },
+        {
+          "from": 1260,
+          "to": 1460,
+          "place": "h3_bath",
+          "do": "idle"
+        },
+        {
+          "from": 1460,
+          "to": 1570,
+          "place": "h3_gal_a",
+          "do": "photo"
+        },
+        {
+          "from": 1570,
+          "to": 1730,
+          "place": "h3_rail_a",
+          "do": "photo"
+        },
+        {
+          "from": 1730,
+          "to": 1800,
+          "place": "sofa-berths-1_seat",
+          "do": "idle"
+        }
+      ]
+    },
+    "passenger_08": {
+      "plan": [
+        {
+          "from": 0,
+          "to": 60,
+          "place": "h3_shop_b",
+          "do": "chat"
+        },
+        {
+          "from": 60,
+          "to": 260,
+          "place": "h3_bath2",
+          "do": "idle"
+        },
+        {
+          "from": 260,
+          "to": 370,
+          "place": "h3_gal_b",
+          "do": "chat"
+        },
+        {
+          "from": 370,
+          "to": 530,
+          "place": "h3_rail_b",
+          "do": "chat"
+        },
+        {
+          "from": 530,
+          "to": 770,
+          "place": "passenger_08_cabin",
+          "do": "chat"
+        },
+        {
+          "from": 770,
+          "to": 1010,
+          "place": "sofa-rest-2s_seat",
+          "do": "chat"
+        },
+        {
+          "from": 1010,
+          "to": 1160,
+          "place": "h3_prom_b",
+          "do": "chat"
+        },
+        {
+          "from": 1160,
+          "to": 1260,
+          "place": "h3_shop_b",
+          "do": "chat"
+        },
+        {
+          "from": 1260,
+          "to": 1460,
+          "place": "h3_bath2",
+          "do": "idle"
+        },
+        {
+          "from": 1460,
+          "to": 1570,
+          "place": "h3_gal_b",
+          "do": "chat"
+        },
+        {
+          "from": 1570,
+          "to": 1730,
+          "place": "h3_rail_b",
+          "do": "chat"
+        },
+        {
+          "from": 1730,
+          "to": 1800,
+          "place": "passenger_08_cabin",
+          "do": "chat"
+        }
+      ]
+    },
+    "passenger_09": {
+      "plan": [
+        {
+          "from": 0,
+          "to": 60,
+          "place": "sofa-rest-4n_seat",
+          "do": "drink"
+        },
+        {
+          "from": 60,
+          "to": 210,
+          "place": "h4_prom_a",
+          "do": "chat"
+        },
+        {
+          "from": 210,
+          "to": 310,
+          "place": "h4_shop_a",
+          "do": "inspect"
+        },
+        {
+          "from": 310,
+          "to": 510,
+          "place": "h4_bath",
+          "do": "idle"
+        },
+        {
+          "from": 510,
+          "to": 620,
+          "place": "h4_gal_a",
+          "do": "photo"
+        },
+        {
+          "from": 620,
+          "to": 780,
+          "place": "h4_rail_a",
+          "do": "photo"
+        },
+        {
+          "from": 780,
+          "to": 1020,
+          "place": "sofa-berths-2_seat",
+          "do": "idle"
+        },
+        {
+          "from": 1020,
+          "to": 1260,
+          "place": "sofa-rest-4n_seat",
+          "do": "drink"
+        },
+        {
+          "from": 1260,
+          "to": 1410,
+          "place": "h4_prom_a",
+          "do": "chat"
+        },
+        {
+          "from": 1410,
+          "to": 1510,
+          "place": "h4_shop_a",
+          "do": "inspect"
+        },
+        {
+          "from": 1510,
+          "to": 1710,
+          "place": "h4_bath",
+          "do": "idle"
+        },
+        {
+          "from": 1710,
+          "to": 1800,
+          "place": "h4_gal_a",
+          "do": "photo"
+        }
+      ]
+    },
+    "passenger_10": {
+      "plan": [
+        {
+          "from": 0,
+          "to": 60,
+          "place": "sofa-rest-4s_seat",
+          "do": "chat"
+        },
+        {
+          "from": 60,
+          "to": 210,
+          "place": "h4_prom_b",
+          "do": "chat"
+        },
+        {
+          "from": 210,
+          "to": 310,
+          "place": "h4_shop_b",
+          "do": "chat"
+        },
+        {
+          "from": 310,
+          "to": 510,
+          "place": "h4_bath2",
+          "do": "idle"
+        },
+        {
+          "from": 510,
+          "to": 620,
+          "place": "h4_gal_b",
+          "do": "chat"
+        },
+        {
+          "from": 620,
+          "to": 780,
+          "place": "h4_rail_b",
+          "do": "chat"
+        },
+        {
+          "from": 780,
+          "to": 1020,
+          "place": "passenger_10_cabin",
+          "do": "chat"
+        },
+        {
+          "from": 1020,
+          "to": 1260,
+          "place": "sofa-rest-4s_seat",
+          "do": "chat"
+        },
+        {
+          "from": 1260,
+          "to": 1410,
+          "place": "h4_prom_b",
+          "do": "chat"
+        },
+        {
+          "from": 1410,
+          "to": 1510,
+          "place": "h4_shop_b",
+          "do": "chat"
+        },
+        {
+          "from": 1510,
+          "to": 1710,
+          "place": "h4_bath2",
+          "do": "idle"
+        },
+        {
+          "from": 1710,
+          "to": 1800,
+          "place": "h4_gal_b",
+          "do": "chat"
+        }
+      ]
+    },
+    "passenger_11": {
+      "plan": [
+        {
+          "from": 0,
+          "to": 60,
+          "place": "h5_shop_a",
+          "do": "inspect"
+        },
+        {
+          "from": 60,
+          "to": 170,
+          "place": "h5_gal_a",
+          "do": "photo"
+        },
+        {
+          "from": 170,
+          "to": 330,
+          "place": "h5_rail_a",
+          "do": "photo"
+        },
+        {
+          "from": 330,
+          "to": 570,
+          "place": "sofa-berths-3_seat",
+          "do": "idle"
+        },
+        {
+          "from": 570,
+          "to": 810,
+          "place": "sofa-rest-8n_seat",
+          "do": "drink"
+        },
+        {
+          "from": 810,
+          "to": 960,
+          "place": "h5_prom_a",
+          "do": "chat"
+        },
+        {
+          "from": 960,
+          "to": 1060,
+          "place": "h5_shop_a",
+          "do": "inspect"
+        },
+        {
+          "from": 1060,
+          "to": 1170,
+          "place": "h5_gal_a",
+          "do": "photo"
+        },
+        {
+          "from": 1170,
+          "to": 1330,
+          "place": "h5_rail_a",
+          "do": "photo"
+        },
+        {
+          "from": 1330,
+          "to": 1570,
+          "place": "sofa-berths-3_seat",
+          "do": "idle"
+        },
+        {
+          "from": 1570,
+          "to": 1800,
+          "place": "sofa-rest-8n_seat",
+          "do": "drink"
+        }
+      ]
+    },
+    "passenger_12": {
+      "plan": [
+        {
+          "from": 0,
+          "to": 60,
+          "place": "h5_shop_b",
+          "do": "chat"
+        },
+        {
+          "from": 60,
+          "to": 170,
+          "place": "h5_gal_b",
+          "do": "chat"
+        },
+        {
+          "from": 170,
+          "to": 330,
+          "place": "h5_rail_b",
+          "do": "chat"
+        },
+        {
+          "from": 330,
+          "to": 570,
+          "place": "passenger_12_cabin",
+          "do": "chat"
+        },
+        {
+          "from": 570,
+          "to": 810,
+          "place": "sofa-rest-8s_seat",
+          "do": "chat"
+        },
+        {
+          "from": 810,
+          "to": 960,
+          "place": "h5_prom_b",
+          "do": "chat"
+        },
+        {
+          "from": 960,
+          "to": 1060,
+          "place": "h5_shop_b",
+          "do": "chat"
+        },
+        {
+          "from": 1060,
+          "to": 1170,
+          "place": "h5_gal_b",
+          "do": "chat"
+        },
+        {
+          "from": 1170,
+          "to": 1330,
+          "place": "h5_rail_b",
+          "do": "chat"
+        },
+        {
+          "from": 1330,
+          "to": 1570,
+          "place": "passenger_12_cabin",
+          "do": "chat"
+        },
+        {
+          "from": 1570,
+          "to": 1800,
+          "place": "sofa-rest-8s_seat",
+          "do": "chat"
+        }
+      ]
+    },
+    "passenger_13": {
+      "plan": [
+        {
+          "from": 0,
+          "to": 60,
+          "place": "passenger_13_h5_shop_b",
+          "do": "chat"
+        },
+        {
+          "from": 60,
+          "to": 170,
+          "place": "passenger_13_h5_gal_b",
+          "do": "chat"
+        },
+        {
+          "from": 170,
+          "to": 330,
+          "place": "passenger_13_h5_rail_b",
+          "do": "chat"
+        },
+        {
+          "from": 330,
+          "to": 570,
+          "place": "passenger_13_cabin",
+          "do": "chat"
+        },
+        {
+          "from": 570,
+          "to": 810,
+          "place": "passenger_13_sofa-rest-8s_seat",
+          "do": "chat"
+        },
+        {
+          "from": 810,
+          "to": 960,
+          "place": "passenger_13_h5_prom_b",
+          "do": "chat"
+        },
+        {
+          "from": 960,
+          "to": 1060,
+          "place": "passenger_13_h5_shop_b",
+          "do": "chat"
+        },
+        {
+          "from": 1060,
+          "to": 1170,
+          "place": "passenger_13_h5_gal_b",
+          "do": "chat"
+        },
+        {
+          "from": 1170,
+          "to": 1330,
+          "place": "passenger_13_h5_rail_b",
+          "do": "chat"
+        },
+        {
+          "from": 1330,
+          "to": 1570,
+          "place": "passenger_13_cabin",
+          "do": "chat"
+        },
+        {
+          "from": 1570,
+          "to": 1800,
+          "place": "passenger_13_sofa-rest-8s_seat",
+          "do": "chat"
+        }
+      ]
+    },
+    "passenger_14": {
+      "plan": [
+        {
+          "from": 0,
+          "to": 92,
+          "place": "sofa-gal2-0_seat",
+          "do": "phone"
+        },
+        {
+          "from": 92,
+          "to": 292,
+          "place": "sofa-rest-0s_seat",
+          "do": "drink"
+        },
+        {
+          "from": 292,
+          "to": 512,
+          "place": "sofa-prom-0_seat",
+          "do": "phone"
+        },
+        {
+          "from": 512,
+          "to": 812,
+          "place": "sofa-berths-4_seat",
+          "do": "idle"
+        },
+        {
+          "from": 812,
+          "to": 932,
+          "place": "passenger_14_rail",
+          "do": "photo"
+        },
+        {
+          "from": 932,
+          "to": 1072,
+          "place": "sofa-atrium-0_seat",
+          "do": "idle"
+        },
+        {
+          "from": 1072,
+          "to": 1232,
+          "place": "sofa-gal2-0_seat",
+          "do": "phone"
+        },
+        {
+          "from": 1232,
+          "to": 1432,
+          "place": "sofa-rest-0s_seat",
+          "do": "drink"
+        },
+        {
+          "from": 1432,
+          "to": 1652,
+          "place": "sofa-prom-0_seat",
+          "do": "phone"
+        },
+        {
+          "from": 1652,
+          "to": 1800,
+          "place": "sofa-berths-4_seat",
+          "do": "idle"
+        }
+      ]
+    },
+    "passenger_15": {
+      "plan": [
+        {
+          "from": 0,
+          "to": 60,
+          "place": "passenger_15_rail",
+          "do": "photo"
+        },
+        {
+          "from": 60,
+          "to": 220,
+          "place": "sofa-gal2-1_seat",
+          "do": "phone"
+        },
+        {
+          "from": 220,
+          "to": 420,
+          "place": "sofa-rest-9s_seat",
+          "do": "drink"
+        },
+        {
+          "from": 420,
+          "to": 560,
+          "place": "sofa-atrium-1_seat",
+          "do": "idle"
+        },
+        {
+          "from": 560,
+          "to": 860,
+          "place": "sofa-berths-5_seat",
+          "do": "idle"
+        },
+        {
+          "from": 860,
+          "to": 1080,
+          "place": "sofa-prom-1_seat",
+          "do": "phone"
+        },
+        {
+          "from": 1080,
+          "to": 1200,
+          "place": "passenger_15_rail",
+          "do": "photo"
+        },
+        {
+          "from": 1200,
+          "to": 1360,
+          "place": "sofa-gal2-1_seat",
+          "do": "phone"
+        },
+        {
+          "from": 1360,
+          "to": 1560,
+          "place": "sofa-rest-9s_seat",
+          "do": "drink"
+        },
+        {
+          "from": 1560,
+          "to": 1700,
+          "place": "sofa-atrium-1_seat",
+          "do": "idle"
+        },
+        {
+          "from": 1700,
+          "to": 1800,
+          "place": "sofa-berths-5_seat",
+          "do": "idle"
+        }
+      ]
+    },
+    "passenger_16": {
+      "plan": [
+        {
+          "from": 0,
+          "to": 179,
+          "place": "sofa-rest-6s_seat",
+          "do": "drink"
+        },
+        {
+          "from": 179,
+          "to": 399,
+          "place": "sofa-prom-2_seat",
+          "do": "phone"
+        },
+        {
+          "from": 399,
+          "to": 699,
+          "place": "sofa-berths-6_seat",
+          "do": "idle"
+        },
+        {
+          "from": 699,
+          "to": 839,
+          "place": "sofa-atrium-2_seat",
+          "do": "idle"
+        },
+        {
+          "from": 839,
+          "to": 959,
+          "place": "passenger_16_rail",
+          "do": "photo"
+        },
+        {
+          "from": 959,
+          "to": 1119,
+          "place": "sofa-gal2-2_seat",
+          "do": "phone"
+        },
+        {
+          "from": 1119,
+          "to": 1319,
+          "place": "sofa-rest-6s_seat",
+          "do": "drink"
+        },
+        {
+          "from": 1319,
+          "to": 1539,
+          "place": "sofa-prom-2_seat",
+          "do": "phone"
+        },
+        {
+          "from": 1539,
+          "to": 1800,
+          "place": "sofa-berths-6_seat",
+          "do": "idle"
+        }
+      ]
+    },
+    "passenger_17": {
+      "plan": [
+        {
+          "from": 0,
+          "to": 60,
+          "place": "passenger_17_rail",
+          "do": "photo"
+        },
+        {
+          "from": 60,
+          "to": 360,
+          "place": "sofa-berths-7_seat",
+          "do": "idle"
+        },
+        {
+          "from": 360,
+          "to": 560,
+          "place": "sofa-rest-18s_seat",
+          "do": "drink"
+        },
+        {
+          "from": 560,
+          "to": 720,
+          "place": "sofa-gal2-3_seat",
+          "do": "phone"
+        },
+        {
+          "from": 720,
+          "to": 940,
+          "place": "sofa-prom-3_seat",
+          "do": "phone"
+        },
+        {
+          "from": 940,
+          "to": 1080,
+          "place": "sofa-atrium-3_seat",
+          "do": "idle"
+        },
+        {
+          "from": 1080,
+          "to": 1200,
+          "place": "passenger_17_rail",
+          "do": "photo"
+        },
+        {
+          "from": 1200,
+          "to": 1500,
+          "place": "sofa-berths-7_seat",
+          "do": "idle"
+        },
+        {
+          "from": 1500,
+          "to": 1700,
+          "place": "sofa-rest-18s_seat",
+          "do": "drink"
+        },
+        {
+          "from": 1700,
+          "to": 1800,
+          "place": "sofa-gal2-3_seat",
+          "do": "phone"
+        }
+      ]
+    },
+    "passenger_18": {
+      "plan": [
+        {
+          "from": 0,
+          "to": 82,
+          "place": "sofa-rest2-0_seat",
+          "do": "idle"
+        },
+        {
+          "from": 82,
+          "to": 482,
+          "place": "sofa-berths-8_seat",
+          "do": "idle"
+        },
+        {
+          "from": 482,
+          "to": 602,
+          "place": "game_0",
+          "do": "work"
+        },
+        {
+          "from": 602,
+          "to": 902,
+          "place": "sofa-rest-0n_seat",
+          "do": "drink"
+        },
+        {
+          "from": 902,
+          "to": 1122,
+          "place": "passenger_18_bath",
+          "do": "idle"
+        },
+        {
+          "from": 1122,
+          "to": 1382,
+          "place": "sofa-rest2-0_seat",
+          "do": "idle"
+        },
+        {
+          "from": 1382,
+          "to": 1782,
+          "place": "sofa-berths-8_seat",
+          "do": "idle"
+        },
+        {
+          "from": 1782,
+          "to": 1800,
+          "place": "game_0",
+          "do": "work"
+        }
+      ]
+    },
+    "passenger_19": {
+      "plan": [
+        {
+          "from": 0,
+          "to": 86,
+          "place": "passenger_19_bath",
+          "do": "idle"
+        },
+        {
+          "from": 86,
+          "to": 346,
+          "place": "sofa-rest2-1_seat",
+          "do": "idle"
+        },
+        {
+          "from": 346,
+          "to": 746,
+          "place": "sofa-berths-9_seat",
+          "do": "idle"
+        },
+        {
+          "from": 746,
+          "to": 866,
+          "place": "game_1",
+          "do": "work"
+        },
+        {
+          "from": 866,
+          "to": 1166,
+          "place": "sofa-rest-3s_seat",
+          "do": "drink"
+        },
+        {
+          "from": 1166,
+          "to": 1386,
+          "place": "passenger_19_bath",
+          "do": "idle"
+        },
+        {
+          "from": 1386,
+          "to": 1646,
+          "place": "sofa-rest2-1_seat",
+          "do": "idle"
+        },
+        {
+          "from": 1646,
+          "to": 1800,
+          "place": "sofa-berths-9_seat",
+          "do": "idle"
+        }
+      ]
+    },
+    "passenger_20": {
+      "plan": [
+        {
+          "from": 0,
+          "to": 131,
+          "place": "h12_prom_a",
+          "do": "chat"
+        },
+        {
+          "from": 131,
+          "to": 231,
+          "place": "h12_shop_a",
+          "do": "inspect"
+        },
+        {
+          "from": 231,
+          "to": 341,
+          "place": "h12_gal_a",
+          "do": "photo"
+        },
+        {
+          "from": 341,
+          "to": 501,
+          "place": "h12_rail_a",
+          "do": "photo"
+        },
+        {
+          "from": 501,
+          "to": 741,
+          "place": "sofa-first_class-2_seat",
+          "do": "idle"
+        },
+        {
+          "from": 741,
+          "to": 981,
+          "place": "sofa-rest-5n_seat",
+          "do": "drink"
+        },
+        {
+          "from": 981,
+          "to": 1131,
+          "place": "h12_prom_a",
+          "do": "chat"
+        },
+        {
+          "from": 1131,
+          "to": 1231,
+          "place": "h12_shop_a",
+          "do": "inspect"
+        },
+        {
+          "from": 1231,
+          "to": 1341,
+          "place": "h12_gal_a",
+          "do": "photo"
+        },
+        {
+          "from": 1341,
+          "to": 1501,
+          "place": "h12_rail_a",
+          "do": "photo"
+        },
+        {
+          "from": 1501,
+          "to": 1741,
+          "place": "sofa-first_class-2_seat",
+          "do": "idle"
+        },
+        {
+          "from": 1741,
+          "to": 1800,
+          "place": "sofa-rest-5n_seat",
+          "do": "drink"
+        }
+      ]
+    },
+    "passenger_21": {
+      "plan": [
+        {
+          "from": 0,
+          "to": 131,
+          "place": "h12_prom_b",
+          "do": "chat"
+        },
+        {
+          "from": 131,
+          "to": 231,
+          "place": "h12_shop_b",
+          "do": "chat"
+        },
+        {
+          "from": 231,
+          "to": 341,
+          "place": "h12_gal_b",
+          "do": "chat"
+        },
+        {
+          "from": 341,
+          "to": 501,
+          "place": "h12_rail_b",
+          "do": "chat"
+        },
+        {
+          "from": 501,
+          "to": 741,
+          "place": "passenger_21_cabin",
+          "do": "chat"
+        },
+        {
+          "from": 741,
+          "to": 981,
+          "place": "sofa-rest-5s_seat",
+          "do": "chat"
+        },
+        {
+          "from": 981,
+          "to": 1131,
+          "place": "h12_prom_b",
+          "do": "chat"
+        },
+        {
+          "from": 1131,
+          "to": 1231,
+          "place": "h12_shop_b",
+          "do": "chat"
+        },
+        {
+          "from": 1231,
+          "to": 1341,
+          "place": "h12_gal_b",
+          "do": "chat"
+        },
+        {
+          "from": 1341,
+          "to": 1501,
+          "place": "h12_rail_b",
+          "do": "chat"
+        },
+        {
+          "from": 1501,
+          "to": 1741,
+          "place": "passenger_21_cabin",
+          "do": "chat"
+        },
+        {
+          "from": 1741,
+          "to": 1800,
+          "place": "sofa-rest-5s_seat",
+          "do": "chat"
+        }
+      ]
+    },
+    "passenger_22": {
+      "plan": [
+        {
+          "from": 0,
+          "to": 101,
+          "place": "h13_gal_a",
+          "do": "photo"
+        },
+        {
+          "from": 101,
+          "to": 261,
+          "place": "h13_rail_a",
+          "do": "photo"
+        },
+        {
+          "from": 261,
+          "to": 501,
+          "place": "sofa-berths-10_seat",
+          "do": "idle"
+        },
+        {
+          "from": 501,
+          "to": 741,
+          "place": "sofa-rest-13n_seat",
+          "do": "drink"
+        },
+        {
+          "from": 741,
+          "to": 891,
+          "place": "h13_prom_a",
+          "do": "chat"
+        },
+        {
+          "from": 891,
+          "to": 991,
+          "place": "h13_shop_a",
+          "do": "inspect"
+        },
+        {
+          "from": 991,
+          "to": 1191,
+          "place": "h13_bath",
+          "do": "idle"
+        },
+        {
+          "from": 1191,
+          "to": 1301,
+          "place": "h13_gal_a",
+          "do": "photo"
+        },
+        {
+          "from": 1301,
+          "to": 1461,
+          "place": "h13_rail_a",
+          "do": "photo"
+        },
+        {
+          "from": 1461,
+          "to": 1701,
+          "place": "sofa-berths-10_seat",
+          "do": "idle"
+        },
+        {
+          "from": 1701,
+          "to": 1800,
+          "place": "sofa-rest-13n_seat",
+          "do": "drink"
+        }
+      ]
+    },
+    "passenger_23": {
+      "plan": [
+        {
+          "from": 0,
+          "to": 101,
+          "place": "h13_gal_b",
+          "do": "chat"
+        },
+        {
+          "from": 101,
+          "to": 261,
+          "place": "h13_rail_b",
+          "do": "chat"
+        },
+        {
+          "from": 261,
+          "to": 501,
+          "place": "passenger_23_cabin",
+          "do": "chat"
+        },
+        {
+          "from": 501,
+          "to": 741,
+          "place": "sofa-rest-13s_seat",
+          "do": "chat"
+        },
+        {
+          "from": 741,
+          "to": 891,
+          "place": "h13_prom_b",
+          "do": "chat"
+        },
+        {
+          "from": 891,
+          "to": 991,
+          "place": "h13_shop_b",
+          "do": "chat"
+        },
+        {
+          "from": 991,
+          "to": 1191,
+          "place": "h13_bath2",
+          "do": "idle"
+        },
+        {
+          "from": 1191,
+          "to": 1301,
+          "place": "h13_gal_b",
+          "do": "chat"
+        },
+        {
+          "from": 1301,
+          "to": 1461,
+          "place": "h13_rail_b",
+          "do": "chat"
+        },
+        {
+          "from": 1461,
+          "to": 1701,
+          "place": "passenger_23_cabin",
+          "do": "chat"
+        },
+        {
+          "from": 1701,
+          "to": 1800,
+          "place": "sofa-rest-13s_seat",
+          "do": "chat"
+        }
+      ]
+    },
+    "passenger_24": {
+      "plan": [
+        {
+          "from": 0,
+          "to": 187,
+          "place": "sofa-prom-7_seat",
+          "do": "phone"
+        },
+        {
+          "from": 187,
+          "to": 307,
+          "place": "passenger_24_rail",
+          "do": "photo"
+        },
+        {
+          "from": 307,
+          "to": 607,
+          "place": "sofa-berths-11_seat",
+          "do": "idle"
+        },
+        {
+          "from": 607,
+          "to": 767,
+          "place": "sofa-gal2-4_seat",
+          "do": "phone"
+        },
+        {
+          "from": 767,
+          "to": 967,
+          "place": "sofa-rest-14s_seat",
+          "do": "drink"
+        },
+        {
+          "from": 967,
+          "to": 1107,
+          "place": "sofa-gal3-0_seat",
+          "do": "idle"
+        },
+        {
+          "from": 1107,
+          "to": 1327,
+          "place": "sofa-prom-7_seat",
+          "do": "phone"
+        },
+        {
+          "from": 1327,
+          "to": 1447,
+          "place": "passenger_24_rail",
+          "do": "photo"
+        },
+        {
+          "from": 1447,
+          "to": 1747,
+          "place": "sofa-berths-11_seat",
+          "do": "idle"
+        },
+        {
+          "from": 1747,
+          "to": 1800,
+          "place": "sofa-gal2-4_seat",
+          "do": "phone"
+        }
+      ]
+    },
+    "passenger_25": {
+      "plan": [
+        {
+          "from": 0,
+          "to": 85,
+          "place": "sofa-gal3-2_seat",
+          "do": "idle"
+        },
+        {
+          "from": 85,
+          "to": 385,
+          "place": "sofa-berths-12_seat",
+          "do": "idle"
+        },
+        {
+          "from": 385,
+          "to": 585,
+          "place": "sofa-rest-19s_seat",
+          "do": "drink"
+        },
+        {
+          "from": 585,
+          "to": 745,
+          "place": "sofa-gal3-1_seat",
+          "do": "phone"
+        },
+        {
+          "from": 745,
+          "to": 865,
+          "place": "passenger_25_rail",
+          "do": "photo"
+        },
+        {
+          "from": 865,
+          "to": 1085,
+          "place": "sofa-rest-12s_seat",
+          "do": "phone"
+        },
+        {
+          "from": 1085,
+          "to": 1225,
+          "place": "sofa-gal3-2_seat",
+          "do": "idle"
+        },
+        {
+          "from": 1225,
+          "to": 1525,
+          "place": "sofa-berths-12_seat",
+          "do": "idle"
+        },
+        {
+          "from": 1525,
+          "to": 1725,
+          "place": "sofa-rest-19s_seat",
+          "do": "drink"
+        },
+        {
+          "from": 1725,
+          "to": 1800,
+          "place": "sofa-gal3-1_seat",
+          "do": "phone"
+        }
+      ]
+    },
+    "passenger_26": {
+      "plan": [
+        {
+          "from": 0,
+          "to": 228,
+          "place": "sofa-rest3-0_seat",
+          "do": "idle"
+        },
+        {
+          "from": 228,
+          "to": 628,
+          "place": "sofa-berths-13_seat",
+          "do": "idle"
+        },
+        {
+          "from": 628,
+          "to": 748,
+          "place": "game_2",
+          "do": "work"
+        },
+        {
+          "from": 748,
+          "to": 1048,
+          "place": "sofa-rest-11n_seat",
+          "do": "drink"
+        },
+        {
+          "from": 1048,
+          "to": 1268,
+          "place": "passenger_26_bath",
+          "do": "idle"
+        },
+        {
+          "from": 1268,
+          "to": 1528,
+          "place": "sofa-rest3-0_seat",
+          "do": "idle"
+        },
+        {
+          "from": 1528,
+          "to": 1800,
+          "place": "sofa-berths-13_seat",
+          "do": "idle"
+        }
+      ]
+    },
+    "passenger_27": {
+      "plan": [
+        {
+          "from": 0,
+          "to": 188,
+          "place": "sofa-rest-7s_seat",
+          "do": "drink"
+        },
+        {
+          "from": 188,
+          "to": 408,
+          "place": "sofa-rest-11s_seat",
+          "do": "phone"
+        },
+        {
+          "from": 408,
+          "to": 708,
+          "place": "sofa-berths-14_seat",
+          "do": "idle"
+        },
+        {
+          "from": 708,
+          "to": 828,
+          "place": "passenger_27_rail",
+          "do": "photo"
+        },
+        {
+          "from": 828,
+          "to": 968,
+          "place": "sofa-rest-7n_seat",
+          "do": "idle"
+        },
+        {
+          "from": 968,
+          "to": 1128,
+          "place": "sofa-rest3-1_seat",
+          "do": "phone"
+        },
+        {
+          "from": 1128,
+          "to": 1328,
+          "place": "sofa-rest-7s_seat",
+          "do": "drink"
+        },
+        {
+          "from": 1328,
+          "to": 1548,
+          "place": "sofa-rest-11s_seat",
+          "do": "phone"
+        },
+        {
+          "from": 1548,
+          "to": 1800,
+          "place": "sofa-berths-14_seat",
+          "do": "idle"
+        }
+      ]
+    },
+    "passenger_28": {
+      "plan": [
+        {
+          "from": 0,
+          "to": 104,
+          "place": "h18_rail_a",
+          "do": "photo"
+        },
+        {
+          "from": 104,
+          "to": 344,
+          "place": "sofa-first_class-3_seat",
+          "do": "idle"
+        },
+        {
+          "from": 344,
+          "to": 584,
+          "place": "sofa-rest-10n_seat",
+          "do": "drink"
+        },
+        {
+          "from": 584,
+          "to": 734,
+          "place": "h18_prom_a",
+          "do": "chat"
+        },
+        {
+          "from": 734,
+          "to": 834,
+          "place": "h18_shop_a",
+          "do": "inspect"
+        },
+        {
+          "from": 834,
+          "to": 944,
+          "place": "h18_gal_a",
+          "do": "photo"
+        },
+        {
+          "from": 944,
+          "to": 1104,
+          "place": "h18_rail_a",
+          "do": "photo"
+        },
+        {
+          "from": 1104,
+          "to": 1344,
+          "place": "sofa-first_class-3_seat",
+          "do": "idle"
+        },
+        {
+          "from": 1344,
+          "to": 1584,
+          "place": "sofa-rest-10n_seat",
+          "do": "drink"
+        },
+        {
+          "from": 1584,
+          "to": 1734,
+          "place": "h18_prom_a",
+          "do": "chat"
+        },
+        {
+          "from": 1734,
+          "to": 1800,
+          "place": "h18_shop_a",
+          "do": "inspect"
+        }
+      ]
+    },
+    "passenger_29": {
+      "plan": [
+        {
+          "from": 0,
+          "to": 104,
+          "place": "h18_rail_b",
+          "do": "chat"
+        },
+        {
+          "from": 104,
+          "to": 344,
+          "place": "passenger_29_cabin",
+          "do": "chat"
+        },
+        {
+          "from": 344,
+          "to": 584,
+          "place": "sofa-rest-10s_seat",
+          "do": "chat"
+        },
+        {
+          "from": 584,
+          "to": 734,
+          "place": "h18_prom_b",
+          "do": "chat"
+        },
+        {
+          "from": 734,
+          "to": 834,
+          "place": "h18_shop_b",
+          "do": "chat"
+        },
+        {
+          "from": 834,
+          "to": 944,
+          "place": "h18_gal_b",
+          "do": "chat"
+        },
+        {
+          "from": 944,
+          "to": 1104,
+          "place": "h18_rail_b",
+          "do": "chat"
+        },
+        {
+          "from": 1104,
+          "to": 1344,
+          "place": "passenger_29_cabin",
+          "do": "chat"
+        },
+        {
+          "from": 1344,
+          "to": 1584,
+          "place": "sofa-rest-10s_seat",
+          "do": "chat"
+        },
+        {
+          "from": 1584,
+          "to": 1734,
+          "place": "h18_prom_b",
+          "do": "chat"
+        },
+        {
+          "from": 1734,
+          "to": 1800,
+          "place": "h18_shop_b",
+          "do": "chat"
+        }
+      ]
+    }
+  }
+}

@@ -28,6 +28,7 @@ export class TargetWatch{
   if(this.gathered.length&&time>=this.gathered[0].until){this.errands.releaseAll(SOURCE);this.gathered=[];}
  }
  private gather(target:Npc,at:Position,time:number){
+  if(target.bodyMode==='hidden')return;
   const d=this.director,w=d.world,o=this.options;
   const fallen={...at,floor:floorOf(at.y),disguise:'',speed:0,running:false,crouched:false,tampering:false} as PlayerView;
   const sees=(m:Npc)=>{const r={reason:'',visibility:0,distance:0,blockedBy:[] as string[]};m.perceive(fallen,d.boxes,d.rules,r);return r.visibility>0;};

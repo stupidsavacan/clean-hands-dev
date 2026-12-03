@@ -69,7 +69,7 @@ import {publicAct,searching,type DutyData} from './duties.ts';
 
 export type Point=string|Position;
 export type Cond={
- deviceBroken?:string;flag?:string;noFlag?:string;is?:string;alertAtLeast?:number;
+ held?:string;hasItem?:string;deviceBroken?:string;flag?:string;noFlag?:string;is?:string;alertAtLeast?:number;
  active?:string;calm?:string;busy?:string;state?:{npc:string;is:string};disguise?:string[];
  elapsedAtLeast?:number;late?:number;sinceStage?:number;
  between?:number[];heard?:string;happened?:string;down?:string;job?:string;
@@ -80,7 +80,7 @@ export type Order={npc:string;to:Point;do?:string;heading?:number};
 export type Effect={
  if?:Cond;then?:Effect[];else?:Effect[];
  order?:Order|Order[];release?:string;act?:{npc:string;do:string};
- flag?:string;reason?:string;kill?:{npc:string;method:string};dark?:string|Darkness;
+ giveItem?:string;consume?:string;poisonDoses?:number;flag?:string;reason?:string;kill?:{npc:string;method:string};dark?:string|Darkness;
  discover?:string;start?:{scene:string;dueIn?:number;dueAt?:number};say?:string;notice?:string;
  deviceFault?:{id:string;broken:boolean};unflag?:string;crowd?:{look:Point;seconds?:number;radius?:number};reopen?:string;
 };
@@ -94,7 +94,7 @@ export type ChanceDisplay={nextOf?:string;steps?:{if:Cond;text:string}[];noWaitI
 export type ScriptData={
  points?:Record<string,Position>;conds?:Record<string,Cond>;
  heard?:Record<string,Effect[]>;
- acts?:HoldSpot[];radius?:number;holds?:Record<string,HoldRules>;tampering?:string[];
+ acts?:HoldSpot[];loot?:Record<string,string>;radius?:number;holds?:Record<string,HoldRules>;tampering?:string[];
  scenes?:Record<string,SceneDef>;display?:Record<string,ChanceDisplay>;
  /** Ends any running scene (the scene's target is down). */
  stopScenesIf?:Cond;
@@ -133,6 +133,7 @@ export class DataScript{
  readonly evacuation:Evacuation|null;
  readonly jobs:Jobs|null;
  /** The crowd turns to look (the engine connects it to the crowd's glance). */
+ consumeHeld?:(id:string)=>boolean;
  setDeviceFault?:(id:string,broken:boolean)=>boolean;
  isDeviceBroken?:(id:string)=>boolean;
  onCrowd?:(look:Position,seconds:number,radius:number)=>void;
@@ -149,6 +150,7 @@ export class DataScript{
  private lastDisguise='';
  private player:PlayerView|null=null;
  onTargetDown?:(at:Position,time:number)=>void;
+ private readonly grantedItems=new Set<string>();
  poison:number;notices:string[]=[];reactionText='';reactionUntil=0;
 
  constructor(parts:ScriptParts,chances:ChancesData,data:ScriptData,extra:{clothes?:unknown[]}={}){
@@ -164,7 +166,7 @@ export class DataScript{
    flag:(id,reason)=>this.flag(id,reason),say:text=>this.say(text),disguise:()=>this.player?.disguise??this.m4.disguise},this.errands):null;
   this.minders=data.minders?.length?new EscortRules(d,this.errands,{minders:data.minders},state,(id,reason)=>this.flag(id,reason),text=>this.say(text)):null;
   if(this.vip)this.vip.onLockdown=()=>this.endScene();
-  this.holds=new HoldActions(data.acts??[],data.radius??1.3,()=>d.boxes,c,e);
+  this.holds=new HoldActions((data.acts??[]).map(spot=>({...spot})),data.radius??1.3,()=>d.boxes,c,e);
   this.holds.heldItem=()=>m3.heldItem?.();
   this.holds.blocked=(spot,p)=>this.blockedText(spot,p);
   this.holds.onComplete=spot=>{this.flag(spot.id);this.run(data.holds?.[spot.id]?.done);};
@@ -179,7 +181,8 @@ export class DataScript{
   };
   for(const cl of extra.clothes??[])m4.clothes.push(structuredClone(cl) as typeof m4.clothes[number]);
   this.poison=data.poison?.doses??0;
-  if(data.poison)m4.extraInventory=()=>this.poison?[data.poison!.item]:[];
+  const extraInventory=m4.extraInventory;
+  m4.extraInventory=()=>[...(extraInventory?.()??[]),...this.grantedItems,...(data.poison&&this.poison?[data.poison.item]:[])];
   e.on(event=>{
    if(event.type!=='clock.tick'){this.happened.add(event.type);if(event.id)this.happened.add(event.type+':'+event.id);}
    if(event.type==='dialogue.heard'&&event.id)this.heardIds.add(event.id);
@@ -208,14 +211,18 @@ export class DataScript{
   for(const d of this.data.darkWhile??[])if(this.test(d.if))zones[d.zone]=Math.min(zones[d.zone]??1,d.scale);
   return zones;
  }
- prompt(p:PlayerView){this.player=p;return this.holds.prompt(p);}
+ prompt(p:PlayerView){this.player=p;this.moveLoot();return this.holds.prompt(p);}
  step(dt:number,p:PlayerView,keys:Set<string>,suppressed=false){
   this.player=p;this.notices=[];
   if(this.lastDisguise!==this.m4.disguise){
    this.lastDisguise=this.m4.disguise;
    this.events.emit({type:'disguise.changed',time:this.clock.elapsed,id:this.m4.disguise});
   }
+  this.moveLoot();
   return this.holds.step(dt,p,keys,suppressed);
+ }
+ private moveLoot(){
+  for(const spot of this.holds.spots){const owner=this.data.loot?.[spot.id];if(owner)spot.at=this.npc(owner).pos;}
  }
  bodyFound(body:Npc,witness:Npc){this.vip?.bodyFound(body,witness);}
  alarm(at:Position,reason:AlarmReason,kind:'small'|'loud'='small'){
@@ -339,6 +346,8 @@ export class DataScript{
  }
  test(c:Cond):boolean{
   const s=this.scene,n=(id:string)=>this.npc(id);
+  if(c.held!==undefined&&this.m3.heldItem?.()!==c.held)return false;
+  if(c.hasItem!==undefined&&!this.m4.inventory().includes(c.hasItem))return false;
   if(c.deviceBroken!==undefined&&!this.isDeviceBroken?.(c.deviceBroken))return false;
   if(c.flag!==undefined&&!this.flags.has(c.flag))return false;
   if(c.noFlag!==undefined&&this.flags.has(c.noFlag))return false;
@@ -375,6 +384,9 @@ export class DataScript{
   }
   if(e.release){const who=this.sentAs.get(e.release)??e.release;this.sent.delete(who);this.errands.release(this.npc(who),SCENE);}
   if(e.act){const n=this.npc(this.sentAs.get(e.act.npc)??e.act.npc);n.scheduleAction=e.act.do;n.actionTime=0;}
+  if(e.giveItem)this.grantedItems.add(e.giveItem);
+  if(e.consume&&!this.consumeHeld?.(e.consume))return;
+  if(e.poisonDoses!==undefined)this.poison=Math.max(0,this.poison+e.poisonDoses);
   if(e.flag)this.flag(e.flag,e.reason);
   if(e.deviceFault)this.setDeviceFault?.(e.deviceFault.id,e.deviceFault.broken);
   if(e.unflag)this.flags.delete(e.unflag);

@@ -1,0 +1,108 @@
+{
+  "C1": {
+    "title": "記念の乾杯",
+    "target": "chair",
+    "trigger": {
+      "heard": "toast_talk"
+    },
+    "rumor": "レストランの給仕",
+    "window": [
+      325,
+      362
+    ],
+    "steps": [
+      {
+        "text": "給仕の服で配膳室の乾杯の盆を用意する。毒は医務室、鍵は案内所。",
+        "done": {
+          "flag": "prepare_toast"
+        }
+      },
+      {
+        "text": "会長が祝宴に到着するのを確認する。",
+        "done": {
+          "flag": "toast_ready"
+        }
+      },
+      {
+        "text": "会長が乾杯する。",
+        "done": {
+          "killed": "chair",
+          "by": "poison_toast"
+        }
+      }
+    ]
+  },
+  "C3": {
+    "title": "機関室の視察",
+    "target": "chair",
+    "trigger": {
+      "heard": "engine_round"
+    },
+    "rumor": "機関制御室の予定表",
+    "window": [
+      630,
+      667
+    ],
+    "steps": [
+      {
+        "text": "工作室で機関士の服とスパナを用意し、弁を細工する。",
+        "done": {
+          "flag": "arm_valve"
+        }
+      },
+      {
+        "text": "会長が機関長と視察に来るのを確認する。",
+        "done": {
+          "flag": "inspection_ready"
+        }
+      },
+      {
+        "text": "視察の結果を確認する。",
+        "done": {
+          "killed": "chair",
+          "by": "steam_accident"
+        }
+      }
+    ]
+  },
+  "C6": {
+    "title": "夜の一服",
+    "target": "broker",
+    "trigger": {
+      "heard": "night_talk"
+    },
+    "rumor": "売店の運転手",
+    "window": [
+      1450,
+      1550
+    ],
+    "steps": [
+      {
+        "text": "後部デッキへ。ブレーカーを落として照明を消せる。",
+        "done": {
+          "any": [
+            {
+              "flag": "aft_dark"
+            },
+            {
+              "flag": "smoke_ready"
+            }
+          ]
+        }
+      },
+      {
+        "text": "仲介人が手すりへ向かうのを確認する。",
+        "done": {
+          "flag": "smoke_ready"
+        }
+      },
+      {
+        "text": "一人の時に船内側から近づいて P。",
+        "done": {
+          "killed": "broker",
+          "by": "water_push"
+        }
+      }
+    ]
+  }
+}

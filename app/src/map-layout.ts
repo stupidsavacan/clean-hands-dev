@@ -4,7 +4,7 @@ import type {Traversal} from './party/traversal.ts';
 type Room=Rect&{id:string;label:string;floor:number};
 type Shaft=Rect&{floor:number};
 export type MapLayout={
- name:string;ground:Rect;spawn:{x:number;z:number};
+ name:string;ground:Rect;spawn:{x:number;z:number;y?:number};
  rooms:Room[];walls:Block[];furniture:Block[];stairs:Stair[];platforms?:Array<Rect&{y:number}>;
  traversals:Traversal[];
  geometry:{floors:Array<Pick<Plate,'floor'|'y'>>;shafts:Shaft[];collisionOnlyPrefixes?:string[]};
@@ -75,7 +75,7 @@ export function assertMapLayout(value:unknown):asserts value is MapLayout{
  const finite=(...nums:unknown[])=>nums.every(n=>typeof n==='number'&&Number.isFinite(n));
  const validRect=(r:Rect)=>r&&finite(r.minX,r.maxX,r.minZ,r.maxZ)&&r.minX<r.maxX&&r.minZ<r.maxZ;
  const validPoint=(p:Position)=>p&&finite(p.x,p.y,p.z);
- if(typeof m.name!=='string'||!m.ground||!validRect(m.ground)||!m.spawn||!finite(m.spawn.x,m.spawn.z))throw new Error('name・ground・spawn を確認してください');
+ if(typeof m.name!=='string'||!m.ground||!validRect(m.ground)||!m.spawn||!finite(m.spawn.x,m.spawn.z,m.spawn.y??0))throw new Error('name・ground・spawn を確認してください');
  if(!m.geometry||!Array.isArray(m.geometry.floors)||!Array.isArray(m.geometry.shafts)||
   !m.geometry.floors.every(f=>f&&finite(f.floor,f.y))||!m.geometry.shafts.every(s=>validRect(s)&&finite(s.floor))||
   (m.geometry.collisionOnlyPrefixes!==undefined&&(!Array.isArray(m.geometry.collisionOnlyPrefixes)||!m.geometry.collisionOnlyPrefixes.every(p=>typeof p==='string'))))
@@ -84,7 +84,7 @@ export function assertMapLayout(value:unknown):asserts value is MapLayout{
  if(!m.rooms!.every(r=>validRect(r)&&typeof r.id==='string'&&finite(r.floor))||
   ![...m.walls!,...m.furniture!].every(b=>b&&typeof b.id==='string'&&finite(b.x,b.y,b.z,b.w,b.d,b.h)&&Math.min(b.w,b.d,b.h)>0)||
   !m.stairs!.every(s=>validRect(s)&&finite(s.low,s.high)&&s.low<s.high&&['+x','-x','+z','-z'].includes(s.rise))||
-  !m.traversals!.every(t=>t&&typeof t.id==='string'&&validPoint(t.start)&&validPoint(t.end)&&(t.kind==='ladder'||t.kind==='drainpipe'?t.seconds===undefined||finite(t.seconds):finite(t.seconds)&&t.seconds!>0)&&(t.facing===undefined||finite(t.facing))&&
+  !m.traversals!.every(t=>t&&typeof t.id==='string'&&validPoint(t.start)&&validPoint(t.end)&&(t.kind!=='duct'||!('users' in t)||(Array.isArray(t.users)&&t.users.length===0))&&(t.kind==='ladder'||t.kind==='drainpipe'?t.seconds===undefined||finite(t.seconds):finite(t.seconds)&&t.seconds!>0)&&(t.facing===undefined||finite(t.facing))&&
    (t.door===undefined||typeof t.door==='string')&&
    (t.via===undefined||Array.isArray(t.via)&&t.via.every(validPoint)))||
   (m.platforms!==undefined&&(!Array.isArray(m.platforms)||!m.platforms.every(p=>validRect(p)&&finite(p.y)))))

@@ -11,13 +11,15 @@ import {probeOf,type Doc} from '../src/map-editor/core.ts';
 // Each map with a data script: its files in src/data (dialogue and chances may be missing).
 export const SCENARIO_MAPS:Record<string,{layout:string;schedule:string;script:string;chances?:string;dialogue?:string;devices?:string}>={
  club:{layout:'club-layout',schedule:'club-schedule',script:'club-stage3',chances:'club-chances',dialogue:'club-dialogue',devices:'club-mission'},
+ ferry:{layout:'ferry-layout',schedule:'ferry-schedule',script:'ferry-mission',chances:'ferry-chances',dialogue:'ferry-dialogue'},
  'test-stage':{layout:'test-stage-layout',schedule:'test-stage-schedule',script:'test-stage-mission',dialogue:'test-stage-dialogue'},
 };
 const read=(n:string)=>JSON.parse(readFileSync(new URL('../src/data/'+n+'.json',import.meta.url),'utf8'));
 
 export function scenarioIssues(name:string,walk=true):ScenarioIssue[]{
  const m=SCENARIO_MAPS[name];if(!m)throw new Error(`地図がありません: ${name}（${Object.keys(SCENARIO_MAPS).join(', ')}）`);
- const doc={...read(m.layout),devices:m.devices?read(m.devices).devices:[]} as Doc;
+ const layout=read(m.layout);
+ const doc={...layout,devices:m.devices?read(m.devices).devices:layout.devices??[]} as Doc;
  const rules=read('club-rules').schedule;
  return checkScenario({doc,schedule:read(m.schedule),script:read(m.script),chances:m.chances?read(m.chances):{},dialogue:m.dialogue?read(m.dialogue):{},
   rules,probe:walk?probeOf(doc):undefined});

@@ -1,0 +1,1248 @@
+{
+  "toast_talk": {
+    "place": "toast_talk",
+    "speakers": [
+      "waiter1",
+      "waiter2"
+    ],
+    "lines": [
+      [
+        "waiter1",
+        "乾杯は五分過ぎ。会長のグラスは配膳室の盆に分けてある。"
+      ],
+      [
+        "waiter2",
+        "会長が着くまでは盆を動かさないで。"
+      ]
+    ],
+    "trigger": true
+  },
+  "engine_round": {
+    "place": "engine_board",
+    "speakers": [
+      "chief",
+      "engineer1"
+    ],
+    "lines": [
+      [
+        "chief",
+        "会長の視察は十時半。主機の弁の側を案内する。"
+      ],
+      [
+        "engineer1",
+        "予定表にも書いておきます。"
+      ]
+    ],
+    "trigger": true
+  },
+  "night_talk": {
+    "place": "night_talk",
+    "speakers": [
+      "driver1",
+      "driver2"
+    ],
+    "lines": [
+      [
+        "driver1",
+        "親方は夜中になると後部デッキへ出る。"
+      ],
+      [
+        "driver2",
+        "手すりの辺りで一人で一服しているな。"
+      ]
+    ],
+    "trigger": true
+  },
+  "private_meeting": {
+    "place": "meeting",
+    "speakers": [
+      "chair",
+      "broker"
+    ],
+    "lines": [
+      [
+        "broker",
+        "先にトラックの荷を調べました。"
+      ],
+      [
+        "chair",
+        "次の航路の話はこの部屋だけで。"
+      ]
+    ]
+  },
+  "talk_passenger_01_sofa-rest-15n_seat": {
+    "place": "sofa-rest-15n_seat",
+    "speakers": [
+      "passenger_01",
+      "passenger_02"
+    ],
+    "ambient": true,
+    "lines": [
+      [
+        "passenger_01",
+        "あのラウンジ、今夜は貸し切りだって。"
+      ],
+      [
+        "passenger_02",
+        "船会社の偉い人が乗ってるらしい。"
+      ],
+      [
+        "passenger_01",
+        "どうりで警備が多いわけだ。"
+      ]
+    ]
+  },
+  "talk_passenger_01_h0_prom_a": {
+    "place": "h0_prom_a",
+    "speakers": [
+      "passenger_01",
+      "passenger_02"
+    ],
+    "ambient": true,
+    "lines": [
+      [
+        "passenger_01",
+        "トラックの人たち、もう寝たかな。"
+      ],
+      [
+        "passenger_02",
+        "朝が早いからね。"
+      ],
+      [
+        "passenger_01",
+        "私たちはのんびりしよう。"
+      ]
+    ]
+  },
+  "talk_passenger_01_h0_shop_a": {
+    "place": "h0_shop_a",
+    "speakers": [
+      "passenger_01",
+      "passenger_02"
+    ],
+    "ambient": true,
+    "lines": [
+      [
+        "passenger_01",
+        "飲み物、何にする？"
+      ],
+      [
+        "passenger_02",
+        "温かいお茶にしよう。"
+      ]
+    ]
+  },
+  "talk_passenger_01_h0_gal_a": {
+    "place": "h0_gal_a",
+    "speakers": [
+      "passenger_01",
+      "passenger_02"
+    ],
+    "ambient": true,
+    "lines": [
+      [
+        "passenger_01",
+        "売店、閉まるの何時？"
+      ],
+      [
+        "passenger_02",
+        "十一時だって、放送で言ってた。"
+      ],
+      [
+        "passenger_01",
+        "お土産、明日でいいか。"
+      ]
+    ]
+  },
+  "talk_passenger_01_h0_rail_a": {
+    "place": "h0_rail_a",
+    "speakers": [
+      "passenger_01",
+      "passenger_02"
+    ],
+    "ambient": true,
+    "lines": [
+      [
+        "passenger_01",
+        "風、強くなってきたね。"
+      ],
+      [
+        "passenger_02",
+        "船の後ろ、波が白いよ。"
+      ],
+      [
+        "passenger_01",
+        "ずっと見ていられる。"
+      ]
+    ]
+  },
+  "talk_passenger_01_sofa-first_class-0_seat": {
+    "place": "sofa-first_class-0_seat",
+    "speakers": [
+      "passenger_01",
+      "passenger_02"
+    ],
+    "ambient": true,
+    "lines": [
+      [
+        "passenger_01",
+        "少し横になろうかな。"
+      ],
+      [
+        "passenger_02",
+        "うん、着いたら起こすよ。"
+      ]
+    ]
+  },
+  "talk_passenger_03_h1_gal_a": {
+    "place": "h1_gal_a",
+    "speakers": [
+      "passenger_03",
+      "passenger_04"
+    ],
+    "ambient": true,
+    "lines": [
+      [
+        "passenger_03",
+        "吹き抜け、ホテルみたいだね。"
+      ],
+      [
+        "passenger_04",
+        "上の階は一等の客室だって。"
+      ]
+    ]
+  },
+  "talk_passenger_03_h1_rail_a": {
+    "place": "h1_rail_a",
+    "speakers": [
+      "passenger_03",
+      "passenger_04"
+    ],
+    "ambient": true,
+    "lines": [
+      [
+        "passenger_03",
+        "向こうの灯り、どこの町だろう。"
+      ],
+      [
+        "passenger_04",
+        "たぶん、もう島の方だよ。"
+      ],
+      [
+        "passenger_03",
+        "夜の海って、真っ黒だね。"
+      ]
+    ]
+  },
+  "talk_passenger_03_sofa-berths-0_seat": {
+    "place": "sofa-berths-0_seat",
+    "speakers": [
+      "passenger_03",
+      "passenger_04"
+    ],
+    "ambient": true,
+    "lines": [
+      [
+        "passenger_03",
+        "充電、どこでできるの？"
+      ],
+      [
+        "passenger_04",
+        "枕元にコンセントがあるよ。"
+      ]
+    ]
+  },
+  "talk_passenger_03_sofa-rest-16n_seat": {
+    "place": "sofa-rest-16n_seat",
+    "speakers": [
+      "passenger_03",
+      "passenger_04"
+    ],
+    "ambient": true,
+    "lines": [
+      [
+        "passenger_03",
+        "お風呂、先に行ってきていい？"
+      ],
+      [
+        "passenger_04",
+        "混む前に行っておいで。"
+      ],
+      [
+        "passenger_03",
+        "じゃあ、売店で待ってて。"
+      ]
+    ]
+  },
+  "talk_passenger_03_h1_prom_a": {
+    "place": "h1_prom_a",
+    "speakers": [
+      "passenger_03",
+      "passenger_04"
+    ],
+    "ambient": true,
+    "lines": [
+      [
+        "passenger_03",
+        "窓の外、ずっと真っ暗だね。"
+      ],
+      [
+        "passenger_04",
+        "たまに漁船の灯りが見えるよ。"
+      ]
+    ]
+  },
+  "talk_passenger_03_h1_shop_a": {
+    "place": "h1_shop_a",
+    "speakers": [
+      "passenger_03",
+      "passenger_04"
+    ],
+    "ambient": true,
+    "lines": [
+      [
+        "passenger_03",
+        "船のキーホルダーだって。"
+      ],
+      [
+        "passenger_04",
+        "子どもに買っていこうか。"
+      ]
+    ]
+  },
+  "talk_passenger_05_sofa-rest-17n_seat": {
+    "place": "sofa-rest-17n_seat",
+    "speakers": [
+      "passenger_05",
+      "passenger_06"
+    ],
+    "ambient": true,
+    "lines": [
+      [
+        "passenger_05",
+        "このお刺身、港で揚がったやつかな。"
+      ],
+      [
+        "passenger_06",
+        "たぶんね。明日は市場に寄ろう。"
+      ]
+    ]
+  },
+  "talk_passenger_05_h2_prom_a": {
+    "place": "h2_prom_a",
+    "speakers": [
+      "passenger_05",
+      "passenger_06"
+    ],
+    "ambient": true,
+    "lines": [
+      [
+        "passenger_05",
+        "揺れ、思ったより少ないね。"
+      ],
+      [
+        "passenger_06",
+        "大きい船だからな。"
+      ],
+      [
+        "passenger_05",
+        "酔い止め、いらなかったかも。"
+      ]
+    ]
+  },
+  "talk_passenger_05_h2_shop_a": {
+    "place": "h2_shop_a",
+    "speakers": [
+      "passenger_05",
+      "passenger_06"
+    ],
+    "ambient": true,
+    "lines": [
+      [
+        "passenger_05",
+        "これ、お土産にどう？"
+      ],
+      [
+        "passenger_06",
+        "日持ちするなら、いいね。"
+      ]
+    ]
+  },
+  "talk_passenger_05_h2_gal_a": {
+    "place": "h2_gal_a",
+    "speakers": [
+      "passenger_05",
+      "passenger_06"
+    ],
+    "ambient": true,
+    "lines": [
+      [
+        "passenger_05",
+        "ゲームコーナーで子どもが待ってる。"
+      ],
+      [
+        "passenger_06",
+        "先に行ってて。すぐ行く。"
+      ]
+    ]
+  },
+  "talk_passenger_05_h2_rail_a": {
+    "place": "h2_rail_a",
+    "speakers": [
+      "passenger_05",
+      "passenger_06"
+    ],
+    "ambient": true,
+    "lines": [
+      [
+        "passenger_05",
+        "甲板、寒くない？"
+      ],
+      [
+        "passenger_06",
+        "少し。でも星がきれい。"
+      ],
+      [
+        "passenger_05",
+        "もう少しだけ見ていよう。"
+      ]
+    ]
+  },
+  "talk_passenger_05_sofa-first_class-1_seat": {
+    "place": "sofa-first_class-1_seat",
+    "speakers": [
+      "passenger_05",
+      "passenger_06"
+    ],
+    "ambient": true,
+    "lines": [
+      [
+        "passenger_05",
+        "明日、何時に起きる？"
+      ],
+      [
+        "passenger_06",
+        "六時半。目覚ましかけた。"
+      ]
+    ]
+  },
+  "talk_passenger_07_h3_shop_a": {
+    "place": "h3_shop_a",
+    "speakers": [
+      "passenger_07",
+      "passenger_08"
+    ],
+    "ambient": true,
+    "lines": [
+      [
+        "passenger_07",
+        "飲み物、何にする？"
+      ],
+      [
+        "passenger_08",
+        "温かいお茶にしよう。"
+      ]
+    ]
+  },
+  "talk_passenger_07_h3_gal_a": {
+    "place": "h3_gal_a",
+    "speakers": [
+      "passenger_07",
+      "passenger_08"
+    ],
+    "ambient": true,
+    "lines": [
+      [
+        "passenger_07",
+        "昔、この航路で修学旅行に来たの。"
+      ],
+      [
+        "passenger_08",
+        "その頃の船、まだ走ってる？"
+      ],
+      [
+        "passenger_07",
+        "もう引退したって聞いた。"
+      ]
+    ]
+  },
+  "talk_passenger_07_h3_rail_a": {
+    "place": "h3_rail_a",
+    "speakers": [
+      "passenger_07",
+      "passenger_08"
+    ],
+    "ambient": true,
+    "lines": [
+      [
+        "passenger_07",
+        "写真、もう一枚撮って。"
+      ],
+      [
+        "passenger_08",
+        "暗くて何も写らないよ。"
+      ],
+      [
+        "passenger_07",
+        "いいの、雰囲気だけで。"
+      ]
+    ]
+  },
+  "talk_passenger_07_sofa-berths-1_seat": {
+    "place": "sofa-berths-1_seat",
+    "speakers": [
+      "passenger_07",
+      "passenger_08"
+    ],
+    "ambient": true,
+    "lines": [
+      [
+        "passenger_07",
+        "少し横になろうかな。"
+      ],
+      [
+        "passenger_08",
+        "うん、着いたら起こすよ。"
+      ]
+    ]
+  },
+  "talk_passenger_07_sofa-rest-2n_seat": {
+    "place": "sofa-rest-2n_seat",
+    "speakers": [
+      "passenger_07",
+      "passenger_08"
+    ],
+    "ambient": true,
+    "lines": [
+      [
+        "passenger_07",
+        "ここの定食、意外とおいしい。"
+      ],
+      [
+        "passenger_08",
+        "フェリーの飯は昔からうまいんだ。"
+      ],
+      [
+        "passenger_07",
+        "もう一杯、頼もうかな。"
+      ]
+    ]
+  },
+  "talk_passenger_07_h3_prom_a": {
+    "place": "h3_prom_a",
+    "speakers": [
+      "passenger_07",
+      "passenger_08"
+    ],
+    "ambient": true,
+    "lines": [
+      [
+        "passenger_07",
+        "二等の部屋、意外と広いね。"
+      ],
+      [
+        "passenger_08",
+        "カーテンで仕切れるのがいい。"
+      ],
+      [
+        "passenger_07",
+        "いびきの人がいなければね。"
+      ]
+    ]
+  },
+  "talk_passenger_09_sofa-rest-4n_seat": {
+    "place": "sofa-rest-4n_seat",
+    "speakers": [
+      "passenger_09",
+      "passenger_10"
+    ],
+    "ambient": true,
+    "lines": [
+      [
+        "passenger_09",
+        "明日の朝、何時に着くんだっけ。"
+      ],
+      [
+        "passenger_10",
+        "八時半。朝ごはんは七時から。"
+      ],
+      [
+        "passenger_09",
+        "じゃあ、今夜は少し飲めるね。"
+      ]
+    ]
+  },
+  "talk_passenger_09_h4_prom_a": {
+    "place": "h4_prom_a",
+    "speakers": [
+      "passenger_09",
+      "passenger_10"
+    ],
+    "ambient": true,
+    "lines": [
+      [
+        "passenger_09",
+        "トラックの人たち、もう寝たかな。"
+      ],
+      [
+        "passenger_10",
+        "朝が早いからね。"
+      ],
+      [
+        "passenger_09",
+        "私たちはのんびりしよう。"
+      ]
+    ]
+  },
+  "talk_passenger_09_h4_shop_a": {
+    "place": "h4_shop_a",
+    "speakers": [
+      "passenger_09",
+      "passenger_10"
+    ],
+    "ambient": true,
+    "lines": [
+      [
+        "passenger_09",
+        "船のキーホルダーだって。"
+      ],
+      [
+        "passenger_10",
+        "子どもに買っていこうか。"
+      ]
+    ]
+  },
+  "talk_passenger_09_h4_gal_a": {
+    "place": "h4_gal_a",
+    "speakers": [
+      "passenger_09",
+      "passenger_10"
+    ],
+    "ambient": true,
+    "lines": [
+      [
+        "passenger_09",
+        "船長さん、さっき見かけたよ。"
+      ],
+      [
+        "passenger_10",
+        "制服の帽子、かっこいいね。"
+      ]
+    ]
+  },
+  "talk_passenger_09_h4_rail_a": {
+    "place": "h4_rail_a",
+    "speakers": [
+      "passenger_09",
+      "passenger_10"
+    ],
+    "ambient": true,
+    "lines": [
+      [
+        "passenger_09",
+        "風、強くなってきたね。"
+      ],
+      [
+        "passenger_10",
+        "船の後ろ、波が白いよ。"
+      ],
+      [
+        "passenger_09",
+        "ずっと見ていられる。"
+      ]
+    ]
+  },
+  "talk_passenger_09_sofa-berths-2_seat": {
+    "place": "sofa-berths-2_seat",
+    "speakers": [
+      "passenger_09",
+      "passenger_10"
+    ],
+    "ambient": true,
+    "lines": [
+      [
+        "passenger_09",
+        "充電、どこでできるの？"
+      ],
+      [
+        "passenger_10",
+        "枕元にコンセントがあるよ。"
+      ]
+    ]
+  },
+  "talk_passenger_11_h5_shop_a": {
+    "place": "h5_shop_a",
+    "speakers": [
+      "passenger_11",
+      "passenger_12"
+    ],
+    "ambient": true,
+    "lines": [
+      [
+        "passenger_11",
+        "これ、お土産にどう？"
+      ],
+      [
+        "passenger_12",
+        "日持ちするなら、いいね。"
+      ]
+    ]
+  },
+  "talk_passenger_11_h5_gal_a": {
+    "place": "h5_gal_a",
+    "speakers": [
+      "passenger_11",
+      "passenger_12"
+    ],
+    "ambient": true,
+    "lines": [
+      [
+        "passenger_11",
+        "売店、閉まるの何時？"
+      ],
+      [
+        "passenger_12",
+        "十一時だって、放送で言ってた。"
+      ],
+      [
+        "passenger_11",
+        "お土産、明日でいいか。"
+      ]
+    ]
+  },
+  "talk_passenger_11_h5_rail_a": {
+    "place": "h5_rail_a",
+    "speakers": [
+      "passenger_11",
+      "passenger_12"
+    ],
+    "ambient": true,
+    "lines": [
+      [
+        "passenger_11",
+        "向こうの灯り、どこの町だろう。"
+      ],
+      [
+        "passenger_12",
+        "たぶん、もう島の方だよ。"
+      ],
+      [
+        "passenger_11",
+        "夜の海って、真っ黒だね。"
+      ]
+    ]
+  },
+  "talk_passenger_11_sofa-berths-3_seat": {
+    "place": "sofa-berths-3_seat",
+    "speakers": [
+      "passenger_11",
+      "passenger_12"
+    ],
+    "ambient": true,
+    "lines": [
+      [
+        "passenger_11",
+        "明日、何時に起きる？"
+      ],
+      [
+        "passenger_12",
+        "六時半。目覚ましかけた。"
+      ]
+    ]
+  },
+  "talk_passenger_11_sofa-rest-8n_seat": {
+    "place": "sofa-rest-8n_seat",
+    "speakers": [
+      "passenger_11",
+      "passenger_12"
+    ],
+    "ambient": true,
+    "lines": [
+      [
+        "passenger_11",
+        "あのラウンジ、今夜は貸し切りだって。"
+      ],
+      [
+        "passenger_12",
+        "船会社の偉い人が乗ってるらしい。"
+      ],
+      [
+        "passenger_11",
+        "どうりで警備が多いわけだ。"
+      ]
+    ]
+  },
+  "talk_passenger_11_h5_prom_a": {
+    "place": "h5_prom_a",
+    "speakers": [
+      "passenger_11",
+      "passenger_12"
+    ],
+    "ambient": true,
+    "lines": [
+      [
+        "passenger_11",
+        "窓の外、ずっと真っ暗だね。"
+      ],
+      [
+        "passenger_12",
+        "たまに漁船の灯りが見えるよ。"
+      ]
+    ]
+  },
+  "talk_passenger_20_h12_prom_a": {
+    "place": "h12_prom_a",
+    "speakers": [
+      "passenger_20",
+      "passenger_21"
+    ],
+    "ambient": true,
+    "lines": [
+      [
+        "passenger_20",
+        "揺れ、思ったより少ないね。"
+      ],
+      [
+        "passenger_21",
+        "大きい船だからな。"
+      ],
+      [
+        "passenger_20",
+        "酔い止め、いらなかったかも。"
+      ]
+    ]
+  },
+  "talk_passenger_20_h12_shop_a": {
+    "place": "h12_shop_a",
+    "speakers": [
+      "passenger_20",
+      "passenger_21"
+    ],
+    "ambient": true,
+    "lines": [
+      [
+        "passenger_20",
+        "飲み物、何にする？"
+      ],
+      [
+        "passenger_21",
+        "温かいお茶にしよう。"
+      ]
+    ]
+  },
+  "talk_passenger_20_h12_gal_a": {
+    "place": "h12_gal_a",
+    "speakers": [
+      "passenger_20",
+      "passenger_21"
+    ],
+    "ambient": true,
+    "lines": [
+      [
+        "passenger_20",
+        "吹き抜け、ホテルみたいだね。"
+      ],
+      [
+        "passenger_21",
+        "上の階は一等の客室だって。"
+      ]
+    ]
+  },
+  "talk_passenger_20_h12_rail_a": {
+    "place": "h12_rail_a",
+    "speakers": [
+      "passenger_20",
+      "passenger_21"
+    ],
+    "ambient": true,
+    "lines": [
+      [
+        "passenger_20",
+        "甲板、寒くない？"
+      ],
+      [
+        "passenger_21",
+        "少し。でも星がきれい。"
+      ],
+      [
+        "passenger_20",
+        "もう少しだけ見ていよう。"
+      ]
+    ]
+  },
+  "talk_passenger_20_sofa-first_class-2_seat": {
+    "place": "sofa-first_class-2_seat",
+    "speakers": [
+      "passenger_20",
+      "passenger_21"
+    ],
+    "ambient": true,
+    "lines": [
+      [
+        "passenger_20",
+        "少し横になろうかな。"
+      ],
+      [
+        "passenger_21",
+        "うん、着いたら起こすよ。"
+      ]
+    ]
+  },
+  "talk_passenger_20_sofa-rest-5n_seat": {
+    "place": "sofa-rest-5n_seat",
+    "speakers": [
+      "passenger_20",
+      "passenger_21"
+    ],
+    "ambient": true,
+    "lines": [
+      [
+        "passenger_20",
+        "お風呂、先に行ってきていい？"
+      ],
+      [
+        "passenger_21",
+        "混む前に行っておいで。"
+      ],
+      [
+        "passenger_20",
+        "じゃあ、売店で待ってて。"
+      ]
+    ]
+  },
+  "talk_passenger_22_h13_gal_a": {
+    "place": "h13_gal_a",
+    "speakers": [
+      "passenger_22",
+      "passenger_23"
+    ],
+    "ambient": true,
+    "lines": [
+      [
+        "passenger_22",
+        "ゲームコーナーで子どもが待ってる。"
+      ],
+      [
+        "passenger_23",
+        "先に行ってて。すぐ行く。"
+      ]
+    ]
+  },
+  "talk_passenger_22_h13_rail_a": {
+    "place": "h13_rail_a",
+    "speakers": [
+      "passenger_22",
+      "passenger_23"
+    ],
+    "ambient": true,
+    "lines": [
+      [
+        "passenger_22",
+        "写真、もう一枚撮って。"
+      ],
+      [
+        "passenger_23",
+        "暗くて何も写らないよ。"
+      ],
+      [
+        "passenger_22",
+        "いいの、雰囲気だけで。"
+      ]
+    ]
+  },
+  "talk_passenger_22_sofa-berths-10_seat": {
+    "place": "sofa-berths-10_seat",
+    "speakers": [
+      "passenger_22",
+      "passenger_23"
+    ],
+    "ambient": true,
+    "lines": [
+      [
+        "passenger_22",
+        "充電、どこでできるの？"
+      ],
+      [
+        "passenger_23",
+        "枕元にコンセントがあるよ。"
+      ]
+    ]
+  },
+  "talk_passenger_22_sofa-rest-13n_seat": {
+    "place": "sofa-rest-13n_seat",
+    "speakers": [
+      "passenger_22",
+      "passenger_23"
+    ],
+    "ambient": true,
+    "lines": [
+      [
+        "passenger_22",
+        "このお刺身、港で揚がったやつかな。"
+      ],
+      [
+        "passenger_23",
+        "たぶんね。明日は市場に寄ろう。"
+      ]
+    ]
+  },
+  "talk_passenger_22_h13_prom_a": {
+    "place": "h13_prom_a",
+    "speakers": [
+      "passenger_22",
+      "passenger_23"
+    ],
+    "ambient": true,
+    "lines": [
+      [
+        "passenger_22",
+        "二等の部屋、意外と広いね。"
+      ],
+      [
+        "passenger_23",
+        "カーテンで仕切れるのがいい。"
+      ],
+      [
+        "passenger_22",
+        "いびきの人がいなければね。"
+      ]
+    ]
+  },
+  "talk_passenger_22_h13_shop_a": {
+    "place": "h13_shop_a",
+    "speakers": [
+      "passenger_22",
+      "passenger_23"
+    ],
+    "ambient": true,
+    "lines": [
+      [
+        "passenger_22",
+        "船のキーホルダーだって。"
+      ],
+      [
+        "passenger_23",
+        "子どもに買っていこうか。"
+      ]
+    ]
+  },
+  "talk_passenger_28_h18_rail_a": {
+    "place": "h18_rail_a",
+    "speakers": [
+      "passenger_28",
+      "passenger_29"
+    ],
+    "ambient": true,
+    "lines": [
+      [
+        "passenger_28",
+        "風、強くなってきたね。"
+      ],
+      [
+        "passenger_29",
+        "船の後ろ、波が白いよ。"
+      ],
+      [
+        "passenger_28",
+        "ずっと見ていられる。"
+      ]
+    ]
+  },
+  "talk_passenger_28_sofa-first_class-3_seat": {
+    "place": "sofa-first_class-3_seat",
+    "speakers": [
+      "passenger_28",
+      "passenger_29"
+    ],
+    "ambient": true,
+    "lines": [
+      [
+        "passenger_28",
+        "明日、何時に起きる？"
+      ],
+      [
+        "passenger_29",
+        "六時半。目覚ましかけた。"
+      ]
+    ]
+  },
+  "talk_passenger_28_sofa-rest-10n_seat": {
+    "place": "sofa-rest-10n_seat",
+    "speakers": [
+      "passenger_28",
+      "passenger_29"
+    ],
+    "ambient": true,
+    "lines": [
+      [
+        "passenger_28",
+        "ここの定食、意外とおいしい。"
+      ],
+      [
+        "passenger_29",
+        "フェリーの飯は昔からうまいんだ。"
+      ],
+      [
+        "passenger_28",
+        "もう一杯、頼もうかな。"
+      ]
+    ]
+  },
+  "talk_passenger_28_h18_prom_a": {
+    "place": "h18_prom_a",
+    "speakers": [
+      "passenger_28",
+      "passenger_29"
+    ],
+    "ambient": true,
+    "lines": [
+      [
+        "passenger_28",
+        "トラックの人たち、もう寝たかな。"
+      ],
+      [
+        "passenger_29",
+        "朝が早いからね。"
+      ],
+      [
+        "passenger_28",
+        "私たちはのんびりしよう。"
+      ]
+    ]
+  },
+  "talk_passenger_28_h18_shop_a": {
+    "place": "h18_shop_a",
+    "speakers": [
+      "passenger_28",
+      "passenger_29"
+    ],
+    "ambient": true,
+    "lines": [
+      [
+        "passenger_28",
+        "これ、お土産にどう？"
+      ],
+      [
+        "passenger_29",
+        "日持ちするなら、いいね。"
+      ]
+    ]
+  },
+  "talk_passenger_28_h18_gal_a": {
+    "place": "h18_gal_a",
+    "speakers": [
+      "passenger_28",
+      "passenger_29"
+    ],
+    "ambient": true,
+    "lines": [
+      [
+        "passenger_28",
+        "昔、この航路で修学旅行に来たの。"
+      ],
+      [
+        "passenger_29",
+        "その頃の船、まだ走ってる？"
+      ],
+      [
+        "passenger_28",
+        "もう引退したって聞いた。"
+      ]
+    ]
+  },
+  "galley_talk": {
+    "place": "galley_talk_spot",
+    "speakers": [
+      "head_cook",
+      "cook1"
+    ],
+    "ambient": true,
+    "lines": [
+      [
+        "head_cook",
+        "祝宴の皿、九時半に上げるぞ。"
+      ],
+      [
+        "cook1",
+        "配膳リフト、また引っかかってます。"
+      ],
+      [
+        "head_cook",
+        "あとで機関士を呼べ。"
+      ]
+    ]
+  },
+  "bridge_talk": {
+    "place": "bridge_talk_spot",
+    "speakers": [
+      "navigator1",
+      "navigator2"
+    ],
+    "ambient": true,
+    "lines": [
+      [
+        "navigator1",
+        "針路そのまま。風が少し出てきた。"
+      ],
+      [
+        "navigator2",
+        "前方に漁船の灯り、二つ。"
+      ],
+      [
+        "navigator1",
+        "了解。見張りを続ける。"
+      ]
+    ]
+  },
+  "clerk_talk": {
+    "place": "clerk_home",
+    "speakers": [
+      "clerk"
+    ],
+    "ambient": true,
+    "lines": [
+      [
+        "clerk",
+        "ご案内します。大浴場は午後十一時まで。"
+      ],
+      [
+        "clerk",
+        "売店は十一時で閉まります。"
+      ]
+    ]
+  },
+  "garage_talk": {
+    "place": "deckhand2_home",
+    "speakers": [
+      "deckhand2"
+    ],
+    "ambient": true,
+    "lines": [
+      [
+        "deckhand2",
+        "固縛よし。次の列。"
+      ],
+      [
+        "deckhand2",
+        "航行中は車両甲板に入らないでくださいよ。"
+      ]
+    ]
+  },
+  "engine_talk": {
+    "place": "engineer1_home",
+    "speakers": [
+      "engineer1"
+    ],
+    "ambient": true,
+    "lines": [
+      [
+        "engineer1",
+        "二番の排気温度、少し高いな。"
+      ],
+      [
+        "engineer1",
+        "記録しておこう。"
+      ]
+    ]
+  }
+}
